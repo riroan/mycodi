@@ -121,9 +121,25 @@ export function scoreOutfit(
   const score =
     Math.max(0, warmth) * 0.4 + Math.max(0, formality) * 0.2 + color.score * 0.25 + Math.max(0, freshness) * 0.1 + rain * 0.05;
 
-  if (outer) reasons.push(`${outer.name}: 기준 기온 ${band.label} 구간에 맞는 두께`);
+  if (outer) {
+    const d = outer.warmth - band.outerWarmth;
+    reasons.push(
+      d === 0
+        ? `${band.label}엔 ${outer.name} 두께가 딱 알맞음`
+        : d > 0
+          ? `${outer.name}: 살짝 두꺼우니 실내에선 벗어 두기`
+          : `${outer.name}: 살짝 얇으니 안에 도톰한 상의로 보온`,
+    );
+  } else if (band.outer === "optional") {
+    reasons.push("아우터 없이 가볍게 입기 좋은 날씨");
+  }
   if (color.note) reasons.push(color.note);
-  if (outOfRange === 0 && cond.tpo !== "workout") reasons.push(`${TPO_LABEL[cond.tpo]} 자리에 맞는 격식`);
+  if (cond.tpo !== "workout") {
+    if (outOfRange === 0 && spread <= 1) reasons.push(`${TPO_LABEL[cond.tpo]} 자리에 맞춘 격식, 위아래 톤도 고름`);
+    else if (outOfRange === 0) reasons.push(`${TPO_LABEL[cond.tpo]} 자리에 맞는 격식`);
+    else if (spread >= 3) reasons.push("격식 차이가 큰 조합이라 한쪽을 맞추면 더 좋음");
+  }
+  if (cond.weather.rainProb >= 60 && rain === 1) reasons.push("비 소식에도 얼룩 걱정 적은 어두운 신발");
 
   return { score: Math.round(score * 1000) / 1000, reasons };
 }

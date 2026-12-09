@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { Onboarding } from "@/components/Onboarding";
 import { Sidebar } from "@/components/Sidebar";
 import { TabBar } from "@/components/TabBar";
 import { ToastProvider } from "@/components/Toast";
@@ -16,6 +17,7 @@ export default function TabsLayout({ children }: { children: React.ReactNode }) 
       <Sidebar />
       <div className="lg:pl-64">{mounted ? children : <div className="min-h-dvh" />}</div>
       <TabBar />
+      {mounted && <Onboarding />}
     </ToastProvider>
   );
 }

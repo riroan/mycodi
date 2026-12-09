@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { type Category, type Item } from "@mycodi/engine";
+import { sampleCloset, type Category, type Item } from "@mycodi/engine";
 import { ItemThumb } from "@/components/ItemThumb";
-import { Chip, Page, Sheet } from "@/components/ui";
+import { Button, Chip, Empty, Page, Sheet } from "@/components/ui";
 import { useCloset } from "@/lib/data";
 import { todayStr, uid } from "@/lib/store";
 import { CAT_LABEL, ItemEditor, emptyDraft, type Draft } from "./ItemEditor";
@@ -88,7 +88,22 @@ export default function ClosetPage() {
       </div>
 
       {list.length === 0 ? (
-        <p className="py-16 text-center text-mute">아직 등록한 옷이 없습니다.</p>
+        closet.length === 0 ? (
+          <Empty
+            title="옷장이 비어 있어요"
+            body="자주 입는 옷부터 5~6벌만 등록해도 오늘의 코디를 추천받을 수 있어요. 아우터·상의·하의·신발을 하나씩 넣어 보세요."
+            action={
+              <>
+                <Button onClick={() => setEditing("new")}>첫 옷 등록하기</Button>
+                <Button variant="ghost" onClick={() => setCloset(sampleCloset(today))}>
+                  예시 옷 넣어 보기
+                </Button>
+              </>
+            }
+          />
+        ) : (
+          <p className="py-16 text-center text-mute">이 종류에 등록한 옷이 없어요.</p>
+        )
       ) : (
         <ul className="grid grid-cols-3 gap-x-2 gap-y-3 sm:grid-cols-4 lg:gap-x-4 lg:gap-y-5 xl:grid-cols-5 2xl:grid-cols-6">
           {list.map((i) => {
@@ -113,7 +128,9 @@ export default function ClosetPage() {
           })}
         </ul>
       )}
-      <p className="mt-6 text-[12px] text-mute">처음 보이는 옷들은 예시입니다. 눌러서 지우거나 내 옷으로 바꿔 주세요. 옷장은 이 기기에만 저장됩니다.</p>
+      {closet.some((i) => i.id.startsWith("s-")) && (
+        <p className="mt-6 text-[12px] text-mute">처음 보이는 옷들은 예시입니다. 눌러서 지우거나 내 옷으로 바꿔 주세요. 한 번에 지우려면 내 정보 → 예시 옷 지우기.</p>
+      )}
 
       <Sheet open={editing !== null} onClose={() => setEditing(null)} title={editing === "new" ? "옷 추가" : "옷 수정"}>
         {editing !== null && (
