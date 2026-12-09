@@ -1,5 +1,6 @@
 "use client";
 import { useEffect } from "react";
+import { createPortal } from "react-dom";
 
 export function Page({
   title,
@@ -94,8 +95,8 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
       document.body.style.overflow = "";
     };
   }, [open, onClose]);
-  if (!open) return null;
-  return (
+  if (!open || typeof document === "undefined") return null;
+  return createPortal(
     <div className="backdrop-in fixed inset-0 z-40 flex items-end justify-center bg-black/40 lg:items-center lg:p-8" onClick={onClose} role="dialog" aria-modal aria-label={title}>
       <div className="sheet-in pb-safe max-h-[90dvh] w-full max-w-xl overflow-y-auto rounded-t-[28px] bg-bg px-4 pt-3 lg:max-w-lg lg:rounded-[28px] lg:px-6 lg:pb-6 lg:pt-5" onClick={(e) => e.stopPropagation()}>
         <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-line lg:hidden" />
@@ -108,7 +109,8 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
         {children}
         <div className="h-4" />
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

@@ -21,9 +21,9 @@ function Tile({ p, className = "" }: { p: BoardPiece; className?: string }) {
     <div className={`relative min-h-0 overflow-hidden rounded-2xl ${p.missing ? "border border-dashed border-line bg-transparent" : "bg-panel"} ${className}`}>
       {p.image ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={p.image} alt={p.name} className="h-full w-full object-cover" />
+        <img src={p.image} alt={p.name} className="absolute inset-0 h-full w-full object-cover" />
       ) : (
-        <Garment category={p.category} sub={p.sub} colors={p.colors} className={`h-full w-full p-[12%] ${p.missing ? "opacity-35" : ""}`} />
+        <Garment category={p.category} sub={p.sub} colors={p.colors} className={`absolute inset-0 h-full w-full p-[12%] ${p.missing ? "opacity-35" : ""}`} />
       )}
       {p.missing && <span className="absolute left-2 top-2 rounded-full bg-bg px-2 py-0.5 text-[10px] font-semibold text-mute">없음</span>}
     </div>
@@ -40,9 +40,10 @@ export function OutfitBoard({ pieces, className = "" }: { pieces: BoardPiece[]; 
   const top = by("top");
   const bottom = by("bottom");
   const shoes = by("shoes");
+  const aspect = /\baspect-/.test(className) ? "" : "aspect-[4/3]";
   if (outer) {
     return (
-      <div className={`grid aspect-[4/3] grid-cols-[1.15fr_1fr_0.85fr] grid-rows-[1.25fr_0.75fr] gap-1.5 ${className}`}>
+      <div className={`grid ${aspect} grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)_minmax(0,0.85fr)] grid-rows-[minmax(0,1.25fr)_minmax(0,0.75fr)] gap-1.5 ${className}`}>
         <Tile p={outer} className="row-span-2" />
         {top ? <Tile p={top} /> : <div />}
         {bottom ? <Tile p={bottom} className="row-span-2" /> : <div className="row-span-2" />}
@@ -51,7 +52,7 @@ export function OutfitBoard({ pieces, className = "" }: { pieces: BoardPiece[]; 
     );
   }
   return (
-    <div className={`grid aspect-[4/3] grid-cols-[1.1fr_0.9fr] grid-rows-[1.25fr_0.75fr] gap-1.5 ${className}`}>
+    <div className={`grid ${aspect} grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] grid-rows-[minmax(0,1.25fr)_minmax(0,0.75fr)] gap-1.5 ${className}`}>
       {top ? <Tile p={top} /> : <div />}
       {bottom ? <Tile p={bottom} className="row-span-2" /> : <div className="row-span-2" />}
       {shoes ? <Tile p={shoes} /> : <div />}

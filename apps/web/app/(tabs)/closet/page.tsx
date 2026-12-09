@@ -5,6 +5,7 @@ import { ItemThumb } from "@/components/ItemThumb";
 import { Button, Chip, Empty, Page, Sheet } from "@/components/ui";
 import { useCloset } from "@/lib/data";
 import { todayStr, uid } from "@/lib/store";
+import { ItemDetail } from "./ItemDetail";
 import { CAT_LABEL, ItemEditor, emptyDraft, type Draft } from "./ItemEditor";
 
 type Filter = "all" | Category;
@@ -16,6 +17,7 @@ export default function ClosetPage() {
   const [sort, setSort] = useState<Sort>("recent");
   const [editing, setEditing] = useState<Item | "new" | null>(null);
   const [aiOn, setAiOn] = useState(false);
+  const [viewing, setViewing] = useState<Item | null>(null);
   const today = todayStr();
 
   useEffect(() => {
@@ -112,7 +114,7 @@ export default function ClosetPage() {
             const cpw = i.source?.price && n > 0 ? Math.round(i.source.price / n) : undefined;
             return (
               <li key={i.id} className="min-w-0">
-                <button onClick={() => setEditing(i)} className="block w-full text-left">
+                <button onClick={() => setViewing(i)} className="lift block w-full text-left">
                   <div className="relative">
                     <ItemThumb item={i} className="aspect-[4/5]" />
                     {wornToday && <span className="absolute left-1.5 top-1.5 rounded-full bg-ac px-2 py-0.5 text-[11px] font-semibold text-white">오늘</span>}
@@ -131,6 +133,18 @@ export default function ClosetPage() {
       {closet.some((i) => i.id.startsWith("s-")) && (
         <p className="mt-6 text-[12px] text-mute">처음 보이는 옷들은 예시입니다. 눌러서 지우거나 내 옷으로 바꿔 주세요. 한 번에 지우려면 내 정보 → 예시 옷 지우기.</p>
       )}
+
+      <Sheet open={viewing !== null} onClose={() => setViewing(null)} title="옷 정보">
+        {viewing && (
+          <ItemDetail
+            item={closet.find((i) => i.id === viewing.id) ?? viewing}
+            onEdit={() => {
+              setEditing(viewing);
+              setViewing(null);
+            }}
+          />
+        )}
+      </Sheet>
 
       <Sheet open={editing !== null} onClose={() => setEditing(null)} title={editing === "new" ? "옷 추가" : "옷 수정"}>
         {editing !== null && (
