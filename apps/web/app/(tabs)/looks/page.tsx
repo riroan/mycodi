@@ -125,6 +125,7 @@ export default function LooksPage() {
   const toast = useToast();
   const [tab, setTab] = useState<"mine" | "book">("mine");
   const [mood, setMood] = useState<Mood | "all">("all");
+  const [onlyOwned, setOnlyOwned] = useState(false);
   const [open, setOpen] = useState<SavedOutfit | null>(null);
   const [openLook, setOpenLook] = useState<LookMatch | null>(null);
   const [building, setBuilding] = useState<SavedOutfit | "new" | null>(null);
@@ -144,8 +145,9 @@ export default function LooksPage() {
     () =>
       LOOKS.filter((l) => mood === "all" || l.mood === mood)
         .map((l) => matchLook(l, closet))
+        .filter((m) => !onlyOwned || m.owned === m.total)
         .sort((a, b) => b.owned / b.total - a.owned / a.total),
-    [closet, mood],
+    [closet, mood, onlyOwned],
   );
 
   function wearToday(ids: string[], title: string) {
@@ -230,7 +232,12 @@ export default function LooksPage() {
                 {MOOD_LABEL[m]}
               </Chip>
             ))}
+            <span className="mx-1 w-px shrink-0 self-stretch bg-line" aria-hidden />
+            <Chip on={onlyOwned} onClick={() => setOnlyOwned((v) => !v)}>
+              옷장으로 완성
+            </Chip>
           </div>
+          {book.length === 0 && <p className="py-12 text-center text-mute">조건에 맞는 룩이 없어요.</p>}
           <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {book.map((m) => (
               <li key={m.look.id}>
