@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { HAIR_STYLES, WEEKDAY, mondayIndex, nextCut, skinPlan, weeklyPlan, type Weather } from "@mycodi/engine";
 import { CareNav } from "@/components/CareNav";
+import { HairArt } from "@/components/HairArt";
 import { Card, Page } from "@/components/ui";
 import { useHair, useSkinLog, useSkinProducts, useSkinType, useWearLog, useWorkoutLog, useWorkoutProfile } from "@/lib/data";
 import { addDays, todayStr } from "@/lib/store";
@@ -178,10 +179,9 @@ export default function CareHome() {
           </div>
           {style ? (
             <div className="flex items-center gap-4">
-              <div className={`grid size-20 shrink-0 place-items-center rounded-2xl ${cut && cut.daysLeft <= 0 ? "bg-warn/10 text-warn" : "bg-panel"}`}>
-                <span className="text-[22px] font-bold tabular-nums">{cut ? (cut.daysLeft > 0 ? `D-${cut.daysLeft}` : "D-day") : "—"}</span>
-              </div>
+              <HairArt style={style.key} className="size-20 shrink-0 rounded-2xl bg-panel" />
               <div className="min-w-0">
+                <p className={`text-[22px] font-bold tabular-nums leading-none ${cut && cut.daysLeft <= 0 ? "text-warn" : ""}`}>{cut ? (cut.daysLeft > 0 ? `D-${cut.daysLeft}` : "D-day") : "D-?"}</p>
                 <p className="text-[15px] font-semibold">{style.name}</p>
                 <p className="text-[13px] text-mute">
                   {cut ? (cut.daysLeft > 0 ? `${cut.due} 커트 예정 · ${style.cycleWeeks}주 주기` : "커트할 때가 됐어요") : "마지막 커트 날짜를 넣으면 알려 드려요"}

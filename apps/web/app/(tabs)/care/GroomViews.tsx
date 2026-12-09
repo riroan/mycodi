@@ -19,6 +19,7 @@ import {
   type Step,
   type Weather,
 } from "@mycodi/engine";
+import { HairArt } from "@/components/HairArt";
 import { Button, Card, Field, Seg, Sheet, inputCls } from "@/components/ui";
 import { useHair, useSkinProducts, useSkinType } from "@/lib/data";
 import { todayStr, uid } from "@/lib/store";
@@ -279,8 +280,13 @@ export function Hair() {
     <div className="space-y-3">
       {chosen && (
         <Card className="bg-acbg lg:max-w-3xl">
-          <p className="text-[13px] text-mute">지금 스타일</p>
-          <p className="text-[17px] font-bold">{chosen.name}</p>
+          <div className="flex items-center gap-3">
+            <HairArt style={chosen.key} className="size-14 shrink-0 rounded-2xl bg-card" />
+            <div>
+              <p className="text-[13px] text-mute">지금 스타일</p>
+              <p className="text-[17px] font-bold">{chosen.name}</p>
+            </div>
+          </div>
           {cut ? (
             <p className="mt-1 text-[15px]">
               {cut.daysLeft > 0 ? (
@@ -378,13 +384,13 @@ export function Hair() {
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 lg:gap-5 xl:grid-cols-3">
         {recs.map((r, i) => (
           <Card key={r.style.key} className="flex flex-col">
-            <div className="flex items-baseline justify-between">
-              <h3 className="text-[17px] font-bold">
-                {i + 1}. {r.style.name}
-              </h3>
-              <span className="text-[12px] text-mute">
-                {r.style.cycleWeeks}주마다 커트
-              </span>
+            <div className="mb-2 flex items-center gap-3">
+              <HairArt style={r.style.key} className="size-20 shrink-0 rounded-2xl bg-panel" />
+              <div className="min-w-0">
+                <p className="text-[12px] font-semibold text-ac">추천 {i + 1}</p>
+                <h3 className="text-[18px] font-bold leading-tight">{r.style.name}</h3>
+                <p className="text-[12px] text-mute">{r.style.cycleWeeks}주마다 커트</p>
+              </div>
             </div>
             <ul className="mt-1 space-y-0.5 text-[14px] text-mute">
               {r.why.map((w) => (
