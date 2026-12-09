@@ -1,6 +1,12 @@
 import { useId } from "react";
 import { COLORS, type Category, type ColorKey } from "@mycodi/engine";
 
+function luminance(hex: string) {
+  const n = parseInt(hex.slice(1), 16);
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => v / 255);
+  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+}
+
 /**
  * 사진이 없는 아이템을 종류와 색으로 그린 플랫 일러스트.
  * 왼쪽 위에서 빛이 오는 그라데이션 + 오른쪽 그림자 면 + 디테일 선.
@@ -11,7 +17,9 @@ export function Garment({ category, sub, colors, className }: { category: Catego
   const second = colors[1] ? COLORS[colors[1]].hex : undefined;
   const light = `color-mix(in srgb, ${base} 82%, #fff)`;
   const dark = `color-mix(in srgb, ${base} 72%, #000)`;
-  const line = `color-mix(in srgb, ${base} 55%, #000)`;
+  // 검정·차콜처럼 어두운 옷은 더 어두운 선이 안 보이므로 밝은 쪽으로 외곽선을 그린다.
+  const lum = luminance(base);
+  const line = lum < 0.12 ? `color-mix(in srgb, ${base} 55%, #9a9aa0)` : `color-mix(in srgb, ${base} 55%, #000)`;
   const fill = `url(#g${uid})`;
   const body = { fill, stroke: line, strokeWidth: 1.1, strokeLinejoin: "round" as const };
   const detail = { fill: "none", stroke: line, strokeWidth: 1, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };

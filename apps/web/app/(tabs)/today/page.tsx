@@ -151,7 +151,7 @@ export default function TodayPage() {
       }
     >
       {/* 날씨 */}
-      <section className="mb-4 overflow-hidden rounded-[28px] bg-ink text-bg">
+      <section className="mb-4 overflow-hidden rounded-[28px] bg-[linear-gradient(140deg,#1d2130,#101217_70%)] text-white ring-1 ring-white/5">
         <div className="grid gap-0 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
           <div className="relative p-5 lg:p-7">
             <div className="flex items-start justify-between gap-3">
@@ -160,7 +160,7 @@ export default function TodayPage() {
                 <br />
                 {manual.enabled ? "직접 입력한 날씨" : fx ? `${fx.place} · ${fx.sky}` : fxError ? "날씨를 못 불러옴" : "날씨 불러오는 중"}
               </p>
-              <button onClick={() => setEditWeather(true)} className="min-h-10 shrink-0 rounded-full bg-bg/15 px-3.5 text-[13px] font-medium">
+              <button onClick={() => setEditWeather(true)} className="min-h-10 shrink-0 rounded-full bg-white/15 px-3.5 text-[13px] font-medium">
                 {manual.enabled ? "수정" : "직접 입력"}
               </button>
             </div>
@@ -175,7 +175,7 @@ export default function TodayPage() {
               <WeatherArt sky={sky} className="pointer-events-none ml-auto h-20 w-20 shrink-0 md:hidden" />
             </div>
           </div>
-          <div className="relative border-t border-bg/10 p-5 md:border-l md:border-t-0 lg:p-7">
+          <div className="relative border-t border-white/10 p-5 md:border-l md:border-t-0 lg:p-7">
             <WeatherArt sky={sky} className="pointer-events-none absolute right-4 top-4 hidden h-24 w-24 md:block" />
             {plan ? (
               <>
@@ -195,10 +195,10 @@ export default function TodayPage() {
             ) : fxError && !manual.enabled ? (
               <p className="text-[14px] opacity-80">날씨 서버에 연결하지 못했습니다. 기온을 직접 넣으면 바로 추천합니다.</p>
             ) : (
-              <div className="h-20 animate-pulse rounded-2xl bg-bg/10" />
+              <div className="h-20 animate-pulse rounded-2xl bg-white/10" />
             )}
             {fx && tomorrowBand && (
-              <p className="mt-3 border-t border-bg/10 pt-3 text-[13px] opacity-70">
+              <p className="mt-3 border-t border-white/10 pt-3 text-[13px] opacity-70">
                 내일 {fx.tomorrow.tMin}°→{fx.tomorrow.tMax}° · {tomorrowBand.examples}
                 {fx.tomorrow.rainProb >= 60 ? ` · 비 ${fx.tomorrow.rainProb}%` : ""}
               </p>
