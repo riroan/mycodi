@@ -111,3 +111,24 @@ export function addDays(date: string, n: number): string {
 export function uid(): string {
   return Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 }
+
+/** 기기에 저장된 mycodi 데이터를 한 JSON으로 묶는다. */
+export async function exportAll(): Promise<{ app: "mycodi"; version: 1; exportedAt: string; data: Record<string, unknown> }> {
+  const { entries } = await import("idb-keyval");
+  const data: Record<string, unknown> = {};
+  for (const [k, v] of await entries()) {
+    if (typeof k === "string" && k.startsWith(PREFIX)) data[k.slice(PREFIX.length)] = v;
+  }
+  return { app: "mycodi", version: 1, exportedAt: new Date().toISOString(), data };
+}
+
+/** 백업 JSON을 덮어쓴다. 형식이 다르면 예외를 던진다. */
+export async function importAll(json: unknown): Promise<number> {
+  const b = json as { app?: string; data?: Record<string, unknown> };
+  if (!b || b.app !== "mycodi" || typeof b.data !== "object" || !b.data) throw new Error("mycodi 백업 파일이 아니에요");
+  const { setMany } = await import("idb-keyval");
+  const pairs = Object.entries(b.data).map(([k, v]) => [PREFIX + k, v] as [string, unknown]);
+  await setMany(pairs);
+  resetStoreCache();
+  return pairs.length;
+}

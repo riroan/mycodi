@@ -24,18 +24,46 @@ import { useHair, useSkinProducts, useSkinType } from "@/lib/data";
 import { todayStr, uid } from "@/lib/store";
 import { loadForecastOnce } from "@/lib/weather";
 
-function RoutineList({ title, steps }: { title: string; steps: RoutineStep[] }) {
+function RoutineList({
+  title,
+  steps,
+}: {
+  title: string;
+  steps: RoutineStep[];
+}) {
   return (
     <Card>
-      <h3 className="mb-2 text-[17px] font-bold">{title}</h3>
-      <ol className="space-y-2">
+      <div className="mb-3 flex items-center gap-2">
+        <span
+          className={`grid size-8 place-items-center rounded-full text-[15px] ${title === "아침" ? "bg-amber-100 text-amber-700 dark:bg-amber-400/15 dark:text-amber-300" : "bg-indigo-100 text-indigo-700 dark:bg-indigo-400/15 dark:text-indigo-300"}`}
+          aria-hidden
+        >
+          {title === "아침" ? "☀" : "☾"}
+        </span>
+        <h3 className="text-[17px] font-bold">{title}</h3>
+        <span className="ml-auto text-[12px] text-mute">
+          {steps.length}단계
+        </span>
+      </div>
+      <ol className="relative space-y-3 before:absolute before:bottom-2 before:left-[11px] before:top-2 before:w-px before:bg-line">
         {steps.map((s, i) => (
-          <li key={i} className="flex items-baseline gap-3">
-            <span className="w-16 shrink-0 text-[13px] text-mute">{STEP_LABEL[s.step]}</span>
+          <li key={i} className="relative flex items-baseline gap-3 pl-0">
+            <span
+              className={`relative z-10 grid size-6 shrink-0 place-items-center self-center rounded-full text-[11px] font-bold tabular-nums ${s.product ? "bg-ink text-bg" : "border border-dashed border-ac bg-card text-ac"}`}
+            >
+              {i + 1}
+            </span>
+            <span className="w-16 shrink-0 text-[13px] text-mute">
+              {STEP_LABEL[s.step]}
+            </span>
             {s.product ? (
               <span className="min-w-0">
                 {s.product.name}
-                {s.product.actives.length > 0 && <span className="ml-1 text-[12px] text-mute">({s.product.actives.map((a) => ACTIVE_LABEL[a]).join(", ")})</span>}
+                {s.product.actives.length > 0 && (
+                  <span className="ml-1 text-[12px] text-mute">
+                    ({s.product.actives.map((a) => ACTIVE_LABEL[a]).join(", ")})
+                  </span>
+                )}
               </span>
             ) : (
               <span className="min-w-0 text-ac">추가 추천: {s.suggestion}</span>
@@ -52,7 +80,13 @@ export function Skin() {
   const [products, setProducts] = useSkinProducts();
   const [weather, setWeather] = useState<Weather | undefined>();
   const [adding, setAdding] = useState(false);
-  const [draft, setDraft] = useState<Omit<SkinProduct, "id">>({ name: "", step: "moisturizer", actives: [], am: true, pm: true });
+  const [draft, setDraft] = useState<Omit<SkinProduct, "id">>({
+    name: "",
+    step: "moisturizer",
+    actives: [],
+    am: true,
+    pm: true,
+  });
 
   useEffect(() => {
     loadForecastOnce()
@@ -60,11 +94,21 @@ export function Skin() {
       .catch(() => undefined);
   }, []);
 
-  const plan = useMemo(() => skinPlan(skin, products, weather), [skin, products, weather]);
+  const plan = useMemo(
+    () => skinPlan(skin, products, weather),
+    [skin, products, weather],
+  );
 
   return (
     <div className="space-y-3">
-      <Seg value={skin} options={(Object.keys(SKIN_LABEL) as SkinType[]).map((s) => ({ v: s, label: SKIN_LABEL[s] }))} onChange={setSkin} />
+      <Seg
+        value={skin}
+        options={(Object.keys(SKIN_LABEL) as SkinType[]).map((s) => ({
+          v: s,
+          label: SKIN_LABEL[s],
+        }))}
+        onChange={setSkin}
+      />
 
       {plan.todayTips.length > 0 && (
         <Card className="bg-acbg">
@@ -80,50 +124,80 @@ export function Skin() {
       {plan.conflicts.map((c, i) => (
         <Card key={i} className="border border-warn/40">
           <p className="text-[14px]">
-            <b className="text-warn">{c.session} 성분 겹침</b> · {ACTIVE_LABEL[c.conflict.a]} + {ACTIVE_LABEL[c.conflict.b]}
+            <b className="text-warn">{c.session} 성분 겹침</b> ·{" "}
+            {ACTIVE_LABEL[c.conflict.a]} + {ACTIVE_LABEL[c.conflict.b]}
           </p>
           <p className="mt-0.5 text-[14px] text-mute">
-            {c.products[0] === c.products[1] ? c.products[0] : `${c.products[0]}, ${c.products[1]}`}: {c.conflict.reason}. <b className="text-ink">{c.conflict.fix}</b>
+            {c.products[0] === c.products[1]
+              ? c.products[0]
+              : `${c.products[0]}, ${c.products[1]}`}
+            : {c.conflict.reason}. <b className="text-ink">{c.conflict.fix}</b>
           </p>
         </Card>
       ))}
 
-      <RoutineList title="아침" steps={plan.am} />
-      <RoutineList title="저녁" steps={plan.pm} />
+      <div className="grid gap-3 lg:grid-cols-2 lg:gap-5">
+        <RoutineList title="아침" steps={plan.am} />
+        <RoutineList title="저녁" steps={plan.pm} />
+      </div>
 
       <Card>
         <div className="mb-2 flex items-center justify-between">
           <h3 className="text-[17px] font-bold">내 제품</h3>
-          <button className="min-h-11 px-2 text-[14px] font-semibold text-ac" onClick={() => setAdding(true)}>
+          <button
+            className="min-h-11 px-2 text-[14px] font-semibold text-ac"
+            onClick={() => setAdding(true)}
+          >
             + 추가
           </button>
         </div>
         <ul className="divide-y divide-line">
           {products.map((p) => (
-            <li key={p.id} className="flex items-center justify-between gap-2 py-2">
+            <li
+              key={p.id}
+              className="flex items-center justify-between gap-2 py-2"
+            >
               <span className="min-w-0">
                 <span className="block truncate">{p.name}</span>
                 <span className="text-[12px] text-mute">
-                  {STEP_LABEL[p.step]} · {[p.am && "아침", p.pm && "저녁"].filter(Boolean).join("/")}
+                  {STEP_LABEL[p.step]} ·{" "}
+                  {[p.am && "아침", p.pm && "저녁"].filter(Boolean).join("/")}
                 </span>
               </span>
-              <button className="min-h-11 shrink-0 px-2 text-[13px] text-mute" onClick={() => setProducts((ps) => ps.filter((x) => x.id !== p.id))}>
+              <button
+                className="min-h-11 shrink-0 px-2 text-[13px] text-mute"
+                onClick={() =>
+                  setProducts((ps) => ps.filter((x) => x.id !== p.id))
+                }
+              >
                 빼기
               </button>
             </li>
           ))}
         </ul>
       </Card>
-      <p className="text-[12px] text-mute">피부 질환이 의심되는 증상(심한 염증, 오래가는 발진)은 피부과 진료를 받으세요. 이 탭은 루틴 정리용입니다.</p>
+      <p className="text-[12px] text-mute">
+        피부 질환이 의심되는 증상(심한 염증, 오래가는 발진)은 피부과 진료를
+        받으세요. 이 탭은 루틴 정리용입니다.
+      </p>
 
       <Sheet open={adding} onClose={() => setAdding(false)} title="제품 추가">
         <div className="space-y-3">
           <Field label="제품 이름">
-            <input className={inputCls} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
+            <input
+              className={inputCls}
+              value={draft.name}
+              onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+            />
           </Field>
           <div className="flex flex-wrap gap-1.5">
             {STEP_ORDER.map((s: Step) => (
-              <button key={s} onClick={() => setDraft({ ...draft, step: s })} aria-pressed={draft.step === s} className={`min-h-9 rounded-full px-3 text-sm ${draft.step === s ? "bg-ink text-bg" : "bg-panel"}`}>
+              <button
+                key={s}
+                onClick={() => setDraft({ ...draft, step: s })}
+                aria-pressed={draft.step === s}
+                className={`min-h-9 rounded-full px-3 text-sm ${draft.step === s ? "bg-ink text-bg" : "bg-panel"}`}
+              >
                 {STEP_LABEL[s]}
               </button>
             ))}
@@ -136,7 +210,14 @@ export function Skin() {
                 return (
                   <button
                     key={a}
-                    onClick={() => setDraft({ ...draft, actives: on ? draft.actives.filter((x) => x !== a) : [...draft.actives, a] })}
+                    onClick={() =>
+                      setDraft({
+                        ...draft,
+                        actives: on
+                          ? draft.actives.filter((x) => x !== a)
+                          : [...draft.actives, a],
+                      })
+                    }
                     aria-pressed={on}
                     className={`min-h-9 rounded-full px-3 text-sm ${on ? "bg-ac text-white" : "bg-panel"}`}
                   >
@@ -148,7 +229,12 @@ export function Skin() {
           </div>
           <div className="flex gap-2">
             {(["am", "pm"] as const).map((k) => (
-              <button key={k} onClick={() => setDraft({ ...draft, [k]: !draft[k] })} aria-pressed={draft[k]} className={`min-h-11 flex-1 rounded-xl ${draft[k] ? "bg-ink text-bg" : "bg-panel"}`}>
+              <button
+                key={k}
+                onClick={() => setDraft({ ...draft, [k]: !draft[k] })}
+                aria-pressed={draft[k]}
+                className={`min-h-11 flex-1 rounded-xl ${draft[k] ? "bg-ink text-bg" : "bg-panel"}`}
+              >
                 {k === "am" ? "아침에 씀" : "저녁에 씀"}
               </button>
             ))}
@@ -157,8 +243,17 @@ export function Skin() {
             className="w-full"
             disabled={!draft.name.trim() || (!draft.am && !draft.pm)}
             onClick={() => {
-              setProducts((ps) => [...ps, { ...draft, name: draft.name.trim(), id: uid() }]);
-              setDraft({ name: "", step: "moisturizer", actives: [], am: true, pm: true });
+              setProducts((ps) => [
+                ...ps,
+                { ...draft, name: draft.name.trim(), id: uid() },
+              ]);
+              setDraft({
+                name: "",
+                step: "moisturizer",
+                actives: [],
+                am: true,
+                pm: true,
+              });
               setAdding(false);
             }}
           >
@@ -173,80 +268,145 @@ export function Skin() {
 export function Hair() {
   const [hair, setHair] = useHair();
   const recs = useMemo(() => recommendHair(hair), [hair]);
-  const set = (p: Partial<HairProfile & { styleKey?: string }>) => setHair({ ...hair, ...p });
+  const set = (p: Partial<HairProfile & { styleKey?: string }>) =>
+    setHair({ ...hair, ...p });
   const chosen = HAIR_STYLES.find((s) => s.key === hair.styleKey);
-  const cut = chosen ? nextCut(hair.lastCutOn, chosen.cycleWeeks, todayStr()) : undefined;
+  const cut = chosen
+    ? nextCut(hair.lastCutOn, chosen.cycleWeeks, todayStr())
+    : undefined;
 
   return (
     <div className="space-y-3">
       {chosen && (
-        <Card className="bg-acbg">
+        <Card className="bg-acbg lg:max-w-3xl">
           <p className="text-[13px] text-mute">지금 스타일</p>
           <p className="text-[17px] font-bold">{chosen.name}</p>
           {cut ? (
             <p className="mt-1 text-[15px]">
               {cut.daysLeft > 0 ? (
                 <>
-                  다음 커트까지 <b className="tabular-nums">{cut.daysLeft}일</b> ({cut.due})
+                  다음 커트까지 <b className="tabular-nums">{cut.daysLeft}일</b>{" "}
+                  ({cut.due})
                 </>
               ) : (
-                <b className="text-warn">커트할 때가 지났습니다 ({-cut.daysLeft}일)</b>
+                <b className="text-warn">
+                  커트할 때가 지났습니다 ({-cut.daysLeft}일)
+                </b>
               )}
             </p>
           ) : (
-            <p className="mt-1 text-[14px] text-mute">마지막 커트 날짜를 넣으면 다음 커트 시점을 알려 줍니다.</p>
+            <p className="mt-1 text-[14px] text-mute">
+              마지막 커트 날짜를 넣으면 다음 커트 시점을 알려 줍니다.
+            </p>
           )}
           <div className="mt-2 flex items-end gap-2">
             <Field label="마지막 커트">
-              <input type="date" className={inputCls} value={hair.lastCutOn ?? ""} onChange={(e) => set({ lastCutOn: e.target.value || undefined })} />
+              <input
+                type="date"
+                className={inputCls}
+                value={hair.lastCutOn ?? ""}
+                onChange={(e) =>
+                  set({ lastCutOn: e.target.value || undefined })
+                }
+              />
             </Field>
-            <Button variant="ghost" onClick={() => set({ lastCutOn: todayStr() })}>
+            <Button
+              variant="ghost"
+              onClick={() => set({ lastCutOn: todayStr() })}
+            >
               오늘 잘랐음
             </Button>
           </div>
         </Card>
       )}
 
-      <Card>
+      <Card className="lg:max-w-3xl">
         <h3 className="mb-2 text-[17px] font-bold">내 얼굴과 모발</h3>
         <div className="space-y-2.5">
           <div className="flex flex-wrap gap-1.5">
             {(Object.keys(FACE_LABEL) as FaceShape[]).map((f) => (
-              <button key={f} onClick={() => set({ face: f })} aria-pressed={hair.face === f} className={`min-h-9 rounded-full px-3 text-sm ${hair.face === f ? "bg-ink text-bg" : "bg-panel"}`}>
+              <button
+                key={f}
+                onClick={() => set({ face: f })}
+                aria-pressed={hair.face === f}
+                className={`min-h-9 rounded-full px-3 text-sm ${hair.face === f ? "bg-ink text-bg" : "bg-panel"}`}
+              >
                 {FACE_LABEL[f]}
               </button>
             ))}
           </div>
-          <Seg value={hair.thickness} options={[{ v: "thin", label: "모발 얇음" }, { v: "normal", label: "보통" }, { v: "thick", label: "굵음" }]} onChange={(v) => set({ thickness: v })} />
-          <Seg value={hair.density} options={[{ v: "low", label: "숱 적음" }, { v: "normal", label: "보통" }, { v: "high", label: "많음" }]} onChange={(v) => set({ density: v })} />
-          <Seg value={hair.curl} options={[{ v: "straight", label: "직모" }, { v: "wavy", label: "반곱슬" }, { v: "curly", label: "곱슬" }]} onChange={(v) => set({ curl: v })} />
-          <Seg value={hair.forehead} options={[{ v: "show", label: "이마 드러내기" }, { v: "any", label: "상관없음" }, { v: "hide", label: "이마 덮기" }]} onChange={(v) => set({ forehead: v })} />
+          <Seg
+            value={hair.thickness}
+            options={[
+              { v: "thin", label: "모발 얇음" },
+              { v: "normal", label: "보통" },
+              { v: "thick", label: "굵음" },
+            ]}
+            onChange={(v) => set({ thickness: v })}
+          />
+          <Seg
+            value={hair.density}
+            options={[
+              { v: "low", label: "숱 적음" },
+              { v: "normal", label: "보통" },
+              { v: "high", label: "많음" },
+            ]}
+            onChange={(v) => set({ density: v })}
+          />
+          <Seg
+            value={hair.curl}
+            options={[
+              { v: "straight", label: "직모" },
+              { v: "wavy", label: "반곱슬" },
+              { v: "curly", label: "곱슬" },
+            ]}
+            onChange={(v) => set({ curl: v })}
+          />
+          <Seg
+            value={hair.forehead}
+            options={[
+              { v: "show", label: "이마 드러내기" },
+              { v: "any", label: "상관없음" },
+              { v: "hide", label: "이마 덮기" },
+            ]}
+            onChange={(v) => set({ forehead: v })}
+          />
         </div>
       </Card>
 
-      {recs.map((r, i) => (
-        <Card key={r.style.key}>
-          <div className="flex items-baseline justify-between">
-            <h3 className="text-[17px] font-bold">
-              {i + 1}. {r.style.name}
-            </h3>
-            <span className="text-[12px] text-mute">{r.style.cycleWeeks}주마다 커트</span>
-          </div>
-          <ul className="mt-1 space-y-0.5 text-[14px] text-mute">
-            {r.why.map((w) => (
-              <li key={w}>{w}</li>
-            ))}
-          </ul>
-          <div className="mt-2 rounded-2xl bg-panel p-3">
-            <p className="text-[12px] text-mute">미용실에 보여줄 요청</p>
-            <p className="text-[15px]">{r.style.request}</p>
-          </div>
-          <Button variant={hair.styleKey === r.style.key ? "accent" : "ghost"} className="mt-2 w-full" onClick={() => set({ styleKey: r.style.key })}>
-            {hair.styleKey === r.style.key ? "지금 이 스타일" : "이 스타일로 관리하기"}
-          </Button>
-        </Card>
-      ))}
+      <h3 className="pt-3 text-[19px] font-bold">어울리는 스타일</h3>
+      <div className="grid gap-3 lg:grid-cols-2 lg:gap-5 xl:grid-cols-3">
+        {recs.map((r, i) => (
+          <Card key={r.style.key} className="flex flex-col">
+            <div className="flex items-baseline justify-between">
+              <h3 className="text-[17px] font-bold">
+                {i + 1}. {r.style.name}
+              </h3>
+              <span className="text-[12px] text-mute">
+                {r.style.cycleWeeks}주마다 커트
+              </span>
+            </div>
+            <ul className="mt-1 space-y-0.5 text-[14px] text-mute">
+              {r.why.map((w) => (
+                <li key={w}>{w}</li>
+              ))}
+            </ul>
+            <div className="my-3 rounded-2xl bg-panel p-3">
+              <p className="text-[12px] text-mute">미용실에 보여줄 요청</p>
+              <p className="text-[15px]">{r.style.request}</p>
+            </div>
+            <Button
+              variant={hair.styleKey === r.style.key ? "accent" : "ghost"}
+              className="mt-auto w-full"
+              onClick={() => set({ styleKey: r.style.key })}
+            >
+              {hair.styleKey === r.style.key
+                ? "지금 이 스타일"
+                : "이 스타일로 관리하기"}
+            </Button>
+          </Card>
+        ))}
+      </div>
     </div>
   );
 }
-
