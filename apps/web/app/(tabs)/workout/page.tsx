@@ -1,0 +1,147 @@
+"use client";
+import { useMemo, useState } from "react";
+import { GOAL_LABEL, WEEKDAY, mondayIndex, weeklyPlan, type Goal } from "@mycodi/engine";
+import { Button, Card, Page, Seg, Sheet } from "@/components/ui";
+import { useWorkoutLog, useWorkoutProfile } from "@/lib/data";
+import { todayStr } from "@/lib/store";
+
+/** 이번 주 월~일 날짜 */
+function thisWeek(now = new Date()): string[] {
+  const monday = new Date(now);
+  monday.setDate(now.getDate() - mondayIndex(now.getDay()));
+  return Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(monday);
+    d.setDate(monday.getDate() + i);
+    return todayStr(d);
+  });
+}
+
+export default function WorkoutPage() {
+  const [wp, setWp] = useWorkoutProfile();
+  const [log, setLog] = useWorkoutLog();
+  const [settings, setSettings] = useState(false);
+  const plan = useMemo(() => weeklyPlan(wp), [wp]);
+  const week = thisWeek();
+  const today = todayStr();
+  const todayIdx = mondayIndex(new Date().getDay());
+  const [sel, setSel] = useState(todayIdx);
+  const session = plan.find((s) => s.weekday === sel);
+  const doneThisWeek = week.filter((d) => log.done[d]).length;
+
+  // 최근 4주 동안 주별 완료 수
+  const recent = useMemo(() => {
+    const out: number[] = [];
+    for (let w = 3; w >= 0; w--) {
+      const ref = new Date();
+      ref.setDate(ref.getDate() - w * 7);
+      out.push(thisWeek(ref).filter((d) => log.done[d]).length);
+    }
+    return out;
+  }, [log]);
+
+  function toggle(date: string, title: string) {
+    setLog((l) => {
+      const done = { ...l.done };
+      if (done[date]) delete done[date];
+      else done[date] = title;
+      return { done };
+    });
+  }
+
+  return (
+    <Page
+      title="운동"
+      right={
+        <button onClick={() => setSettings(true)} className="flex min-h-11 items-center rounded-full bg-panel px-3.5 text-sm">
+          목표 설정
+        </button>
+      }
+    >
+      <Card className="mb-3">
+        <p className="text-sm text-mute">
+          {GOAL_LABEL[wp.goal]} · 주 {wp.daysPerWeek}회 · {wp.place === "gym" ? "헬스장" : "집"}
+        </p>
+        <p className="mt-1 text-[32px] font-semibold leading-none tabular-nums">
+          {doneThisWeek}
+          <span className="text-mute">/{wp.daysPerWeek}</span>
+          <span className="ml-2 text-[15px] font-normal text-mute">이번 주</span>
+        </p>
+        <div className="mt-3 flex items-end gap-1.5" aria-label="최근 4주 완료 횟수">
+          {recent.map((n, i) => (
+            <div key={i} className="flex flex-1 flex-col items-center gap-1">
+              <div className="flex h-12 w-full items-end rounded-lg bg-panel">
+                <div className={`w-full rounded-lg ${i === 3 ? "bg-ac" : "bg-ink/30"}`} style={{ height: `${Math.min(100, (n / wp.daysPerWeek) * 100)}%` }} />
+              </div>
+              <span className="text-[11px] text-mute">{i === 3 ? "이번 주" : `${3 - i}주 전`}</span>
+            </div>
+          ))}
+        </div>
+      </Card>
+
+      <ul className="mb-3 grid grid-cols-7 gap-1">
+        {week.map((d, i) => {
+          const s = plan.find((p) => p.weekday === i);
+          const done = !!log.done[d];
+          return (
+            <li key={d}>
+              <button
+                onClick={() => setSel(i)}
+                aria-pressed={sel === i}
+                className={`flex min-h-16 w-full flex-col items-center justify-center rounded-2xl text-[13px] ${sel === i ? "bg-ink text-bg" : "bg-card"} ${d === today && sel !== i ? "ring-2 ring-ac" : ""}`}
+              >
+                <span>{WEEKDAY[i]}</span>
+                <span className={`mt-1 h-2 w-2 rounded-full ${done ? "bg-ac" : s ? (sel === i ? "bg-bg/50" : "bg-ink/25") : "bg-transparent"}`} />
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+
+      {session ? (
+        <Card>
+          <div className="flex items-baseline justify-between">
+            <h2 className="text-[20px] font-bold">{session.title}</h2>
+            <span className="text-[13px] text-mute">
+              {WEEKDAY[sel]}요일 · {week[sel]}
+            </span>
+          </div>
+          <ol className="mt-3 divide-y divide-line">
+            {session.exercises.map((e) => (
+              <li key={e.name} className="flex items-baseline justify-between gap-3 py-2.5">
+                <span>{e.name}</span>
+                <span className="shrink-0 text-[14px] text-mute tabular-nums">
+                  {e.sets}세트 × {e.reps}
+                </span>
+              </li>
+            ))}
+          </ol>
+          {session.cardio && <p className="mt-2 rounded-2xl bg-panel p-3 text-[14px]">{session.cardio}</p>}
+          <Button variant={log.done[week[sel]!] ? "ghost" : "accent"} className="mt-3 w-full" onClick={() => toggle(week[sel]!, session.title)} disabled={week[sel]! > today}>
+            {log.done[week[sel]!] ? "완료 취소" : week[sel]! > today ? "아직 안 된 날" : "운동 완료"}
+          </Button>
+        </Card>
+      ) : (
+        <Card>
+          <p className="text-[17px] font-bold">쉬는 날</p>
+          <p className="mt-1 text-[14px] text-mute">가벼운 걷기 20~30분과 스트레칭 정도면 충분합니다.</p>
+        </Card>
+      )}
+      <p className="mt-4 text-[12px] text-mute">처음 2주는 무게보다 자세에 집중하세요. 통증이 있으면 그 운동은 빼고 진행합니다.</p>
+
+      <Sheet open={settings} onClose={() => setSettings(false)} title="운동 목표">
+        <div className="space-y-3">
+          <Seg value={wp.goal} options={(Object.keys(GOAL_LABEL) as Goal[]).map((g) => ({ v: g, label: GOAL_LABEL[g] }))} onChange={(goal) => setWp({ ...wp, goal })} />
+          <div>
+            <p className="mb-1.5 text-[13px] text-mute">일주일에 며칠</p>
+            <Seg value={wp.daysPerWeek} options={[2, 3, 4, 5, 6].map((n) => ({ v: n, label: `${n}일` }))} onChange={(daysPerWeek) => setWp({ ...wp, daysPerWeek })} />
+          </div>
+          <Seg value={wp.place} options={[{ v: "gym", label: "헬스장" }, { v: "home", label: "집" }]} onChange={(place) => setWp({ ...wp, place })} />
+          <Seg value={wp.level} options={[{ v: "beginner", label: "입문" }, { v: "intermediate", label: "중급" }]} onChange={(level) => setWp({ ...wp, level })} />
+          <Button className="w-full" onClick={() => setSettings(false)}>
+            완료
+          </Button>
+        </div>
+      </Sheet>
+    </Page>
+  );
+}

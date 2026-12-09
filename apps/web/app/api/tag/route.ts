@@ -1,0 +1,24 @@
+import Anthropic from "@anthropic-ai/sdk";
+import { z } from "zod";
+import { ClaudeRefusal, claudeConfigured, tagGarment } from "@/lib/claude";
+
+const Body = z.object({
+  image: z.string().regex(/^data:image\/(jpeg|png|webp);base64,/),
+  hint: z.string().max(200).optional(),
+});
+
+export async function POST(req: Request) {
+  if (!claudeConfigured()) return Response.json({ error: "ANTHROPIC_API_KEY가 없어 자동 태깅을 쓸 수 없습니다." }, { status: 503 });
+  const parsed = Body.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) return Response.json({ error: "이미지 형식이 올바르지 않습니다." }, { status: 400 });
+  const m = /^data:(image\/(?:jpeg|png|webp));base64,(.*)$/.exec(parsed.data.image)!;
+  try {
+    const tag = await tagGarment(m[2]!, m[1] as "image/jpeg" | "image/png" | "image/webp", parsed.data.hint);
+    return Response.json(tag);
+  } catch (e) {
+    if (e instanceof ClaudeRefusal) return Response.json({ error: "이 사진은 분류하지 못했습니다. 직접 입력해 주세요." }, { status: 422 });
+    if (e instanceof Anthropic.RateLimitError) return Response.json({ error: "잠시 후 다시 시도해 주세요." }, { status: 429 });
+    if (e instanceof Anthropic.APIError) return Response.json({ error: `Claude API 오류 (${e.status})` }, { status: 502 });
+    throw e;
+  }
+}

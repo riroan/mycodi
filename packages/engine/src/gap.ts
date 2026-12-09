@@ -1,0 +1,97 @@
+import { family } from "./color";
+import { rankOutfits } from "./outfit";
+import type { Category, ColorKey, Formality, Item, Profile, Tpo, Warmth } from "./types";
+
+export interface Essential {
+  key: string;
+  name: string;
+  category: Category;
+  sub: string;
+  color: ColorKey;
+  warmth: Warmth;
+  formality: Formality;
+  /** 무신사 검색어 */
+  query: string;
+}
+
+/** 남성 기본 옷장 후보. 갭 분석은 이 중에서 "있으면 조합이 가장 많이 늘어나는 것"을 고른다. */
+export const ESSENTIALS: Essential[] = [
+  { key: "tee-white", name: "화이트 반팔 티셔츠", category: "top", sub: "tshirt", color: "white", warmth: 1, formality: 2, query: "남성 화이트 무지 반팔 티셔츠" },
+  { key: "tee-black", name: "블랙 반팔 티셔츠", category: "top", sub: "tshirt", color: "black", warmth: 1, formality: 2, query: "남성 블랙 무지 반팔 티셔츠" },
+  { key: "oxford-white", name: "화이트 옥스포드 셔츠", category: "top", sub: "shirt", color: "white", warmth: 2, formality: 3, query: "남성 화이트 옥스포드 셔츠" },
+  { key: "shirt-skyblue", name: "스카이블루 셔츠", category: "top", sub: "shirt", color: "skyblue", warmth: 2, formality: 4, query: "남성 스카이블루 셔츠" },
+  { key: "sweat-grey", name: "그레이 맨투맨", category: "top", sub: "sweatshirt", color: "grey", warmth: 3, formality: 2, query: "남성 그레이 맨투맨" },
+  { key: "knit-navy", name: "네이비 니트", category: "top", sub: "knit", color: "navy", warmth: 3, formality: 3, query: "남성 네이비 울 니트" },
+  { key: "knit-ivory", name: "아이보리 니트", category: "top", sub: "knit", color: "ivory", warmth: 3, formality: 3, query: "남성 아이보리 니트" },
+  { key: "knit-charcoal-heavy", name: "차콜 두꺼운 니트", category: "top", sub: "knit", color: "charcoal", warmth: 4, formality: 3, query: "남성 차콜 헤비 니트" },
+  { key: "jeans-indigo", name: "진청 스트레이트 데님", category: "bottom", sub: "jeans", color: "indigo", warmth: 2, formality: 2, query: "남성 생지 스트레이트 데님" },
+  { key: "chino-beige", name: "베이지 치노 팬츠", category: "bottom", sub: "chino", color: "beige", warmth: 2, formality: 3, query: "남성 베이지 치노 팬츠" },
+  { key: "slacks-black", name: "블랙 슬랙스", category: "bottom", sub: "slacks", color: "black", warmth: 3, formality: 4, query: "남성 블랙 와이드 슬랙스" },
+  { key: "slacks-grey", name: "그레이 울 슬랙스", category: "bottom", sub: "slacks", color: "grey", warmth: 3, formality: 4, query: "남성 그레이 울 슬랙스" },
+  { key: "shorts-navy", name: "네이비 반바지", category: "bottom", sub: "shorts", color: "navy", warmth: 1, formality: 2, query: "남성 네이비 버뮤다 팬츠" },
+  { key: "cardigan-navy", name: "네이비 가디건", category: "outer", sub: "cardigan", color: "navy", warmth: 2, formality: 3, query: "남성 네이비 니트 가디건" },
+  { key: "blazer-navy", name: "네이비 블레이저", category: "outer", sub: "blazer", color: "navy", warmth: 3, formality: 4, query: "남성 네이비 블레이저" },
+  { key: "blouson-khaki", name: "카키 블루종", category: "outer", sub: "blouson", color: "khaki", warmth: 3, formality: 2, query: "남성 카키 MA-1 블루종" },
+  { key: "trench-beige", name: "베이지 트렌치코트", category: "outer", sub: "trench", color: "beige", warmth: 3, formality: 4, query: "남성 베이지 트렌치코트" },
+  { key: "coat-charcoal", name: "차콜 울 코트", category: "outer", sub: "coat", color: "charcoal", warmth: 4, formality: 4, query: "남성 차콜 울 싱글 코트" },
+  { key: "padding-black", name: "블랙 숏패딩", category: "outer", sub: "padding", color: "black", warmth: 5, formality: 2, query: "남성 블랙 숏패딩" },
+  { key: "sneakers-white", name: "화이트 스니커즈", category: "shoes", sub: "sneakers", color: "white", warmth: 2, formality: 2, query: "남성 화이트 레더 스니커즈" },
+  { key: "derby-black", name: "블랙 더비 슈즈", category: "shoes", sub: "derby", color: "black", warmth: 2, formality: 4, query: "남성 블랙 더비 슈즈" },
+  { key: "loafer-brown", name: "브라운 로퍼", category: "shoes", sub: "loafers", color: "brown", warmth: 2, formality: 4, query: "남성 브라운 페니 로퍼" },
+];
+
+export interface Gap {
+  essential: Essential;
+  /** 새로 생기는 괜찮은 조합 수 (대표 날씨 7개 × 주 TPO 합계) */
+  combosAdded: number;
+  /** 지금 조합이 하나도 안 나오는 상황 중 이것으로 해결되는 수 */
+  unblocks: number;
+}
+
+const SCENARIOS = [30, 24, 19, 14, 10, 6, 0];
+const GOOD = 0.7;
+
+function asItem(e: Essential): Item {
+  return {
+    id: "gap:" + e.key,
+    name: e.name,
+    category: e.category,
+    sub: e.sub,
+    colors: [e.color],
+    warmth: e.warmth,
+    formality: e.formality,
+    wornDates: [],
+    createdAt: "1970-01-01",
+  };
+}
+
+function owned(closet: Item[], e: Essential): boolean {
+  return closet.some((i) => i.category === e.category && i.sub === e.sub && i.colors[0] && family(i.colors[0]) === family(e.color));
+}
+
+function countGood(closet: Item[], tpos: Tpo[], profile: Profile): { total: number; perScenario: number[] } {
+  const perScenario: number[] = [];
+  for (const t of SCENARIOS)
+    for (const tpo of tpos) {
+      const ranked = rankOutfits(closet, { weather: { tMin: t - 3, tMax: t + 3, rainProb: 10 }, tpo, today: "2000-01-01" }, { ...profile, coldSensitivity: 0 });
+      perScenario.push(ranked.filter((o) => o.score >= GOOD).length);
+    }
+  return { total: perScenario.reduce((a, b) => a + b, 0), perScenario };
+}
+
+/** 옷장에 없는 기본템 중 추가했을 때 조합이 가장 많이 늘어나는 순서. */
+export function findGaps(closet: Item[], profile: Profile, limit = 6): Gap[] {
+  const tpos: Tpo[] = profile.mainTpos.filter((t) => t !== "workout");
+  if (tpos.length === 0) tpos.push("casual");
+  const base = countGood(closet, tpos, profile);
+  const gaps: Gap[] = [];
+  for (const e of ESSENTIALS) {
+    if (owned(closet, e)) continue;
+    const next = countGood([...closet, asItem(e)], tpos, profile);
+    const unblocks = next.perScenario.filter((n, i) => n > 0 && base.perScenario[i] === 0).length;
+    const combosAdded = next.total - base.total;
+    if (combosAdded > 0 || unblocks > 0) gaps.push({ essential: e, combosAdded, unblocks });
+  }
+  gaps.sort((a, b) => b.unblocks - a.unblocks || b.combosAdded - a.combosAdded);
+  return gaps.slice(0, limit);
+}

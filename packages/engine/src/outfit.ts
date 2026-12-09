@@ -1,0 +1,220 @@
+import { COLORS, colorHarmony } from "./color";
+import type { Formality, Item, OutfitPick, Profile, Tpo, Weather } from "./types";
+import { bandFor, effectiveTemp, weatherNotes, type Band } from "./weather";
+
+export const TPO_LABEL: Record<Tpo, string> = {
+  work: "출근",
+  date: "데이트",
+  casual: "일상",
+  formal: "하객·격식",
+  workout: "운동",
+};
+
+/** TPO별 허용 격식 범위 [min, max] */
+export function formalityRange(tpo: Tpo, profile?: Pick<Profile, "dressCode">): [Formality, Formality] {
+  switch (tpo) {
+    case "work":
+      if (profile?.dressCode === "suit") return [4, 5];
+      if (profile?.dressCode === "bizcasual") return [3, 4];
+      return [2, 4];
+    case "date":
+      return [2, 4];
+    case "casual":
+      return [1, 3];
+    case "formal":
+      return [4, 5];
+    case "workout":
+      return [1, 2];
+  }
+}
+
+export interface Conditions {
+  weather: Weather;
+  tpo: Tpo;
+  /** YYYY-MM-DD */
+  today: string;
+}
+
+const DAY = 86_400_000;
+
+function daysSince(dates: string[], today: string): number | undefined {
+  if (dates.length === 0) return undefined;
+  const t = Date.parse(today + "T00:00:00Z");
+  const last = Math.max(...dates.map((d) => Date.parse(d + "T00:00:00Z")));
+  return Math.round((t - last) / DAY);
+}
+
+function warmthFit(item: Item, target: number): number {
+  const d = Math.abs(item.warmth - target);
+  return d === 0 ? 1 : d === 1 ? 0.75 : d === 2 ? 0.15 : 0;
+}
+
+function isSport(item: Item): boolean {
+  return item.tags?.includes("sport") ?? false;
+}
+
+/** 하드 필터: 날씨·TPO상 아예 안 되는 아이템을 뺀다. */
+function allowed(item: Item, band: Band, cond: Conditions, fr: [Formality, Formality]): boolean {
+  const rainy = cond.weather.rainProb >= 60;
+  if (rainy && item.tags?.includes("rain-bad")) return false;
+  if (cond.tpo === "workout") {
+    if (item.category === "outer") return isSport(item) || item.warmth >= 4;
+    return isSport(item);
+  }
+  if (isSport(item) && item.category !== "shoes") return false;
+  // 격식은 범위에서 1단계까지 벗어나는 것은 점수로 처리
+  if (item.formality < fr[0] - 1 || item.formality > fr[1] + 1) return false;
+  const target =
+    item.category === "outer" ? band.outerWarmth : item.category === "top" ? band.topWarmth : item.category === "bottom" ? band.bottomWarmth : undefined;
+  if (target !== undefined && Math.abs(item.warmth - target) >= 3) return false;
+  return true;
+}
+
+export interface ScoreDetail {
+  score: number;
+  reasons: string[];
+}
+
+export function scoreOutfit(
+  parts: { outer?: Item; top: Item; bottom: Item; shoes: Item },
+  band: Band,
+  cond: Conditions,
+  fr: [Formality, Formality],
+): ScoreDetail {
+  const { outer, top, bottom, shoes } = parts;
+  const items = [outer, top, bottom, shoes].filter((x): x is Item => !!x);
+  const reasons: string[] = [];
+
+  // 1. 기온 적합도
+  let warmth = (warmthFit(top, band.topWarmth) + warmthFit(bottom, band.bottomWarmth)) / 2;
+  if (band.outer === "required") {
+    if (!outer) return { score: 0, reasons: ["아우터가 필요한 기온"] };
+    warmth = warmth * 0.4 + warmthFit(outer, band.outerWarmth) * 0.6;
+  } else if (band.outer === "none" && outer) {
+    warmth *= 0.3;
+  } else if (band.outer === "optional" && outer) {
+    warmth = warmth * 0.7 + warmthFit(outer, band.outerWarmth) * 0.3;
+  }
+
+  // 2. 격식
+  const fs = items.map((i) => i.formality);
+  const outOfRange = items.filter((i) => i.formality < fr[0] || i.formality > fr[1]).length;
+  const spread = Math.max(...fs) - Math.min(...fs);
+  let formality = 1 - outOfRange * 0.2 - (spread >= 3 ? 0.35 : spread === 2 ? 0.1 : 0);
+  if (cond.tpo === "workout") formality = 1;
+
+  // 3. 색
+  const main = items.map((i) => i.colors[0] ?? "grey");
+  const color = colorHarmony(main, top.colors[0] ?? "grey", bottom.colors[0] ?? "grey");
+
+  // 4. 최근 착용 (3일 안에 입은 옷 감점)
+  let freshness = 1;
+  for (const i of [top, bottom]) {
+    const d = daysSince(i.wornDates, cond.today);
+    if (d !== undefined && d < 3) freshness -= d === 0 ? 0.5 : 0.25;
+  }
+
+  // 5. 비 오는 날 밝은 신발
+  let rain = 1;
+  if (cond.weather.rainProb >= 60 && (shoes.colors[0] === "white" || shoes.colors[0] === "ivory")) rain = 0.7;
+
+  const score =
+    Math.max(0, warmth) * 0.4 + Math.max(0, formality) * 0.2 + color.score * 0.25 + Math.max(0, freshness) * 0.1 + rain * 0.05;
+
+  if (outer) reasons.push(`${outer.name}: 기준 기온 ${band.label} 구간에 맞는 두께`);
+  if (color.note) reasons.push(color.note);
+  if (outOfRange === 0 && cond.tpo !== "workout") reasons.push(`${TPO_LABEL[cond.tpo]} 자리에 맞는 격식`);
+
+  return { score: Math.round(score * 1000) / 1000, reasons };
+}
+
+function byCat(items: Item[]) {
+  return {
+    outer: items.filter((i) => i.category === "outer"),
+    top: items.filter((i) => i.category === "top"),
+    bottom: items.filter((i) => i.category === "bottom"),
+    shoes: items.filter((i) => i.category === "shoes"),
+  };
+}
+
+/** 가능한 모든 조합을 점수 순으로. 옷장 50벌 기준 수천 개라 그대로 계산한다. */
+export function rankOutfits(closet: Item[], cond: Conditions, profile: Profile): OutfitPick[] {
+  const temp = effectiveTemp(cond.weather, profile.coldSensitivity);
+  const band = bandFor(temp);
+  const fr = formalityRange(cond.tpo, profile);
+  const ok = closet.filter((i) => allowed(i, band, cond, fr));
+  const c = byCat(ok);
+  const outers: (Item | undefined)[] = band.outer === "none" ? [undefined] : band.outer === "optional" ? [undefined, ...c.outer] : c.outer;
+
+  const out: OutfitPick[] = [];
+  for (const outer of outers)
+    for (const top of c.top)
+      for (const bottom of c.bottom)
+        for (const shoes of c.shoes) {
+          const s = scoreOutfit({ outer, top, bottom, shoes }, band, cond, fr);
+          if (s.score > 0) out.push({ outer, top, bottom, shoes, score: s.score, reasons: s.reasons });
+        }
+  out.sort((a, b) => b.score - a.score);
+  return out;
+}
+
+/** 상위 조합 중에서 상의·하의가 겹치지 않게 n개 고른다. */
+export function pickDiverse(ranked: OutfitPick[], n = 3): OutfitPick[] {
+  const picked: OutfitPick[] = [];
+  const usedTop = new Set<string>();
+  const usedBottom = new Set<string>();
+  for (const o of ranked) {
+    if (picked.length >= n) break;
+    if (usedTop.has(o.top.id)) continue;
+    if (usedBottom.has(o.bottom.id) && picked.length < Math.min(n, 2)) continue;
+    picked.push(o);
+    usedTop.add(o.top.id);
+    usedBottom.add(o.bottom.id);
+  }
+  // 옷이 적으면 겹침을 허용해서 채운다
+  for (const o of ranked) {
+    if (picked.length >= n) break;
+    if (!picked.includes(o)) picked.push(o);
+  }
+  return picked;
+}
+
+export interface DailyPlan {
+  temp: number;
+  band: Band;
+  notes: string[];
+  picks: OutfitPick[];
+  candidates: OutfitPick[];
+  missing: string[];
+}
+
+export function planToday(closet: Item[], cond: Conditions, profile: Profile): DailyPlan {
+  const temp = effectiveTemp(cond.weather, profile.coldSensitivity);
+  const band = bandFor(temp);
+  const ranked = rankOutfits(closet, cond, profile);
+  const missing: string[] = [];
+  if (ranked.length === 0) {
+    const fr = formalityRange(cond.tpo, profile);
+    const ok = byCat(closet.filter((i) => allowed(i, band, cond, fr)));
+    if (band.outer === "required" && ok.outer.length === 0) missing.push(`${band.label}에 맞는 아우터`);
+    if (ok.top.length === 0) missing.push("조건에 맞는 상의");
+    if (ok.bottom.length === 0) missing.push("조건에 맞는 하의");
+    if (ok.shoes.length === 0) missing.push("조건에 맞는 신발");
+  }
+  return {
+    temp,
+    band,
+    notes: weatherNotes(cond.weather),
+    picks: pickDiverse(ranked, 3),
+    candidates: ranked.slice(0, 15),
+    missing,
+  };
+}
+
+export function outfitItems(o: Pick<OutfitPick, "outer" | "top" | "bottom" | "shoes">): Item[] {
+  return [o.outer, o.top, o.bottom, o.shoes].filter((x): x is Item => !!x);
+}
+
+export function describeItem(i: Item): string {
+  return `${i.colors.map((c) => COLORS[c].label).join("/")} ${i.name}`;
+}
