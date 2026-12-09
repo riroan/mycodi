@@ -12,14 +12,32 @@ import {
   type SavedOutfit,
 } from "@mycodi/engine";
 import { ItemThumb } from "@/components/ItemThumb";
-import { OutfitBoard, itemToPiece, type BoardPiece } from "@/components/OutfitBoard";
+import {
+  OutfitBoard,
+  itemToPiece,
+  type BoardPiece,
+} from "@/components/OutfitBoard";
 import { useToast } from "@/components/Toast";
-import { Button, Chip, Empty, Field, Page, Seg, Sheet, inputCls } from "@/components/ui";
+import {
+  Button,
+  Chip,
+  Empty,
+  Field,
+  Page,
+  Seg,
+  Sheet,
+  inputCls,
+} from "@/components/ui";
 import { useCloset, useOutfits, useWear } from "@/lib/data";
 import { todayStr, uid } from "@/lib/store";
 
 const CAT_ORDER: Category[] = ["outer", "top", "bottom", "shoes"];
-const CAT_LABEL: Record<Category, string> = { outer: "아우터", top: "상의", bottom: "하의", shoes: "신발" };
+const CAT_LABEL: Record<Category, string> = {
+  outer: "아우터",
+  top: "상의",
+  bottom: "하의",
+  shoes: "신발",
+};
 
 function musinsa(q: string) {
   return `https://www.musinsa.com/search/goods?keyword=${encodeURIComponent(q)}`;
@@ -27,7 +45,16 @@ function musinsa(q: string) {
 
 function lookPieces(m: LookMatch): BoardPiece[] {
   return m.pieces.map((p, i) =>
-    p.item ? itemToPiece(p.item) : { key: "m" + i, category: p.piece.category, sub: p.piece.sub, colors: [p.piece.color], name: p.piece.name, missing: true },
+    p.item
+      ? itemToPiece(p.item)
+      : {
+          key: "m" + i,
+          category: p.piece.category,
+          sub: p.piece.sub,
+          colors: [p.piece.color],
+          name: p.piece.name,
+          missing: true,
+        },
   );
 }
 
@@ -38,29 +65,52 @@ function outfitItems(o: SavedOutfit, byId: Map<string, Item>): Item[] {
 function lastWorn(items: Item[]): string | undefined {
   // 모든 아이템이 같은 날 입힌 날 중 가장 최근
   if (items.length === 0) return undefined;
-  const common = items[0]!.wornDates.filter((d) => items.every((i) => i.wornDates.includes(d)));
+  const common = items[0]!.wornDates.filter((d) =>
+    items.every((i) => i.wornDates.includes(d)),
+  );
   return common.sort().at(-1);
 }
 
 /* ---------------- 내 코디 ---------------- */
 
-function OutfitCard({ o, items, onOpen }: { o: SavedOutfit; items: Item[]; onOpen: () => void }) {
+function OutfitCard({
+  o,
+  items,
+  onOpen,
+}: {
+  o: SavedOutfit;
+  items: Item[];
+  onOpen: () => void;
+}) {
   const lw = lastWorn(items);
   return (
-    <button onClick={onOpen} className="lift block w-full rounded-[24px] border border-line/70 bg-card p-3 text-left">
+    <button
+      onClick={onOpen}
+      className="lift block w-full rounded-[24px] border border-line/70 bg-card p-3 text-left"
+    >
       <OutfitBoard pieces={items.map(itemToPiece)} />
       <div className="mt-2.5 flex items-baseline justify-between gap-2 px-1">
         <p className="truncate text-[16px] font-semibold">
           {o.pinned && <span className="mr-1 text-ac">●</span>}
           {o.title}
         </p>
-        <p className="shrink-0 text-[12px] text-mute">{lw ? `${lw.slice(5).replace("-", "/")} 입음` : "아직 안 입음"}</p>
+        <p className="shrink-0 text-[12px] text-mute">
+          {lw ? `${lw.slice(5).replace("-", "/")} 입음` : "아직 안 입음"}
+        </p>
       </div>
     </button>
   );
 }
 
-function Builder({ closet, initial, onSave }: { closet: Item[]; initial?: SavedOutfit; onSave: (title: string, ids: string[]) => void }) {
+function Builder({
+  closet,
+  initial,
+  onSave,
+}: {
+  closet: Item[];
+  initial?: SavedOutfit;
+  onSave: (title: string, ids: string[]) => void;
+}) {
   const [sel, setSel] = useState<Partial<Record<Category, string>>>(() => {
     const s: Partial<Record<Category, string>> = {};
     for (const id of initial?.itemIds ?? []) {
@@ -70,48 +120,112 @@ function Builder({ closet, initial, onSave }: { closet: Item[]; initial?: SavedO
     return s;
   });
   const [title, setTitle] = useState(initial?.title ?? "");
-  const items = CAT_ORDER.map((c) => closet.find((i) => i.id === sel[c])).filter((x): x is Item => !!x);
+  const items = CAT_ORDER.map((c) =>
+    closet.find((i) => i.id === sel[c]),
+  ).filter((x): x is Item => !!x);
   const ok = !!sel.top && !!sel.bottom && !!sel.shoes;
   return (
-    <div className="space-y-4">
-      <div className="mx-auto max-w-sm">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-6">
+      <div className="mx-auto w-full max-w-[260px] lg:sticky lg:top-0 lg:max-w-none lg:self-start">
         <OutfitBoard
-          pieces={CAT_ORDER.filter((c) => c !== "outer" || sel.outer).map((c) => {
-            const it = closet.find((i) => i.id === sel[c]);
-            return it ? itemToPiece(it) : { key: c, category: c, sub: c === "top" ? "tshirt" : c === "bottom" ? "slacks" : c === "shoes" ? "sneakers" : "coat", colors: ["grey"], name: CAT_LABEL[c], missing: true };
-          })}
+          pieces={CAT_ORDER.filter((c) => c !== "outer" || sel.outer).map(
+            (c) => {
+              const it = closet.find((i) => i.id === sel[c]);
+              return it
+                ? itemToPiece(it)
+                : {
+                    key: c,
+                    category: c,
+                    sub:
+                      c === "top"
+                        ? "tshirt"
+                        : c === "bottom"
+                          ? "slacks"
+                          : c === "shoes"
+                            ? "sneakers"
+                            : "coat",
+                    colors: ["grey"],
+                    name: CAT_LABEL[c],
+                    missing: true,
+                  };
+            },
+          )}
         />
+        <p className="mt-2 hidden text-center text-[13px] text-mute lg:block">
+          {items.length
+            ? items.map((i) => i.name).join(" · ")
+            : "오른쪽에서 옷을 골라 보세요"}
+        </p>
       </div>
-      {CAT_ORDER.map((c) => {
-        const list = closet.filter((i) => i.category === c);
-        return (
-          <div key={c}>
-            <p className="mb-1.5 text-[13px] text-mute">
-              {CAT_LABEL[c]}
-              {c === "outer" && " (선택)"}
-            </p>
-            <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 lg:-mx-6 lg:px-6">
-              {c === "outer" && (
-                <button onClick={() => setSel({ ...sel, outer: undefined })} aria-pressed={!sel.outer} className={`grid h-20 w-16 shrink-0 place-items-center rounded-2xl text-[12px] ${!sel.outer ? "bg-ink text-bg" : "bg-panel text-mute"}`}>
-                  없음
-                </button>
-              )}
-              {list.map((i) => (
-                <button key={i.id} onClick={() => setSel({ ...sel, [c]: i.id })} aria-pressed={sel[c] === i.id} aria-label={i.name} className={`shrink-0 rounded-2xl p-0.5 ${sel[c] === i.id ? "ring-2 ring-ac" : ""}`}>
-                  <ItemThumb item={i} className="h-20 w-16" />
-                </button>
-              ))}
-              {list.length === 0 && <p className="py-6 text-[13px] text-mute">옷장에 {CAT_LABEL[c]}가 없습니다.</p>}
+      <div className="min-w-0 space-y-4">
+        {CAT_ORDER.map((c) => {
+          const list = closet.filter((i) => i.category === c);
+          return (
+            <div key={c}>
+              <p className="mb-1.5 text-[13px] text-mute">
+                {CAT_LABEL[c]}
+                {c === "outer" && " (선택)"}
+              </p>
+              <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0">
+                {c === "outer" && (
+                  <button
+                    onClick={() => setSel({ ...sel, outer: undefined })}
+                    aria-pressed={!sel.outer}
+                    className={`grid h-20 w-16 shrink-0 place-items-center rounded-2xl text-[12px] ${!sel.outer ? "bg-ink text-bg" : "bg-panel text-mute"}`}
+                  >
+                    없음
+                  </button>
+                )}
+                {list.map((i) => (
+                  <button
+                    key={i.id}
+                    onClick={() => setSel({ ...sel, [c]: i.id })}
+                    aria-pressed={sel[c] === i.id}
+                    aria-label={i.name}
+                    className={`shrink-0 rounded-2xl p-0.5 ${sel[c] === i.id ? "ring-2 ring-ac" : ""}`}
+                  >
+                    <ItemThumb item={i} className="h-20 w-16" />
+                  </button>
+                ))}
+                {list.length === 0 && (
+                  <p className="py-6 text-[13px] text-mute">
+                    옷장에 {CAT_LABEL[c]}가 없습니다.
+                  </p>
+                )}
+              </div>
             </div>
-          </div>
-        );
-      })}
-      <Field label="코디 이름">
-        <input className={inputCls} value={title} placeholder={items.map((i) => i.name).slice(0, 2).join(" + ") || "예: 금요일 출근룩"} onChange={(e) => setTitle(e.target.value)} />
-      </Field>
-      <Button className="w-full" disabled={!ok} onClick={() => onSave(title.trim() || items.map((i) => i.name).slice(0, 2).join(" + "), items.map((i) => i.id))}>
-        {ok ? "저장" : "상의·하의·신발을 골라 주세요"}
-      </Button>
+          );
+        })}
+        <Field label="코디 이름">
+          <input
+            className={inputCls}
+            value={title}
+            placeholder={
+              items
+                .map((i) => i.name)
+                .slice(0, 2)
+                .join(" + ") || "예: 금요일 출근룩"
+            }
+            onChange={(e) => setTitle(e.target.value)}
+          />
+        </Field>
+        <Button
+          className="w-full"
+          disabled={!ok}
+          onClick={() =>
+            onSave(
+              title.trim() ||
+                items
+                  .map((i) => i.name)
+                  .slice(0, 2)
+                  .join(" + "),
+              items.map((i) => i.id),
+            )
+          }
+        >
+          {ok ? "저장" : "상의·하의·신발을 골라 주세요"}
+        </Button>
+      </div>
     </div>
   );
 }
@@ -138,7 +252,11 @@ export default function LooksPage() {
       outfits
         .map((o) => ({ o, items: outfitItems(o, byId) }))
         .filter((x) => x.items.length >= 2)
-        .sort((a, b) => Number(!!b.o.pinned) - Number(!!a.o.pinned) || b.o.createdAt.localeCompare(a.o.createdAt)),
+        .sort(
+          (a, b) =>
+            Number(!!b.o.pinned) - Number(!!a.o.pinned) ||
+            b.o.createdAt.localeCompare(a.o.createdAt),
+        ),
     [outfits, byId],
   );
   const book = useMemo(
@@ -153,16 +271,30 @@ export default function LooksPage() {
   function wearToday(ids: string[], title: string) {
     const prev = log[today];
     wear(today, { itemIds: ids, title });
-    toast(`오늘 “${title}” 입은 걸로 기록했어요`, { label: "되돌리기", run: () => wear(today, prev ?? null) });
+    toast(`오늘 “${title}” 입은 걸로 기록했어요`, {
+      label: "되돌리기",
+      run: () => wear(today, prev ?? null),
+    });
   }
 
   function saveOutfit(title: string, ids: string[], lookId?: string) {
     if (building && building !== "new") {
       const id = building.id;
-      setOutfits((os) => os.map((o) => (o.id === id ? { ...o, title, itemIds: ids } : o)));
+      setOutfits((os) =>
+        os.map((o) => (o.id === id ? { ...o, title, itemIds: ids } : o)),
+      );
       toast("코디를 고쳤어요");
     } else {
-      setOutfits((os) => [{ id: uid(), title, itemIds: ids, lookId, createdAt: new Date().toISOString() }, ...os]);
+      setOutfits((os) => [
+        {
+          id: uid(),
+          title,
+          itemIds: ids,
+          lookId,
+          createdAt: new Date().toISOString(),
+        },
+        ...os,
+      ]);
       toast("내 코디에 저장했어요");
     }
     setBuilding(null);
@@ -172,7 +304,10 @@ export default function LooksPage() {
   function remove(o: SavedOutfit) {
     setOutfits((os) => os.filter((x) => x.id !== o.id));
     setOpen(null);
-    toast("코디를 지웠어요", { label: "되돌리기", run: () => setOutfits((os) => [o, ...os]) });
+    toast("코디를 지웠어요", {
+      label: "되돌리기",
+      run: () => setOutfits((os) => [o, ...os]),
+    });
   }
 
   const openItems = open ? outfitItems(open, byId) : [];
@@ -181,7 +316,10 @@ export default function LooksPage() {
     <Page
       title="코디"
       right={
-        <button onClick={() => setBuilding("new")} className="flex min-h-11 items-center rounded-full bg-ink px-4 text-sm font-semibold text-bg">
+        <button
+          onClick={() => setBuilding("new")}
+          className="flex min-h-11 items-center rounded-full bg-ink px-4 text-sm font-semibold text-bg"
+        >
           + 코디 만들기
         </button>
       }
@@ -232,26 +370,44 @@ export default function LooksPage() {
                 {MOOD_LABEL[m]}
               </Chip>
             ))}
-            <span className="mx-1 w-px shrink-0 self-stretch bg-line" aria-hidden />
+            <span
+              className="mx-1 w-px shrink-0 self-stretch bg-line"
+              aria-hidden
+            />
             <Chip on={onlyOwned} onClick={() => setOnlyOwned((v) => !v)}>
               옷장으로 완성
             </Chip>
           </div>
-          {book.length === 0 && <p className="py-12 text-center text-mute">조건에 맞는 룩이 없어요.</p>}
+          {book.length === 0 && (
+            <p className="py-12 text-center text-mute">
+              조건에 맞는 룩이 없어요.
+            </p>
+          )}
           <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {book.map((m) => (
               <li key={m.look.id}>
-                <button onClick={() => setOpenLook(m)} className="lift block w-full rounded-[24px] border border-line/70 bg-card p-3 text-left">
+                <button
+                  onClick={() => setOpenLook(m)}
+                  className="lift block w-full rounded-[24px] border border-line/70 bg-card p-3 text-left"
+                >
                   <OutfitBoard pieces={lookPieces(m)} />
                   <div className="mt-2.5 px-1">
                     <div className="flex items-baseline justify-between gap-2">
-                      <p className="truncate text-[16px] font-semibold">{m.look.title}</p>
-                      <span className={`shrink-0 rounded-full px-2 py-0.5 text-[12px] font-semibold tabular-nums ${m.owned === m.total ? "bg-acbg text-ac" : "bg-panel text-mute"}`}>
-                        {m.owned === m.total ? "내 옷으로 완성" : `${m.owned}/${m.total} 보유`}
+                      <p className="truncate text-[16px] font-semibold">
+                        {m.look.title}
+                      </p>
+                      <span
+                        className={`shrink-0 rounded-full px-2 py-0.5 text-[12px] font-semibold tabular-nums ${m.owned === m.total ? "bg-acbg text-ac" : "bg-panel text-mute"}`}
+                      >
+                        {m.owned === m.total
+                          ? "내 옷으로 완성"
+                          : `${m.owned}/${m.total} 보유`}
                       </span>
                     </div>
                     <p className="mt-0.5 text-[13px] text-mute">
-                      {MOOD_LABEL[m.look.mood]} · {m.look.temp[0]}°~{m.look.temp[1]}° · {m.look.tpos.map((t) => TPO_LABEL[t]).join("·")}
+                      {MOOD_LABEL[m.look.mood]} · {m.look.temp[0]}°~
+                      {m.look.temp[1]}° ·{" "}
+                      {m.look.tpos.map((t) => TPO_LABEL[t]).join("·")}
                     </p>
                   </div>
                 </button>
@@ -262,7 +418,11 @@ export default function LooksPage() {
       )}
 
       {/* 내 코디 상세 */}
-      <Sheet open={!!open} onClose={() => (setOpen(null), setRenaming(false))} title={open?.title ?? ""}>
+      <Sheet
+        open={!!open}
+        onClose={() => (setOpen(null), setRenaming(false))}
+        title={open?.title ?? ""}
+      >
         {open && (
           <div className="space-y-4">
             <OutfitBoard pieces={openItems.map(itemToPiece)} />
@@ -275,7 +435,12 @@ export default function LooksPage() {
                   onKeyDown={(e) => {
                     if (e.key === "Enter") {
                       const t = e.currentTarget.value.trim();
-                      if (t) setOutfits((os) => os.map((o) => (o.id === open.id ? { ...o, title: t } : o)));
+                      if (t)
+                        setOutfits((os) =>
+                          os.map((o) =>
+                            o.id === open.id ? { ...o, title: t } : o,
+                          ),
+                        );
                       setOpen({ ...open, title: t || open.title });
                       setRenaming(false);
                     }
@@ -291,15 +456,26 @@ export default function LooksPage() {
                 <li key={i.id} className="flex items-center gap-3 py-2">
                   <ItemThumb item={i} className="h-12 w-12 shrink-0" />
                   <span className="min-w-0 flex-1 truncate">{i.name}</span>
-                  <span className="shrink-0 text-[13px] text-mute tabular-nums">{i.wornDates.length}번</span>
+                  <span className="shrink-0 text-[13px] text-mute tabular-nums">
+                    {i.wornDates.length}번
+                  </span>
                 </li>
               ))}
             </ul>
             <div className="grid grid-cols-2 gap-2">
-              <Button className="col-span-2" onClick={() => (wearToday(open.itemIds, open.title), setOpen(null))}>
+              <Button
+                className="col-span-2"
+                onClick={() => (
+                  wearToday(open.itemIds, open.title),
+                  setOpen(null)
+                )}
+              >
                 오늘 이거 입기
               </Button>
-              <Button variant="ghost" onClick={() => (setBuilding(open), setOpen(null))}>
+              <Button
+                variant="ghost"
+                onClick={() => (setBuilding(open), setOpen(null))}
+              >
                 아이템 바꾸기
               </Button>
               <Button variant="ghost" onClick={() => setRenaming(true)}>
@@ -308,13 +484,21 @@ export default function LooksPage() {
               <Button
                 variant="ghost"
                 onClick={() => {
-                  setOutfits((os) => os.map((o) => (o.id === open.id ? { ...o, pinned: !o.pinned } : o)));
+                  setOutfits((os) =>
+                    os.map((o) =>
+                      o.id === open.id ? { ...o, pinned: !o.pinned } : o,
+                    ),
+                  );
                   setOpen({ ...open, pinned: !open.pinned });
                 }}
               >
                 {open.pinned ? "고정 해제" : "맨 위에 고정"}
               </Button>
-              <Button variant="ghost" className="text-warn" onClick={() => remove(open)}>
+              <Button
+                variant="ghost"
+                className="text-warn"
+                onClick={() => remove(open)}
+              >
                 삭제
               </Button>
             </div>
@@ -323,7 +507,11 @@ export default function LooksPage() {
       </Sheet>
 
       {/* 룩북 상세 */}
-      <Sheet open={!!openLook} onClose={() => setOpenLook(null)} title={openLook?.look.title ?? ""}>
+      <Sheet
+        open={!!openLook}
+        onClose={() => setOpenLook(null)}
+        title={openLook?.look.title ?? ""}
+      >
         {openLook && (
           <div className="space-y-4">
             <OutfitBoard pieces={lookPieces(openLook)} />
@@ -331,15 +519,26 @@ export default function LooksPage() {
             <ul className="divide-y divide-line">
               {openLook.pieces.map((p, i) => (
                 <li key={i} className="flex items-center gap-3 py-2.5">
-                  {p.item ? <ItemThumb item={p.item} className="h-12 w-12 shrink-0" /> : <div className="h-12 w-12 shrink-0 rounded-2xl border border-dashed border-line" />}
+                  {p.item ? (
+                    <ItemThumb item={p.item} className="h-12 w-12 shrink-0" />
+                  ) : (
+                    <div className="h-12 w-12 shrink-0 rounded-2xl border border-dashed border-line" />
+                  )}
                   <div className="min-w-0 flex-1">
                     <p className="truncate">{p.piece.name}</p>
                     <p className="truncate text-[13px] text-mute">
-                      {p.item ? `내 옷: ${p.item.name}${p.quality === "similar" ? " (비슷한 옷)" : ""}` : "옷장에 없음"}
+                      {p.item
+                        ? `내 옷: ${p.item.name}${p.quality === "similar" ? " (비슷한 옷)" : ""}`
+                        : "옷장에 없음"}
                     </p>
                   </div>
                   {!p.item && (
-                    <a href={musinsa(p.piece.query)} target="_blank" rel="noreferrer" className="flex min-h-10 shrink-0 items-center rounded-xl bg-panel px-3 text-[13px] font-semibold">
+                    <a
+                      href={musinsa(p.piece.query)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="flex min-h-10 shrink-0 items-center rounded-xl bg-panel px-3 text-[13px] font-semibold"
+                    >
                       무신사
                     </a>
                   )}
@@ -356,11 +555,25 @@ export default function LooksPage() {
             </div>
             {openLook.owned === openLook.total ? (
               <div className="grid grid-cols-2 gap-2">
-                <Button onClick={() => (wearToday(openLook.pieces.map((p) => p.item!.id), openLook.look.title), setOpenLook(null))}>오늘 입기</Button>
+                <Button
+                  onClick={() => (
+                    wearToday(
+                      openLook.pieces.map((p) => p.item!.id),
+                      openLook.look.title,
+                    ),
+                    setOpenLook(null)
+                  )}
+                >
+                  오늘 입기
+                </Button>
                 <Button
                   variant="ghost"
                   onClick={() => {
-                    saveOutfit(openLook.look.title, openLook.pieces.map((p) => p.item!.id), openLook.look.id);
+                    saveOutfit(
+                      openLook.look.title,
+                      openLook.pieces.map((p) => p.item!.id),
+                      openLook.look.id,
+                    );
                     setOpenLook(null);
                   }}
                 >
@@ -368,14 +581,29 @@ export default function LooksPage() {
                 </Button>
               </div>
             ) : (
-              <p className="text-[14px] text-mute">없는 {openLook.total - openLook.owned}개를 채우면 이 룩을 내 코디로 저장할 수 있어요.</p>
+              <p className="text-[14px] text-mute">
+                없는 {openLook.total - openLook.owned}개를 채우면 이 룩을 내
+                코디로 저장할 수 있어요.
+              </p>
             )}
           </div>
         )}
       </Sheet>
 
-      <Sheet open={building !== null} onClose={() => setBuilding(null)} title={building === "new" ? "코디 만들기" : "코디 고치기"}>
-        {building !== null && <Builder key={building === "new" ? "new" : building.id} closet={closet} initial={building === "new" ? undefined : building} onSave={(t, ids) => saveOutfit(t, ids)} />}
+      <Sheet
+        wide
+        open={building !== null}
+        onClose={() => setBuilding(null)}
+        title={building === "new" ? "코디 만들기" : "코디 고치기"}
+      >
+        {building !== null && (
+          <Builder
+            key={building === "new" ? "new" : building.id}
+            closet={closet}
+            initial={building === "new" ? undefined : building}
+            onSave={(t, ids) => saveOutfit(t, ids)}
+          />
+        )}
       </Sheet>
     </Page>
   );

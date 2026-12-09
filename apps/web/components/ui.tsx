@@ -18,8 +18,12 @@ export function Page({
     <main className="pt-safe page-in mx-auto max-w-xl px-4 pb-32 lg:max-w-6xl lg:px-10 lg:pb-16 lg:pt-10">
       <header className="pb-4 pt-2 lg:pb-6">
         <div className="flex items-end justify-between gap-3">
-          <h1 className="text-[30px] font-bold leading-tight tracking-[-0.02em] lg:text-[40px]">{title}</h1>
-          {right && <div className="flex shrink-0 items-center gap-2">{right}</div>}
+          <h1 className="text-[30px] font-bold leading-tight tracking-[-0.02em] lg:text-[40px]">
+            {title}
+          </h1>
+          {right && (
+            <div className="flex shrink-0 items-center gap-2">{right}</div>
+          )}
         </div>
         {sub && <div className="mt-3">{sub}</div>}
       </header>
@@ -28,11 +32,29 @@ export function Page({
   );
 }
 
-export function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <section className={`rounded-[24px] border border-line/70 bg-card p-4 lg:p-5 ${className}`}>{children}</section>;
+export function Card({
+  children,
+  className = "",
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <section
+      className={`rounded-[24px] border border-line/70 bg-card p-4 lg:p-5 ${className}`}
+    >
+      {children}
+    </section>
+  );
 }
 
-export function SectionTitle({ children, right }: { children: React.ReactNode; right?: React.ReactNode }) {
+export function SectionTitle({
+  children,
+  right,
+}: {
+  children: React.ReactNode;
+  right?: React.ReactNode;
+}) {
   return (
     <div className="mb-2.5 mt-7 flex items-baseline justify-between gap-3 first:mt-0">
       <h2 className="text-[19px] font-bold tracking-tight">{children}</h2>
@@ -41,17 +63,35 @@ export function SectionTitle({ children, right }: { children: React.ReactNode; r
   );
 }
 
-export function Empty({ title, body, action }: { title: string; body?: string; action?: React.ReactNode }) {
+export function Empty({
+  title,
+  body,
+  action,
+}: {
+  title: string;
+  body?: string;
+  action?: React.ReactNode;
+}) {
   return (
     <div className="rounded-[24px] border border-dashed border-line px-6 py-10 text-center">
       <p className="text-[17px] font-semibold">{title}</p>
-      {body && <p className="mx-auto mt-1 max-w-sm text-[14px] text-mute">{body}</p>}
+      {body && (
+        <p className="mx-auto mt-1 max-w-sm text-[14px] text-mute">{body}</p>
+      )}
       {action && <div className="mt-4 flex justify-center gap-2">{action}</div>}
     </div>
   );
 }
 
-export function Chip({ on, onClick, children }: { on?: boolean; onClick?: () => void; children: React.ReactNode }) {
+export function Chip({
+  on,
+  onClick,
+  children,
+}: {
+  on?: boolean;
+  onClick?: () => void;
+  children: React.ReactNode;
+}) {
   return (
     <button
       type="button"
@@ -64,16 +104,37 @@ export function Chip({ on, onClick, children }: { on?: boolean; onClick?: () => 
   );
 }
 
-export function Button({ children, variant = "primary", className = "", ...rest }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "ghost" | "accent" }) {
-  const v = variant === "primary" ? "bg-ink text-bg" : variant === "accent" ? "bg-ac text-white" : "bg-panel text-ink";
+export function Button({
+  children,
+  variant = "primary",
+  className = "",
+  ...rest
+}: React.ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: "primary" | "ghost" | "accent";
+}) {
+  const v =
+    variant === "primary"
+      ? "bg-ink text-bg"
+      : variant === "accent"
+        ? "bg-ac text-white"
+        : "bg-panel text-ink";
   return (
-    <button {...rest} className={`min-h-11 rounded-2xl px-4 text-[15px] font-semibold disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-ac ${v} ${className}`}>
+    <button
+      {...rest}
+      className={`min-h-11 rounded-2xl px-4 text-[15px] font-semibold disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-ac ${v} ${className}`}
+    >
       {children}
     </button>
   );
 }
 
-export function Field({ label, children }: { label: string; children: React.ReactNode }) {
+export function Field({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
   return (
     <label className="block">
       <span className="mb-1 block text-[13px] text-mute">{label}</span>
@@ -82,9 +143,22 @@ export function Field({ label, children }: { label: string; children: React.Reac
   );
 }
 
-export const inputCls = "h-11 w-full rounded-xl border border-line bg-card px-3 text-ink outline-none focus:border-ac";
+export const inputCls =
+  "h-11 w-full rounded-xl border border-line bg-card px-3 text-ink outline-none focus:border-ac";
 
-export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: React.ReactNode }) {
+export function Sheet({
+  open,
+  onClose,
+  title,
+  children,
+  wide,
+}: {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  children: React.ReactNode;
+  wide?: boolean;
+}) {
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -97,12 +171,25 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
   }, [open, onClose]);
   if (!open || typeof document === "undefined") return null;
   return createPortal(
-    <div className="backdrop-in fixed inset-0 z-40 flex items-end justify-center bg-black/40 lg:items-center lg:p-8" onClick={onClose} role="dialog" aria-modal aria-label={title}>
-      <div className="sheet-in pb-safe max-h-[90dvh] w-full max-w-xl overflow-y-auto rounded-t-[28px] bg-bg px-4 pt-3 lg:max-w-lg lg:rounded-[28px] lg:px-6 lg:pb-6 lg:pt-5" onClick={(e) => e.stopPropagation()}>
+    <div
+      className="backdrop-in fixed inset-0 z-40 flex items-end justify-center bg-black/40 lg:items-center lg:p-8"
+      onClick={onClose}
+      role="dialog"
+      aria-modal
+      aria-label={title}
+    >
+      <div
+        className={`sheet-in pb-safe max-h-[90dvh] w-full max-w-xl overflow-y-auto rounded-t-[28px] bg-bg px-4 pt-3 ${wide ? "lg:max-w-4xl" : "lg:max-w-lg"} lg:rounded-[28px] lg:px-6 lg:pb-6 lg:pt-5`}
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-line lg:hidden" />
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-lg font-bold">{title}</h2>
-          <button onClick={onClose} className="min-h-11 px-2 text-mute" aria-label="닫기">
+          <button
+            onClick={onClose}
+            className="min-h-11 px-2 text-mute"
+            aria-label="닫기"
+          >
             닫기
           </button>
         </div>
@@ -114,7 +201,15 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
   );
 }
 
-export function Seg<T extends string | number>({ value, options, onChange }: { value: T; options: { v: T; label: string }[]; onChange: (v: T) => void }) {
+export function Seg<T extends string | number>({
+  value,
+  options,
+  onChange,
+}: {
+  value: T;
+  options: { v: T; label: string }[];
+  onChange: (v: T) => void;
+}) {
   return (
     <div className="flex gap-1 rounded-2xl bg-panel p-1">
       {options.map((o) => (
