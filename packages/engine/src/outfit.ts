@@ -118,8 +118,11 @@ export function scoreOutfit(
   let rain = 1;
   if (cond.weather.rainProb >= 60 && (shoes.colors[0] === "white" || shoes.colors[0] === "ivory")) rain = 0.7;
 
+  // 6. 러닝화 같은 운동용 신발은 운동이 아닌 날엔 차선책
+  const sportShoes = cond.tpo !== "workout" && isSport(shoes) ? 0.05 : 0;
+
   const score =
-    Math.max(0, warmth) * 0.4 + Math.max(0, formality) * 0.2 + color.score * 0.25 + Math.max(0, freshness) * 0.1 + rain * 0.05;
+    Math.max(0, warmth) * 0.4 + Math.max(0, formality) * 0.2 + color.score * 0.25 + Math.max(0, freshness) * 0.1 + rain * 0.05 - (rain < 1 ? 0.08 : 0) - sportShoes;
 
   if (outer) {
     const d = outer.warmth - band.outerWarmth;
@@ -233,4 +236,54 @@ export function outfitItems(o: Pick<OutfitPick, "outer" | "top" | "bottom" | "sh
 
 export function describeItem(i: Item): string {
   return `${i.colors.map((c) => COLORS[c].label).join("/")} ${i.name}`;
+}
+
+export interface WeekDay {
+  date: string;
+  weather: Weather;
+  tpo: Tpo;
+}
+
+export interface WeekPlanDay extends WeekDay {
+  temp: number;
+  band: Band;
+  pick?: OutfitPick;
+}
+
+/**
+ * 며칠 치 코디를 한 번에 짠다. 날마다 점수가 높은 조합을 고르되
+ * 같은 상의를 한 주에 두 번, 같은 하의를 이틀 연속 입지 않도록 감점한다.
+ */
+export function planWeek(closet: Item[], days: WeekDay[], profile: Profile, skip: Record<string, number> = {}): WeekPlanDay[] {
+  const topUses = new Map<string, number>();
+  const outerUses = new Map<string, number>();
+  let prevBottom: string | undefined;
+  let prevShoes: string | undefined;
+  return days.map((d) => {
+    const temp = effectiveTemp(d.weather, profile.coldSensitivity);
+    const band = bandFor(temp);
+    const ranked = rankOutfits(closet, { weather: d.weather, tpo: d.tpo, today: d.date }, profile).slice(0, 60);
+    const scored = ranked
+      .map((o) => ({
+        o,
+        s:
+          o.score -
+          0.22 * (topUses.get(o.top.id) ?? 0) -
+          (o.bottom.id === prevBottom ? 0.15 : 0) -
+          (o.shoes.id === prevShoes ? 0.04 : 0) -
+          (o.outer ? 0.03 * (outerUses.get(o.outer.id) ?? 0) : 0),
+      }))
+      .sort((a, b) => b.s - a.s);
+    // "다른 코디"를 누를 때마다 다음 후보로. 상의가 같은 후보는 건너뛰어 눈에 띄게 바뀌도록.
+    const distinct: OutfitPick[] = [];
+    for (const { o } of scored) if (!distinct.some((x) => x.top.id === o.top.id && x.bottom.id === o.bottom.id)) distinct.push(o);
+    const best: OutfitPick | undefined = distinct.length ? distinct[(skip[d.date] ?? 0) % distinct.length] : undefined;
+    if (best) {
+      topUses.set(best.top.id, (topUses.get(best.top.id) ?? 0) + 1);
+      if (best.outer) outerUses.set(best.outer.id, (outerUses.get(best.outer.id) ?? 0) + 1);
+      prevBottom = best.bottom.id;
+      prevShoes = best.shoes.id;
+    }
+    return { ...d, temp, band, pick: best };
+  });
 }

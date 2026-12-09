@@ -15,9 +15,11 @@ export interface Forecast {
   place: string;
   /** 하늘 상태 한 단어 */
   sky: string;
+  /** 오늘부터 최대 7일 */
+  days: { date: string; weather: Weather; sky: string; code?: number }[];
 }
 
-function skyFromCode(code: number | undefined): string {
+export function skyFromCode(code: number | undefined): string {
   if (code === undefined) return "";
   if (code === 0) return "맑음";
   if (code <= 2) return "구름 조금";
@@ -30,10 +32,11 @@ function skyFromCode(code: number | undefined): string {
 
 /** Open-Meteo (키 없음) 예보 + 대기질. 실패하면 예외. */
 export async function fetchForecast(p: Place): Promise<Forecast> {
-  const q = `latitude=${p.lat}&longitude=${p.lon}&timezone=Asia%2FSeoul&forecast_days=2`;
+  const base = `latitude=${p.lat}&longitude=${p.lon}&timezone=Asia%2FSeoul`;
+  const q = `${base}&forecast_days=2`;
   const [fx, air] = await Promise.all([
     fetch(
-      `https://api.open-meteo.com/v1/forecast?${q}&wind_speed_unit=ms&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,uv_index_max,relative_humidity_2m_mean,weather_code`,
+      `https://api.open-meteo.com/v1/forecast?${base}&forecast_days=7&wind_speed_unit=ms&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,uv_index_max,relative_humidity_2m_mean,weather_code`,
     ).then((r) => (r.ok ? r.json() : Promise.reject(new Error("날씨 " + r.status)))),
     fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?${q}&hourly=pm10`)
       .then((r) => (r.ok ? r.json() : null))
@@ -55,7 +58,14 @@ export async function fetchForecast(p: Place): Promise<Forecast> {
     humidity: d.relative_humidity_2m_mean?.[i] ?? undefined,
     pm10: pm(i),
   });
-  return { today: day(0), tomorrow: day(1), place: p.name, sky: skyFromCode(d.weather_code?.[0]) };
+  const n: number = d.temperature_2m_min.length;
+  const days = Array.from({ length: n }, (_, i) => ({
+    date: (d.time?.[i] as string | undefined) ?? new Date(Date.now() + i * 86400000).toLocaleDateString("sv-SE"),
+    weather: day(i),
+    sky: skyFromCode(d.weather_code?.[i]),
+    code: d.weather_code?.[i] as number | undefined,
+  }));
+  return { today: day(0), tomorrow: day(1), place: p.name, sky: skyFromCode(d.weather_code?.[0]), days };
 }
 
 export function currentPlace(): Promise<Place> {

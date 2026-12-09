@@ -12,6 +12,7 @@ export const ICONS = {
   today: "M12 3v2M12 19v2M5 12H3M21 12h-2M6.3 6.3 4.9 4.9M19.1 19.1l-1.4-1.4M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z",
   closet: "M12 6a2 2 0 1 1 2 2c-1 0-2 .8-2 2v1M12 11 3 17.5c-.8.6-.4 1.5.5 1.5h17c.9 0 1.3-.9.5-1.5L12 11Z",
   looks: "M4 5h7v7H4zM13 5h7v4h-7zM13 11h7v8h-7zM4 14h7v5H4z",
+  plan: "M4 5h16v15H4zM4 9h16M8 3v4M16 3v4M7.5 13h3v4h-3zM13.5 13h3v4h-3z",
   care: "M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10Z",
   skin: "M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11Z",
   hair: "M5 20c0-9 3-15 7-15s7 6 7 15M9 9c2 1 4 1 6-1",
@@ -35,6 +36,7 @@ export const SIDEBAR: { title: string; items: NavItem[] }[] = [
     items: [
       { href: "/today", label: "오늘의 코디", icon: ICONS.today },
       { href: "/closet", label: "옷장", icon: ICONS.closet },
+      { href: "/plan", label: "이번 주 코디", icon: ICONS.plan },
       { href: "/looks", label: "코디·룩북", icon: ICONS.looks },
       { href: "/shop", label: "쇼핑", icon: ICONS.shop },
     ],

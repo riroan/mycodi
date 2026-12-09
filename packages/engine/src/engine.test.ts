@@ -8,6 +8,7 @@ import {
   findGaps,
   nextCut,
   planToday,
+  planWeek,
   recommendHair,
   sampleCloset,
   skinPlan,
@@ -112,5 +113,18 @@ describe("workout", () => {
   it("adds cardio for fat loss", () => {
     const plan = weeklyPlan({ goal: "fatloss", daysPerWeek: 3, place: "home", level: "beginner" });
     expect(plan.every((s) => s.cardio)).toBe(true);
+  });
+});
+
+describe("planWeek", () => {
+  it("한 주 동안 같은 상의를 반복하지 않고, 같은 하의를 이틀 연속 쓰지 않는다", () => {
+    const closet = sampleCloset("2026-01-01");
+    const w = { tMin: 2, tMax: 9, rainProb: 10 };
+    const days = ["2026-01-05", "2026-01-06", "2026-01-07", "2026-01-08", "2026-01-09"].map((date) => ({ date, weather: w, tpo: "work" as const }));
+    const plan = planWeek(closet, days, DEFAULT_PROFILE);
+    expect(plan.every((d) => d.pick)).toBe(true);
+    const tops = plan.map((d) => d.pick!.top.id);
+    expect(new Set(tops).size).toBeGreaterThanOrEqual(4);
+    for (let i = 1; i < plan.length; i++) expect(plan[i]!.pick!.bottom.id).not.toBe(plan[i - 1]!.pick!.bottom.id);
   });
 });

@@ -1,0 +1,174 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import { TPO_LABEL, outfitItems, planWeek, type Tpo } from "@mycodi/engine";
+import { OutfitBoard, itemToPiece } from "@/components/OutfitBoard";
+import { useToast } from "@/components/Toast";
+import { WeatherArt } from "@/components/WeatherArt";
+import { Button, Card, Empty, Page } from "@/components/ui";
+import { useCloset, useOutfits, useProfile, useWear } from "@/lib/data";
+import { todayStr, uid, useStored } from "@/lib/store";
+import { loadForecastOnce, type Forecast } from "@/lib/weather";
+
+const TPOS: Tpo[] = ["work", "casual", "date", "formal", "workout"];
+const DOW = "일월화수목금토";
+
+function defaultTpo(date: string, mainTpos: Tpo[]): Tpo {
+  const dow = new Date(date + "T00:00:00").getDay();
+  if (dow === 0 || dow === 6) return "casual";
+  return mainTpos.includes("work") ? "work" : (mainTpos[0] ?? "casual");
+}
+
+export default function PlanPage() {
+  const today = todayStr();
+  const [closet, , closetReady] = useCloset();
+  const [profile] = useProfile();
+  const [, setOutfits] = useOutfits();
+  const { log, wear } = useWear();
+  const toast = useToast();
+  const [tpoOverride, setTpoOverride] = useStored<Record<string, Tpo>>("weekTpo", {});
+  const [skip, setSkip] = useState<Record<string, number>>({});
+  const [fc, setFc] = useState<Forecast | null>(null);
+  const [err, setErr] = useState(false);
+  const [editing, setEditing] = useState<string | null>(null);
+
+  useEffect(() => {
+    loadForecastOnce()
+      .then(setFc)
+      .catch(() => setErr(true));
+  }, []);
+
+  const days = useMemo(
+    () => (fc?.days ?? []).filter((d) => d.date >= today).slice(0, 7).map((d) => ({ ...d, tpo: tpoOverride[d.date] ?? defaultTpo(d.date, profile.mainTpos) })),
+    [fc, today, tpoOverride, profile.mainTpos],
+  );
+  const plan = useMemo(() => (closetReady && days.length ? planWeek(closet, days, profile, skip) : []), [closet, closetReady, days, profile, skip]);
+
+  function wearToday(ids: string[], title: string) {
+    const prev = log[today];
+    wear(today, { itemIds: ids, title });
+    toast("오늘 입은 옷으로 기록했어요", { label: "되돌리기", run: () => wear(today, prev ?? null) });
+  }
+
+  function save(ids: string[], title: string) {
+    setOutfits((o) => [{ id: uid(), title, itemIds: ids, createdAt: new Date().toISOString() }, ...o]);
+    toast("내 코디에 저장했어요");
+  }
+
+  return (
+    <Page
+      title="이번 주 코디"
+      sub={<p className="text-[14px] text-mute">일주일 예보와 요일별 일정에 맞춰, 같은 상의가 겹치지 않게 짰어요. 자리를 바꾸거나 다른 코디로 돌려 보세요.</p>}
+      right={
+        <Link href="/today" className="flex min-h-11 items-center rounded-full bg-panel px-3.5 text-sm lg:hidden">
+          오늘
+        </Link>
+      }
+    >
+      {err && !fc ? (
+        <Empty title="예보를 불러오지 못했어요" body="네트워크를 확인하고 다시 열어 주세요. 오늘 하루는 오늘 탭에서 날씨를 직접 넣을 수 있어요." />
+      ) : !fc ? (
+        <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+          {Array.from({ length: 3 }, (_, i) => (
+            <li key={i} className="h-[420px] animate-pulse rounded-[24px] bg-panel" />
+          ))}
+        </ul>
+      ) : (
+        <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:gap-5 xl:grid-cols-3">
+          {plan.map((d, idx) => {
+            const dt = new Date(d.date + "T00:00:00");
+            const items = d.pick ? outfitItems(d.pick) : [];
+            const ids = items.map((i) => i.id);
+            const isToday = d.date === today;
+            const weekend = dt.getDay() === 0 || dt.getDay() === 6;
+            const title = `${dt.getMonth() + 1}/${dt.getDate()} ${TPO_LABEL[d.tpo]} 코디`;
+            const sky = days[idx]?.sky ?? "";
+            return (
+              <li key={d.date}>
+                <Card className={`flex h-full flex-col ${isToday ? "ring-2 ring-ac" : ""}`}>
+                  <div className="mb-3 flex items-start gap-3">
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[13px] text-mute">
+                        {isToday ? "오늘" : idx === 1 ? "내일" : `${dt.getMonth() + 1}월 ${dt.getDate()}일`}
+                      </p>
+                      <p className={`text-[20px] font-bold leading-tight ${weekend ? "text-ac" : ""}`}>{DOW[dt.getDay()]}요일</p>
+                    </div>
+                    <div className="flex items-center gap-2 text-right">
+                      <div>
+                        <p className="text-[15px] font-semibold tabular-nums">
+                          {d.weather.tMin}° / {d.weather.tMax}°
+                        </p>
+                        <p className="text-[12px] text-mute">
+                          {sky}
+                          {d.weather.rainProb >= 30 && ` · 비 ${d.weather.rainProb}%`}
+                        </p>
+                      </div>
+                      <WeatherArt sky={sky} className="size-10 shrink-0" />
+                    </div>
+                  </div>
+
+                  {editing === d.date ? (
+                    <div className="mb-3 flex flex-wrap gap-1.5">
+                      {TPOS.map((t) => (
+                        <button
+                          key={t}
+                          onClick={() => {
+                            setTpoOverride((o) => ({ ...o, [d.date]: t }));
+                            setEditing(null);
+                          }}
+                          aria-pressed={d.tpo === t}
+                          className={`min-h-9 rounded-full px-3 text-[13px] ${d.tpo === t ? "bg-ink text-bg" : "bg-panel"}`}
+                        >
+                          {TPO_LABEL[t]}
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <button onClick={() => setEditing(d.date)} className="mb-3 inline-flex min-h-9 w-fit items-center gap-1.5 rounded-full bg-panel px-3 text-[13px] font-medium">
+                      {TPO_LABEL[d.tpo]}
+                      <span className="text-mute">바꾸기</span>
+                    </button>
+                  )}
+
+                  {d.pick ? (
+                    <>
+                      <OutfitBoard pieces={items.map(itemToPiece)} />
+                      <p className="mt-2.5 text-[13px] text-mute">{items.map((i) => i.name).join(" · ")}</p>
+                      {d.pick.reasons[0] && <p className="mt-1 text-[13px]">{d.pick.reasons[0]}</p>}
+                      <div className="mt-auto flex gap-2 pt-3">
+                        {isToday ? (
+                          <Button className="flex-1" variant={log[today]?.itemIds.join() === ids.join() ? "accent" : "primary"} onClick={() => wearToday(ids, title)}>
+                            {log[today]?.itemIds.join() === ids.join() ? "오늘 입은 옷" : "이거 입을게"}
+                          </Button>
+                        ) : (
+                          <Button variant="ghost" className="flex-1" onClick={() => setSkip((s) => ({ ...s, [d.date]: (s[d.date] ?? 0) + 1 }))}>
+                            다른 코디
+                          </Button>
+                        )}
+                        {isToday && (
+                          <Button variant="ghost" onClick={() => setSkip((s) => ({ ...s, [d.date]: (s[d.date] ?? 0) + 1 }))}>
+                            다른 코디
+                          </Button>
+                        )}
+                        <Button variant="ghost" onClick={() => save(ids, title)}>
+                          저장
+                        </Button>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="flex flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-line px-4 py-10 text-center">
+                      <p className="text-[14px] font-semibold">이 날씨·자리에 맞는 조합이 없어요</p>
+                      <Link href="/shop" className="mt-2 text-[13px] font-semibold text-ac">
+                        빈칸 채우기 →
+                      </Link>
+                    </div>
+                  )}
+                </Card>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </Page>
+  );
+}

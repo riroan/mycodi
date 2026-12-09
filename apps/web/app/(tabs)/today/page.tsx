@@ -301,7 +301,22 @@ export default function TodayPage() {
           {aiState === "error" && <p className="mt-2 text-sm text-warn">{aiMsg}</p>}
         </div>
       )}
-      {aiState === "off" && <p className="mt-3 text-[13px] text-mute">ANTHROPIC_API_KEY를 설정하면 AI가 후보 중에서 골라 이유를 설명합니다. 지금은 규칙 엔진 결과입니다.</p>}
+      {aiState === "off" && <p className="mt-3 text-[12px] text-mute">AI 스타일리스트는 서버에 ANTHROPIC_API_KEY를 넣으면 켜져요. 지금은 규칙 엔진 추천입니다.</p>}
+
+      <Link href="/plan" className="lift mt-6 flex items-center gap-4 rounded-[24px] border border-line/70 bg-card p-4 lg:p-5">
+        <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-acbg text-ac">
+          <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M4 5h16v15H4zM4 9h16M8 3v4M16 3v4M7.5 13h3v4h-3zM13.5 13h3v4h-3z" />
+          </svg>
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[16px] font-bold">이번 주 코디 미리 짜기</span>
+          <span className="block text-[13px] text-mute">일주일 예보에 맞춰 겹치지 않게 7일 치를 한 번에</span>
+        </span>
+        <span className="text-mute" aria-hidden>
+          →
+        </span>
+      </Link>
 
       {looks.length > 0 && (
         <>
