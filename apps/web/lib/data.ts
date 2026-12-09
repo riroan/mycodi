@@ -3,13 +3,16 @@ import {
   DEFAULT_PROFILE,
   SAMPLE_SKIN_PRODUCTS,
   sampleCloset,
+  seedOutfits,
   type HairProfile,
+  type SavedOutfit,
   type Item,
   type Profile,
   type SkinProduct,
   type SkinType,
   type WorkoutProfile,
 } from "@mycodi/engine";
+import { useCallback } from "react";
 import { todayStr, useStored } from "./store";
 
 export interface Me extends Profile {
@@ -38,3 +41,40 @@ export const useWorkoutProfile = () => useStored<WorkoutProfile>("workout", { go
 export const useWorkoutLog = () => useStored<WorkoutLog>("workoutLog", { done: {} });
 export const useManualWeather = () => useStored<ManualWeather>("manualWeather", { enabled: false, tMin: 3, tMax: 11, rainProb: 10 });
 export const useWishlist = () => useStored<string[]>("wishlist", []);
+
+export interface WearEntry {
+  itemIds: string[];
+  title?: string;
+  tpo?: string;
+  /** 기준 기온 */
+  temp?: number;
+}
+
+export const useOutfits = () => useStored<SavedOutfit[]>("outfits", () => seedOutfits(sampleCloset(), todayStr()));
+export const useWearLog = () => useStored<Record<string, WearEntry>>("wearLog", {});
+export const useOnboarded = () => useStored<boolean>("onboarded", false);
+
+/** 착용 기록: 날짜별 로그와 아이템의 wornDates를 함께 갱신한다. */
+export function useWear() {
+  const [, setCloset] = useCloset();
+  const [log, setLog] = useWearLog();
+  const wear = useCallback(
+    (date: string, entry: WearEntry | null) => {
+      const ids = new Set(entry?.itemIds ?? []);
+      setCloset((prev) =>
+        prev.map((i) => {
+          const without = i.wornDates.filter((d) => d !== date);
+          return ids.has(i.id) ? { ...i, wornDates: [...without, date].sort() } : without.length === i.wornDates.length ? i : { ...i, wornDates: without };
+        }),
+      );
+      setLog((l) => {
+        const next = { ...l };
+        if (entry) next[date] = entry;
+        else delete next[date];
+        return next;
+      });
+    },
+    [setCloset, setLog],
+  );
+  return { log, wear };
+}

@@ -1,12 +1,26 @@
 "use client";
 import { useEffect } from "react";
 
-export function Page({ title, right, children }: { title: string; right?: React.ReactNode; children: React.ReactNode }) {
+export function Page({
+  title,
+  right,
+  sub,
+  children,
+}: {
+  title: string;
+  right?: React.ReactNode;
+  /** 제목 아래 줄 (세그먼트, 설명 등) */
+  sub?: React.ReactNode;
+  children: React.ReactNode;
+}) {
   return (
-    <main className="pt-safe mx-auto max-w-xl px-4 pb-28">
-      <header className="flex items-end justify-between gap-3 pb-3 pt-2">
-        <h1 className="text-[28px] font-bold leading-tight tracking-tight">{title}</h1>
-        {right}
+    <main className="pt-safe page-in mx-auto max-w-xl px-4 pb-32 lg:max-w-6xl lg:px-10 lg:pb-16 lg:pt-10">
+      <header className="pb-4 pt-2 lg:pb-6">
+        <div className="flex items-end justify-between gap-3">
+          <h1 className="text-[30px] font-bold leading-tight tracking-[-0.02em] lg:text-[40px]">{title}</h1>
+          {right && <div className="flex shrink-0 items-center gap-2">{right}</div>}
+        </div>
+        {sub && <div className="mt-3">{sub}</div>}
       </header>
       {children}
     </main>
@@ -14,7 +28,26 @@ export function Page({ title, right, children }: { title: string; right?: React.
 }
 
 export function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <section className={`rounded-3xl bg-card p-4 shadow-[0_1px_0_var(--line)] ${className}`}>{children}</section>;
+  return <section className={`rounded-[24px] border border-line/70 bg-card p-4 lg:p-5 ${className}`}>{children}</section>;
+}
+
+export function SectionTitle({ children, right }: { children: React.ReactNode; right?: React.ReactNode }) {
+  return (
+    <div className="mb-2.5 mt-7 flex items-baseline justify-between gap-3 first:mt-0">
+      <h2 className="text-[19px] font-bold tracking-tight">{children}</h2>
+      {right}
+    </div>
+  );
+}
+
+export function Empty({ title, body, action }: { title: string; body?: string; action?: React.ReactNode }) {
+  return (
+    <div className="rounded-[24px] border border-dashed border-line px-6 py-10 text-center">
+      <p className="text-[17px] font-semibold">{title}</p>
+      {body && <p className="mx-auto mt-1 max-w-sm text-[14px] text-mute">{body}</p>}
+      {action && <div className="mt-4 flex justify-center gap-2">{action}</div>}
+    </div>
+  );
 }
 
 export function Chip({ on, onClick, children }: { on?: boolean; onClick?: () => void; children: React.ReactNode }) {
@@ -63,9 +96,9 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
   }, [open, onClose]);
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/40" onClick={onClose} role="dialog" aria-modal aria-label={title}>
-      <div className="pb-safe max-h-[88dvh] w-full max-w-xl overflow-y-auto rounded-t-3xl bg-bg px-4 pt-3" onClick={(e) => e.stopPropagation()}>
-        <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-line" />
+    <div className="backdrop-in fixed inset-0 z-40 flex items-end justify-center bg-black/40 lg:items-center lg:p-8" onClick={onClose} role="dialog" aria-modal aria-label={title}>
+      <div className="sheet-in pb-safe max-h-[90dvh] w-full max-w-xl overflow-y-auto rounded-t-[28px] bg-bg px-4 pt-3 lg:max-w-lg lg:rounded-[28px] lg:px-6 lg:pb-6 lg:pt-5" onClick={(e) => e.stopPropagation()}>
+        <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-line lg:hidden" />
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-lg font-bold">{title}</h2>
           <button onClick={onClose} className="min-h-11 px-2 text-mute" aria-label="닫기">

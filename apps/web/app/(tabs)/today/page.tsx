@@ -8,17 +8,22 @@ import {
   effectiveTemp,
   outfitItems,
   planToday,
+  rankLooks,
+  type Item,
   type OutfitPick,
   type Tpo,
   type Weather,
 } from "@mycodi/engine";
-import { ItemThumb } from "@/components/ItemThumb";
-import { Button, Card, Chip, Field, Page, Sheet, inputCls } from "@/components/ui";
-import { useCloset, useManualWeather, useProfile } from "@/lib/data";
-import { todayStr } from "@/lib/store";
+import { OutfitBoard, itemToPiece } from "@/components/OutfitBoard";
+import { useToast } from "@/components/Toast";
+import { WeatherArt } from "@/components/WeatherArt";
+import { Button, Card, Chip, Field, Page, SectionTitle, Sheet, inputCls } from "@/components/ui";
+import { useCloset, useManualWeather, useOutfits, useProfile, useWear } from "@/lib/data";
+import { todayStr, uid } from "@/lib/store";
 import { loadForecastOnce, type Forecast } from "@/lib/weather";
 
 const TPOS: Tpo[] = ["work", "casual", "date", "formal", "workout"];
+const RANK = ["오늘의 추천", "두 번째 안", "세 번째 안"];
 
 interface AiPick {
   index: number;
@@ -32,10 +37,17 @@ function weatherLine(w: Weather): string {
   return parts.join(", ");
 }
 
+function sameSet(a: string[], b: string[]) {
+  return a.length === b.length && a.every((x) => b.includes(x));
+}
+
 export default function TodayPage() {
-  const [closet, setCloset, closetReady] = useCloset();
+  const [closet, , closetReady] = useCloset();
   const [profile] = useProfile();
   const [manual, setManual] = useManualWeather();
+  const [, setOutfits] = useOutfits();
+  const { log, wear } = useWear();
+  const toast = useToast();
   const [fx, setFx] = useState<Forecast | null>(null);
   const [fxError, setFxError] = useState(false);
   const [tpo, setTpo] = useState<Tpo>(() => ([0, 6].includes(new Date().getDay()) ? "casual" : "work"));
@@ -59,20 +71,23 @@ export default function TodayPage() {
     };
   }, []);
 
-  const weather: Weather | undefined = manual.enabled
-    ? { tMin: manual.tMin, tMax: manual.tMax, rainProb: manual.rainProb }
-    : fx?.today;
+  const weather: Weather | undefined = manual.enabled ? { tMin: manual.tMin, tMax: manual.tMax, rainProb: manual.rainProb } : fx?.today;
 
   const plan = useMemo(() => (weather && closetReady ? planToday(closet, { weather, tpo, today }, profile) : null), [weather, closet, closetReady, tpo, today, profile]);
   const planKey = plan ? `${tpo}:${weather?.tMin}:${weather?.tMax}:${plan.candidates.map((c) => c.top.id + c.bottom.id).join()}` : "";
 
-  // AI가 고른 순서가 있으면 그걸 보여 주고, 없으면 규칙 엔진의 3개
   const shown: { pick: OutfitPick; title: string; why?: string }[] = useMemo(() => {
     if (!plan) return [];
     if (ai && ai.key === planKey && ai.picks.length > 0)
       return ai.picks.map((p) => ({ pick: plan.candidates[p.index]!, title: p.title, why: p.why })).filter((x) => x.pick);
-    return plan.picks.map((p, i) => ({ pick: p, title: ["오늘의 추천", "두 번째 안", "세 번째 안"][i]! }));
+    return plan.picks.map((p, i) => ({ pick: p, title: RANK[i]! }));
   }, [plan, ai, planKey]);
+
+  const looks = useMemo(() => (plan ? rankLooks(closet, { temp: plan.temp, tpo }).filter((m) => m.owned === m.total).slice(0, 4) : []), [plan, closet, tpo]);
+
+  const todayEntry = log[today];
+  const byId = useMemo(() => new Map(closet.map((i) => [i.id, i])), [closet]);
+  const todayItems = (todayEntry?.itemIds ?? []).map((id) => byId.get(id)).filter((x): x is Item => !!x);
 
   async function askAi() {
     if (!plan || !weather) return;
@@ -106,78 +121,113 @@ export default function TodayPage() {
     }
   }
 
-  const wornToday = (p: OutfitPick) => outfitItems(p).every((i) => i.wornDates.includes(today));
+  function wearPick(ids: string[], title: string) {
+    const prev = log[today];
+    if (prev && sameSet(prev.itemIds, ids)) {
+      wear(today, null);
+      toast("오늘 착용 기록을 지웠어요", { label: "되돌리기", run: () => wear(today, prev) });
+      return;
+    }
+    wear(today, { itemIds: ids, title, tpo, temp: plan?.temp });
+    toast("오늘 입은 옷으로 기록했어요", { label: "되돌리기", run: () => wear(today, prev ?? null) });
+  }
 
-  function wear(p: OutfitPick) {
-    const ids = new Set(outfitItems(p).map((i) => i.id));
-    const already = wornToday(p);
-    setCloset((prev) =>
-      prev.map((i) => {
-        // 오늘 다른 코디를 골랐다면 그 기록은 지운다
-        const without = i.wornDates.filter((d) => d !== today);
-        if (already) return ids.has(i.id) ? { ...i, wornDates: without } : i;
-        return { ...i, wornDates: ids.has(i.id) ? [...without, today] : without };
-      }),
-    );
+  function savePick(ids: string[], title: string) {
+    setOutfits((os) => [{ id: uid(), title: title === RANK[0] || RANK.includes(title) ? `${TPO_LABEL[tpo]} ${today.slice(5).replace("-", "/")}` : title, itemIds: ids, createdAt: new Date().toISOString() }, ...os]);
+    toast("내 코디에 저장했어요");
   }
 
   const tomorrowBand = fx ? bandFor(effectiveTemp(fx.tomorrow, profile.coldSensitivity)) : null;
-  const dateLabel = new Date().toLocaleDateString("ko-KR", { month: "long", day: "numeric", weekday: "short" });
+  const dateLabel = new Date().toLocaleDateString("ko-KR", { month: "long", day: "numeric", weekday: "long" });
+  const sky = manual.enabled ? (manual.rainProb >= 60 ? "비" : "맑음") : fx?.sky ?? "";
 
   return (
     <Page
       title="오늘"
       right={
-        <Link href="/me" className="flex min-h-11 items-center rounded-full bg-panel px-3.5 text-sm">
+        <Link href="/me" className="flex min-h-11 items-center rounded-full bg-panel px-3.5 text-sm lg:hidden">
           내 정보
         </Link>
       }
     >
-      <Card className="mb-3">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <p className="text-sm text-mute">
-              {dateLabel} · {manual.enabled ? "직접 입력" : fx ? `${fx.place} ${fx.sky}` : fxError ? "날씨를 못 불러옴" : "날씨 불러오는 중"}
-            </p>
-            <p className="mt-1 text-[40px] font-semibold leading-none tracking-tight tabular-nums">
-              {weather ? (
-                <>
-                  {weather.tMin}°<span className="text-mute"> → </span>
-                  {weather.tMax}°
-                </>
-              ) : (
-                "—"
+      {/* 날씨 */}
+      <section className="mb-4 overflow-hidden rounded-[28px] bg-ink text-bg">
+        <div className="grid gap-0 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+          <div className="relative p-5 lg:p-7">
+            <div className="flex items-start justify-between gap-3">
+              <p className="text-[14px] opacity-70">
+                {dateLabel}
+                <br />
+                {manual.enabled ? "직접 입력한 날씨" : fx ? `${fx.place} · ${fx.sky}` : fxError ? "날씨를 못 불러옴" : "날씨 불러오는 중"}
+              </p>
+              <button onClick={() => setEditWeather(true)} className="min-h-10 shrink-0 rounded-full bg-bg/15 px-3.5 text-[13px] font-medium">
+                {manual.enabled ? "수정" : "직접 입력"}
+              </button>
+            </div>
+            <div className="mt-4 flex items-end gap-4">
+              <p className="text-[56px] font-semibold leading-none tracking-[-0.04em] tabular-nums lg:text-[72px]">{weather ? `${weather.tMin}°` : "—"}</p>
+              {weather && (
+                <p className="pb-1.5 text-[22px] font-medium leading-none opacity-80 tabular-nums lg:text-[28px]">
+                  → {weather.tMax}°
+                  <span className="ml-2 text-[14px] font-normal opacity-80">강수 {weather.rainProb}%</span>
+                </p>
               )}
-            </p>
+              <WeatherArt sky={sky} className="pointer-events-none ml-auto h-20 w-20 shrink-0 md:hidden" />
+            </div>
           </div>
-          <button onClick={() => setEditWeather(true)} className="min-h-11 shrink-0 rounded-full bg-panel px-3.5 text-sm">
-            {manual.enabled ? "수정" : "직접 입력"}
-          </button>
+          <div className="relative border-t border-bg/10 p-5 md:border-l md:border-t-0 lg:p-7">
+            <WeatherArt sky={sky} className="pointer-events-none absolute right-4 top-4 hidden h-24 w-24 md:block" />
+            {plan ? (
+              <>
+                <p className="text-[13px] opacity-60">기준 기온</p>
+                <p className="text-[22px] font-semibold tabular-nums">
+                  {plan.temp}° <span className="text-[15px] font-normal opacity-80">{plan.band.label}</span>
+                </p>
+                <p className="mt-1 max-w-[18rem] text-[15px] opacity-90">{plan.band.examples}</p>
+                {plan.notes.length > 0 && (
+                  <ul className="mt-2 space-y-0.5 text-[13px] opacity-70">
+                    {plan.notes.map((n) => (
+                      <li key={n}>{n}</li>
+                    ))}
+                  </ul>
+                )}
+              </>
+            ) : fxError && !manual.enabled ? (
+              <p className="text-[14px] opacity-80">날씨 서버에 연결하지 못했습니다. 기온을 직접 넣으면 바로 추천합니다.</p>
+            ) : (
+              <div className="h-20 animate-pulse rounded-2xl bg-bg/10" />
+            )}
+            {fx && tomorrowBand && (
+              <p className="mt-3 border-t border-bg/10 pt-3 text-[13px] opacity-70">
+                내일 {fx.tomorrow.tMin}°→{fx.tomorrow.tMax}° · {tomorrowBand.examples}
+                {fx.tomorrow.rainProb >= 60 ? ` · 비 ${fx.tomorrow.rainProb}%` : ""}
+              </p>
+            )}
+          </div>
         </div>
-        {plan && (
-          <ul className="mt-3 space-y-1 text-[14px]">
-            <li>
-              기준 기온 <b className="tabular-nums">{plan.temp}°</b> · {plan.band.label}: {plan.band.examples}
-            </li>
-            {plan.notes.map((n) => (
-              <li key={n} className="text-mute">
-                {n}
-              </li>
-            ))}
-          </ul>
-        )}
-        {fxError && !manual.enabled && (
-          <p className="mt-3 text-sm text-warn">날씨 서버에 연결하지 못했습니다. 오른쪽 위에서 기온을 직접 넣어 주세요.</p>
-        )}
-      </Card>
+      </section>
 
-      <div className="no-scrollbar -mx-4 mb-3 flex gap-2 overflow-x-auto px-4">
+      <div className="no-scrollbar -mx-4 mb-5 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:px-0">
         {TPOS.map((t) => (
           <Chip key={t} on={tpo === t} onClick={() => setTpo(t)}>
             {TPO_LABEL[t]}
           </Chip>
         ))}
       </div>
+
+      {todayItems.length >= 2 && (
+        <Card className="mb-5 flex items-center gap-4">
+          <OutfitBoard pieces={todayItems.map(itemToPiece)} className="w-28 shrink-0 sm:w-36" />
+          <div className="min-w-0 flex-1">
+            <p className="text-[13px] font-semibold text-ac">오늘 입은 코디</p>
+            <p className="truncate text-[17px] font-bold">{todayEntry?.title ?? "기록됨"}</p>
+            <p className="truncate text-[13px] text-mute">{todayItems.map((i) => i.name).join(" · ")}</p>
+          </div>
+          <Button variant="ghost" onClick={() => wearPick(todayEntry!.itemIds, todayEntry!.title ?? "")} className="shrink-0">
+            취소
+          </Button>
+        </Card>
+      )}
 
       {plan && plan.picks.length === 0 && (
         <Card className="mb-3">
@@ -198,43 +248,53 @@ export default function TodayPage() {
         </Card>
       )}
 
-      <div className="space-y-3">
+      {!plan && !fxError && (
+        <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          {[0, 1, 2].map((i) => (
+            <li key={i} className="h-80 animate-pulse rounded-[24px] bg-panel" />
+          ))}
+        </ul>
+      )}
+
+      <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         {shown.map(({ pick, title, why }, i) => {
           const items = outfitItems(pick);
-          const worn = wornToday(pick);
+          const ids = items.map((x) => x.id);
+          const worn = !!todayEntry && sameSet(todayEntry.itemIds, ids);
           return (
-            <Card key={items.map((x) => x.id).join()} className={worn ? "ring-2 ring-ac" : ""}>
-              <div className="mb-2 flex items-baseline justify-between gap-2">
-                <h2 className="text-[17px] font-bold">{title}</h2>
-                <span className="text-xs text-mute tabular-nums">{Math.round(pick.score * 100)}점</span>
-              </div>
-              <div className={`grid gap-2 ${items.length === 4 ? "grid-cols-4" : "grid-cols-3"}`}>
-                {items.map((it) => (
-                  <figure key={it.id} className="min-w-0">
-                    <ItemThumb item={it} className="aspect-square" />
-                    <figcaption className="mt-1 truncate text-[12px] text-mute">{it.name}</figcaption>
-                  </figure>
-                ))}
-              </div>
-              {why ? (
-                <p className="mt-2 text-[14px]">{why}</p>
-              ) : (
-                <ul className="mt-2 space-y-0.5 text-[13px] text-mute">
-                  {pick.reasons.slice(0, 3).map((r) => (
-                    <li key={r}>{r}</li>
-                  ))}
-                </ul>
-              )}
-              <Button variant={worn ? "ghost" : i === 0 ? "primary" : "ghost"} className="mt-3 w-full" onClick={() => wear(pick)}>
-                {worn ? "오늘 입은 옷에서 빼기" : "이거 입을게"}
-              </Button>
-            </Card>
+            <li key={ids.join()} className={i === 0 ? "md:col-span-2 xl:col-span-1" : ""}>
+              <article className={`flex h-full flex-col rounded-[24px] border bg-card p-3 lg:p-4 ${worn ? "border-ac ring-2 ring-ac" : "border-line/70"}`}>
+                <div className="mb-2.5 flex items-baseline justify-between gap-2 px-1">
+                  <h2 className="truncate text-[18px] font-bold">{title}</h2>
+                  <span className="shrink-0 rounded-full bg-panel px-2 py-0.5 text-[12px] font-semibold text-mute tabular-nums">{Math.round(pick.score * 100)}점</span>
+                </div>
+                <OutfitBoard pieces={items.map(itemToPiece)} />
+                <p className="mt-2.5 px-1 text-[13px] text-mute">{items.map((it) => it.name).join(" · ")}</p>
+                {why ? (
+                  <p className="mt-1.5 px-1 text-[15px]">{why}</p>
+                ) : (
+                  <ul className="mt-1.5 space-y-0.5 px-1 text-[14px]">
+                    {pick.reasons.slice(0, 2).map((r) => (
+                      <li key={r}>{r}</li>
+                    ))}
+                  </ul>
+                )}
+                <div className="mt-auto flex gap-2 pt-3">
+                  <Button variant={worn ? "accent" : i === 0 ? "primary" : "ghost"} className="flex-1" onClick={() => wearPick(ids, title)}>
+                    {worn ? "오늘 입는 중 ✓" : "이거 입을게"}
+                  </Button>
+                  <Button variant="ghost" onClick={() => savePick(ids, title)} aria-label="내 코디에 저장">
+                    저장
+                  </Button>
+                </div>
+              </article>
+            </li>
           );
         })}
-      </div>
+      </ul>
 
       {plan && plan.candidates.length > 3 && aiState !== "off" && (
-        <div className="mt-3">
+        <div className="mt-3 lg:max-w-md">
           <Button variant="accent" className="w-full" onClick={askAi} disabled={aiState === "loading"}>
             {aiState === "loading" ? "스타일리스트가 고르는 중…" : ai?.key === planKey ? "다시 골라 달라고 하기" : "AI 스타일리스트에게 골라 달라고 하기"}
           </Button>
@@ -243,17 +303,35 @@ export default function TodayPage() {
       )}
       {aiState === "off" && <p className="mt-3 text-[13px] text-mute">ANTHROPIC_API_KEY를 설정하면 AI가 후보 중에서 골라 이유를 설명합니다. 지금은 규칙 엔진 결과입니다.</p>}
 
-      {fx && tomorrowBand && (
-        <Card className="mt-3">
-          <p className="text-sm text-mute">내일</p>
-          <p className="mt-0.5 text-[15px]">
-            <b className="tabular-nums">
-              {fx.tomorrow.tMin}° → {fx.tomorrow.tMax}°
-            </b>{" "}
-            · {tomorrowBand.examples}
-            {fx.tomorrow.rainProb >= 60 ? ` · 비 ${fx.tomorrow.rainProb}%` : ""}
-          </p>
-        </Card>
+      {looks.length > 0 && (
+        <>
+          <SectionTitle
+            right={
+              <Link href="/looks" className="text-[14px] font-semibold text-ac">
+                룩북 전체
+              </Link>
+            }
+          >
+            이 날씨에 입기 좋은 룩
+          </SectionTitle>
+          <ul className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0">
+            {looks.map((m) => {
+              const ids = m.pieces.map((p) => p.item!.id);
+              return (
+                <li key={m.look.id} className="w-60 shrink-0 snap-start lg:w-auto">
+                  <div className="rounded-[22px] border border-line/70 bg-card p-2.5">
+                    <OutfitBoard pieces={m.pieces.map((p) => itemToPiece(p.item!))} />
+                    <p className="mt-2 truncate px-1 font-semibold">{m.look.title}</p>
+                    <p className="line-clamp-2 px-1 text-[13px] text-mute">{m.look.summary}</p>
+                    <Button variant="ghost" className="mt-2 w-full" onClick={() => wearPick(ids, m.look.title)}>
+                      {todayEntry && sameSet(todayEntry.itemIds, ids) ? "오늘 입는 중 ✓" : "이거 입을게"}
+                    </Button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </>
       )}
 
       <Sheet open={editWeather} onClose={() => setEditWeather(false)} title="날씨 직접 입력">

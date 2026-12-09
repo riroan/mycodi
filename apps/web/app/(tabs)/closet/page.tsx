@@ -90,7 +90,7 @@ export default function ClosetPage() {
       {list.length === 0 ? (
         <p className="py-16 text-center text-mute">아직 등록한 옷이 없습니다.</p>
       ) : (
-        <ul className="grid grid-cols-3 gap-x-2 gap-y-3">
+        <ul className="grid grid-cols-3 gap-x-2 gap-y-3 sm:grid-cols-4 lg:gap-x-4 lg:gap-y-5 xl:grid-cols-5 2xl:grid-cols-6">
           {list.map((i) => {
             const n = i.wornDates.length;
             const wornToday = i.wornDates.includes(today);

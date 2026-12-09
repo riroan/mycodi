@@ -1,6 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { GOAL_LABEL, WEEKDAY, mondayIndex, weeklyPlan, type Goal } from "@mycodi/engine";
+import { CareNav } from "@/components/CareNav";
 import { Button, Card, Page, Seg, Sheet } from "@/components/ui";
 import { useWorkoutLog, useWorkoutProfile } from "@/lib/data";
 import { todayStr } from "@/lib/store";
@@ -51,6 +52,7 @@ export default function WorkoutPage() {
   return (
     <Page
       title="운동"
+      sub={<CareNav />}
       right={
         <button onClick={() => setSettings(true)} className="flex min-h-11 items-center rounded-full bg-panel px-3.5 text-sm">
           목표 설정

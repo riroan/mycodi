@@ -19,7 +19,7 @@ import {
   type Step,
   type Weather,
 } from "@mycodi/engine";
-import { Button, Card, Field, Page, Seg, Sheet, inputCls } from "@/components/ui";
+import { Button, Card, Field, Seg, Sheet, inputCls } from "@/components/ui";
 import { useHair, useSkinProducts, useSkinType } from "@/lib/data";
 import { todayStr, uid } from "@/lib/store";
 import { loadForecastOnce } from "@/lib/weather";
@@ -47,7 +47,7 @@ function RoutineList({ title, steps }: { title: string; steps: RoutineStep[] }) 
   );
 }
 
-function Skin() {
+export function Skin() {
   const [skin, setSkin] = useSkinType();
   const [products, setProducts] = useSkinProducts();
   const [weather, setWeather] = useState<Weather | undefined>();
@@ -170,7 +170,7 @@ function Skin() {
   );
 }
 
-function Hair() {
+export function Hair() {
   const [hair, setHair] = useHair();
   const recs = useMemo(() => recommendHair(hair), [hair]);
   const set = (p: Partial<HairProfile & { styleKey?: string }>) => setHair({ ...hair, ...p });
@@ -250,14 +250,3 @@ function Hair() {
   );
 }
 
-export default function GroomPage() {
-  const [tab, setTab] = useState<"skin" | "hair">("skin");
-  return (
-    <Page title="그루밍">
-      <div className="mb-3">
-        <Seg value={tab} options={[{ v: "skin", label: "피부" }, { v: "hair", label: "헤어" }]} onChange={setTab} />
-      </div>
-      {tab === "skin" ? <Skin /> : <Hair />}
-    </Page>
-  );
-}

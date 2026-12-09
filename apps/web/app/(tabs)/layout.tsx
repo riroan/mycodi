@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
+import { Sidebar } from "@/components/Sidebar";
 import { TabBar } from "@/components/TabBar";
+import { ToastProvider } from "@/components/Toast";
 
 /**
  * 모든 데이터가 기기(IndexedDB)에 있고 화면이 오늘 날짜에 따라 달라지므로
@@ -10,9 +12,10 @@ export default function TabsLayout({ children }: { children: React.ReactNode }) 
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   return (
-    <>
-      {mounted ? children : <div className="min-h-dvh" />}
+    <ToastProvider>
+      <Sidebar />
+      <div className="lg:pl-64">{mounted ? children : <div className="min-h-dvh" />}</div>
       <TabBar />
-    </>
+    </ToastProvider>
   );
 }

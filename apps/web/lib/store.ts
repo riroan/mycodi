@@ -1,47 +1,97 @@
 "use client";
 import { get, set } from "idb-keyval";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useSyncExternalStore } from "react";
 
 /**
- * 기기 안(IndexedDB)에 저장하는 상태. 프로토타입용이라 서버 DB 없이 동작한다.
- * iOS는 오래 안 쓴 사이트 데이터를 지울 수 있어서, 정식 버전에서는 서버 저장으로 옮긴다.
+ * 기기 안(IndexedDB)에 저장하는 상태. 같은 key를 쓰는 모든 컴포넌트가 한 값을 공유한다.
+ * 프로토타입이라 서버 DB 없이 동작하고, iOS가 오래 안 쓴 사이트 데이터를 지울 수 있어
+ * 내 정보 > 백업으로 내보내기를 제공한다.
  */
-export function useStored<T>(key: string, initial: T | (() => T)) {
-  const [value, setValue] = useState<T>(initial);
-  const [ready, setReady] = useState(false);
-  const initialRef = useRef(initial);
+const PREFIX = "mycodi:";
+const values = new Map<string, unknown>();
+const loading = new Map<string, Promise<void>>();
+const listeners = new Map<string, Set<() => void>>();
 
-  useEffect(() => {
-    let alive = true;
-    get<T>("mycodi:" + key)
+function emit(key: string) {
+  listeners.get(key)?.forEach((l) => l());
+}
+
+function load<T>(key: string, init: () => T): Promise<void> {
+  let p = loading.get(key);
+  if (!p) {
+    p = get<T>(PREFIX + key)
       .then((v) => {
-        if (!alive) return;
-        if (v !== undefined) setValue(v);
+        if (v !== undefined) values.set(key, v);
         else {
-          const init = initialRef.current;
-          const seeded = typeof init === "function" ? (init as () => T)() : init;
-          setValue(seeded);
-          void set("mycodi:" + key, seeded);
+          const seeded = init();
+          values.set(key, seeded);
+          void set(PREFIX + key, seeded).catch(() => undefined);
         }
-        setReady(true);
       })
-      .catch(() => alive && setReady(true));
-    return () => {
-      alive = false;
-    };
-  }, [key]);
+      .catch(() => {
+        values.set(key, init());
+      })
+      .finally(() => emit(key));
+    loading.set(key, p);
+  }
+  return p;
+}
 
-  const update = useCallback(
-    (next: T | ((prev: T) => T)) => {
-      setValue((prev) => {
-        const v = typeof next === "function" ? (next as (p: T) => T)(prev) : next;
-        void set("mycodi:" + key, v).catch(() => undefined);
-        return v;
-      });
+export function writeStored<T>(key: string, v: T) {
+  values.set(key, v);
+  void set(PREFIX + key, v).catch(() => undefined);
+  emit(key);
+}
+
+export function readStored<T>(key: string): T | undefined {
+  return values.get(key) as T | undefined;
+}
+
+/** 백업 복원 후처럼 저장소를 통째로 다시 읽어야 할 때 */
+export function resetStoreCache() {
+  values.clear();
+  loading.clear();
+  for (const k of listeners.keys()) emit(k);
+}
+
+export function useStored<T>(key: string, initial: T | (() => T)) {
+  const init = useCallback(() => (typeof initial === "function" ? (initial as () => T)() : initial), [initial]);
+
+  const subscribe = useCallback(
+    (cb: () => void) => {
+      let s = listeners.get(key);
+      if (!s) listeners.set(key, (s = new Set()));
+      s.add(cb);
+      return () => s!.delete(cb);
     },
     [key],
   );
+  const snap = useSyncExternalStore(
+    subscribe,
+    () => values.get(key) as T | undefined,
+    () => undefined,
+  );
 
+  useEffect(() => {
+    if (!values.has(key)) void load(key, init);
+  }, [key, init, snap]);
+
+  const update = useCallback(
+    (next: T | ((prev: T) => T)) => {
+      const apply = () => {
+        const prev = values.get(key) as T;
+        writeStored(key, typeof next === "function" ? (next as (p: T) => T)(prev) : next);
+      };
+      // 저장된 값을 읽기 전에 쓰면 덮어쓰게 되므로 먼저 읽는다
+      if (values.has(key)) apply();
+      else void load(key, init).then(apply);
+    },
+    [key, init],
+  );
+
+  const ready = snap !== undefined;
+  // 아직 안 읽혔으면 초기값(시드)을 보여 준다. 쓰기는 ready 이후에만 의미가 있다.
+  const value = (ready ? snap : init()) as T;
   return [value, update, ready] as const;
 }
 
@@ -51,6 +101,11 @@ export function todayStr(d = new Date()): string {
   const m = String(d.getMonth() + 1).padStart(2, "0");
   const day = String(d.getDate()).padStart(2, "0");
   return `${y}-${m}-${day}`;
+}
+
+export function addDays(date: string, n: number): string {
+  const [y, m, d] = date.split("-").map(Number);
+  return todayStr(new Date(y!, m! - 1, d! + n));
 }
 
 export function uid(): string {
