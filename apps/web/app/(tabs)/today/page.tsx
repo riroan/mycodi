@@ -152,7 +152,7 @@ export default function TodayPage() {
     >
       {/* 날씨 */}
       <section className="mb-4 overflow-hidden rounded-[28px] bg-[linear-gradient(140deg,#1d2130,#101217_70%)] text-white ring-1 ring-white/5">
-        <div className="grid gap-0 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+        <div className="grid grid-cols-1 gap-0 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
           <div className="relative p-5 lg:p-7">
             <div className="flex items-start justify-between gap-3">
               <p className="text-[14px] opacity-70">
@@ -249,14 +249,14 @@ export default function TodayPage() {
       )}
 
       {!plan && !fxError && (
-        <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
           {[0, 1, 2].map((i) => (
             <li key={i} className="h-80 animate-pulse rounded-[24px] bg-panel" />
           ))}
         </ul>
       )}
 
-      <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
         {shown.map(({ pick, title, why }, i) => {
           const items = outfitItems(pick);
           const ids = items.map((x) => x.id);

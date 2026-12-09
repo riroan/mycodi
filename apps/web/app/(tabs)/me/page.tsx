@@ -78,7 +78,7 @@ export default function MePage() {
         </Link>
       }
     >
-      <div className="grid gap-3 lg:grid-cols-2 lg:items-start lg:gap-5">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 lg:items-start lg:gap-5">
         <Card className="space-y-3 lg:row-span-3">
           <div className="grid grid-cols-2 gap-2">
             <Field label="키 (cm)">

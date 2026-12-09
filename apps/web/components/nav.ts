@@ -4,6 +4,8 @@ export interface NavItem {
   icon: string;
   /** 이 경로로 시작하면 활성 */
   match?: string;
+  /** 하위 경로는 활성으로 보지 않음 */
+  exact?: boolean;
 }
 
 export const ICONS = {
@@ -23,7 +25,7 @@ export const TABS: NavItem[] = [
   { href: "/today", label: "오늘", icon: ICONS.today },
   { href: "/closet", label: "옷장", icon: ICONS.closet },
   { href: "/looks", label: "코디", icon: ICONS.looks },
-  { href: "/care/skin", label: "관리", icon: ICONS.care, match: "/care" },
+  { href: "/care", label: "관리", icon: ICONS.care },
   { href: "/shop", label: "쇼핑", icon: ICONS.shop },
 ];
 
@@ -40,6 +42,7 @@ export const SIDEBAR: { title: string; items: NavItem[] }[] = [
   {
     title: "관리",
     items: [
+      { href: "/care", label: "오늘의 관리", icon: ICONS.care, exact: true },
       { href: "/care/skin", label: "피부", icon: ICONS.skin },
       { href: "/care/hair", label: "헤어", icon: ICONS.hair },
       { href: "/care/workout", label: "운동", icon: ICONS.workout },
@@ -56,5 +59,5 @@ export const SIDEBAR: { title: string; items: NavItem[] }[] = [
 
 export function isActive(path: string, item: NavItem): boolean {
   const m = item.match ?? item.href;
-  return path === m || path.startsWith(m + "/");
+  return path === m || (!item.exact && path.startsWith(m + "/"));
 }

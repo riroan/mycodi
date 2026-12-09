@@ -214,7 +214,7 @@ export default function ShopPage() {
           <p>지금 옷장은 기본템이 잘 갖춰져 있습니다.</p>
         </Card>
       ) : (
-        <div className="grid gap-3 md:grid-cols-2 lg:gap-5 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:gap-5 xl:grid-cols-3">
           {gaps.map((g, i) => (
             <GapCard
               key={g.essential.key}

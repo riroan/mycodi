@@ -1,5 +1,225 @@
-import { redirect } from "next/navigation";
+"use client";
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import { HAIR_STYLES, WEEKDAY, mondayIndex, nextCut, skinPlan, weeklyPlan, type Weather } from "@mycodi/engine";
+import { CareNav } from "@/components/CareNav";
+import { Card, Page } from "@/components/ui";
+import { useHair, useSkinLog, useSkinProducts, useSkinType, useWearLog, useWorkoutLog, useWorkoutProfile } from "@/lib/data";
+import { addDays, todayStr } from "@/lib/store";
+import { loadForecastOnce } from "@/lib/weather";
 
-export default function Care() {
-  redirect("/care/skin");
+function Ring({ done, total }: { done: number; total: number }) {
+  const r = 34;
+  const c = 2 * Math.PI * r;
+  const pct = total ? done / total : 0;
+  return (
+    <svg viewBox="0 0 80 80" className="size-20 -rotate-90" aria-hidden>
+      <circle cx="40" cy="40" r={r} fill="none" stroke="currentColor" strokeOpacity=".15" strokeWidth="8" />
+      <circle cx="40" cy="40" r={r} fill="none" stroke="var(--ac)" strokeWidth="8" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - pct)} style={{ transition: "stroke-dashoffset .5s ease" }} />
+    </svg>
+  );
+}
+
+function Check({ on, label, sub, onClick, disabled }: { on: boolean; label: string; sub?: string; onClick?: () => void; disabled?: boolean }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-pressed={on}
+      className={`flex min-h-14 w-full items-center gap-3 rounded-2xl px-3.5 text-left transition ${on ? "bg-acbg" : "bg-panel hover:bg-line/60"} disabled:opacity-50`}
+    >
+      <span className={`grid size-6 shrink-0 place-items-center rounded-full border-2 text-[12px] font-bold transition ${on ? "border-ac bg-ac text-white" : "border-mute/40"}`} aria-hidden>
+        {on && "✓"}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className={`block text-[15px] font-semibold ${on ? "text-ac" : ""}`}>{label}</span>
+        {sub && <span className="block truncate text-[12px] text-mute">{sub}</span>}
+      </span>
+    </button>
+  );
+}
+
+function WeekDots({ days, isDone, today }: { days: string[]; isDone: (d: string) => boolean; today: string }) {
+  return (
+    <div className="flex justify-between gap-1">
+      {days.map((d, i) => (
+        <div key={d} className="flex flex-1 flex-col items-center gap-1">
+          <span className={`size-2.5 rounded-full ${isDone(d) ? "bg-ac" : d === today ? "ring-2 ring-ac/40 bg-transparent" : "bg-line"}`} />
+          <span className={`text-[10px] ${d === today ? "font-semibold text-ink" : "text-mute"}`}>{WEEKDAY[i]}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export default function CareHome() {
+  const today = todayStr();
+  const [skin] = useSkinType();
+  const [products] = useSkinProducts();
+  const [skinLog, setSkinLog] = useSkinLog();
+  const [hair] = useHair();
+  const [wp] = useWorkoutProfile();
+  const [wlog, setWlog] = useWorkoutLog();
+  const [wear] = useWearLog();
+  const [weather, setWeather] = useState<Weather | undefined>();
+
+  useEffect(() => {
+    loadForecastOnce()
+      .then((f) => setWeather(f.today))
+      .catch(() => undefined);
+  }, []);
+
+  const plan = useMemo(() => skinPlan(skin, products, weather), [skin, products, weather]);
+  const sessions = useMemo(() => weeklyPlan(wp), [wp]);
+  const dow = mondayIndex(new Date().getDay());
+  const week = Array.from({ length: 7 }, (_, i) => addDays(today, i - dow));
+  const session = sessions.find((s) => s.weekday === dow);
+  const nextSession = sessions.find((s) => s.weekday > dow) ?? sessions[0];
+
+  const style = HAIR_STYLES.find((s) => s.key === hair.styleKey);
+  const cut = style ? nextCut(hair.lastCutOn, style.cycleWeeks, today) : undefined;
+
+  const t = skinLog[today] ?? {};
+  const setSkin = (k: "am" | "pm") => setSkinLog((l) => ({ ...l, [today]: { ...l[today], [k]: !l[today]?.[k] } }));
+  const workoutDone = !!wlog.done[today];
+  const toggleWorkout = () =>
+    setWlog((l) => {
+      const done = { ...l.done };
+      if (done[today]) delete done[today];
+      else done[today] = session?.title ?? "운동";
+      return { done };
+    });
+
+  const tasks = [!!t.am, !!t.pm, ...(session ? [workoutDone] : []), !!wear[today]];
+  const doneCount = tasks.filter(Boolean).length;
+
+  let skinStreak = 0;
+  for (let d = t.am || t.pm ? today : addDays(today, -1); skinLog[d]?.am || skinLog[d]?.pm; d = addDays(d, -1)) skinStreak++;
+  const workoutsThisWeek = week.filter((d) => wlog.done[d]).length;
+
+  const hour = new Date().getHours();
+  const greet = hour < 11 ? "좋은 아침이에요" : hour < 18 ? "오늘도 잘 챙기고 있어요" : "하루 마무리할 시간";
+
+  return (
+    <Page title="관리" sub={<CareNav />}>
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 lg:gap-5">
+        <Card className="flex items-center gap-4 lg:col-span-2">
+          <div className="relative">
+            <Ring done={doneCount} total={tasks.length} />
+            <span className="absolute inset-0 grid place-items-center text-[17px] font-bold tabular-nums">
+              {doneCount}/{tasks.length}
+            </span>
+          </div>
+          <div className="min-w-0">
+            <p className="text-[13px] text-mute">{greet}</p>
+            <p className="text-[20px] font-bold leading-snug">
+              {doneCount === tasks.length ? "오늘 할 일을 모두 끝냈어요" : `오늘 할 일 ${tasks.length - doneCount}개 남았어요`}
+            </p>
+            {skinStreak > 1 && <p className="mt-0.5 text-[13px] text-ac">스킨케어 {skinStreak}일 연속</p>}
+          </div>
+        </Card>
+
+        <Card>
+          <div className="mb-3 flex items-baseline justify-between">
+            <h2 className="text-[17px] font-bold">스킨케어</h2>
+            <Link href="/care/skin" className="text-[13px] text-mute">
+              루틴 보기 →
+            </Link>
+          </div>
+          <div className="space-y-2">
+            <Check on={!!t.am} label="아침 루틴" sub={plan.am.map((s) => s.product?.name ?? s.suggestion).join(" → ")} onClick={() => setSkin("am")} />
+            <Check on={!!t.pm} label="저녁 루틴" sub={plan.pm.map((s) => s.product?.name ?? s.suggestion).join(" → ")} onClick={() => setSkin("pm")} />
+          </div>
+          {plan.todayTips[0] && <p className="mt-3 rounded-2xl border border-line px-3 py-2.5 text-[13px]">💧 {plan.todayTips[0]}</p>}
+          {plan.conflicts.length > 0 && (
+            <p className="mt-2 text-[13px] text-warn">
+              {plan.conflicts[0]!.session} 성분 겹침: {plan.conflicts[0]!.conflict.fix}
+            </p>
+          )}
+        </Card>
+
+        <Card>
+          <div className="mb-3 flex items-baseline justify-between">
+            <h2 className="text-[17px] font-bold">운동</h2>
+            <Link href="/care/workout" className="text-[13px] text-mute">
+              이번 주 계획 →
+            </Link>
+          </div>
+          {session ? (
+            <Check on={workoutDone} label={session.title} sub={session.exercises.map((e) => e.name).join(" · ")} onClick={toggleWorkout} />
+          ) : (
+            <div className="rounded-2xl bg-panel px-3.5 py-3">
+              <p className="text-[15px] font-semibold">오늘은 쉬는 날</p>
+              {nextSession && (
+                <p className="mt-0.5 text-[12px] text-mute">
+                  다음: {WEEKDAY[nextSession.weekday]}요일 {nextSession.title}
+                </p>
+              )}
+            </div>
+          )}
+          <div className="mt-4">
+            <div className="mb-2 flex items-baseline justify-between text-[13px]">
+              <span className="text-mute">이번 주</span>
+              <span className="font-semibold tabular-nums">
+                {workoutsThisWeek}/{wp.daysPerWeek}회
+              </span>
+            </div>
+            <WeekDots days={week} isDone={(d) => !!wlog.done[d]} today={today} />
+          </div>
+        </Card>
+
+        <Card>
+          <div className="mb-3 flex items-baseline justify-between">
+            <h2 className="text-[17px] font-bold">헤어</h2>
+            <Link href="/care/hair" className="text-[13px] text-mute">
+              스타일 추천 →
+            </Link>
+          </div>
+          {style ? (
+            <div className="flex items-center gap-4">
+              <div className={`grid size-20 shrink-0 place-items-center rounded-2xl ${cut && cut.daysLeft <= 0 ? "bg-warn/10 text-warn" : "bg-panel"}`}>
+                <span className="text-[22px] font-bold tabular-nums">{cut ? (cut.daysLeft > 0 ? `D-${cut.daysLeft}` : "D-day") : "—"}</span>
+              </div>
+              <div className="min-w-0">
+                <p className="text-[15px] font-semibold">{style.name}</p>
+                <p className="text-[13px] text-mute">
+                  {cut ? (cut.daysLeft > 0 ? `${cut.due} 커트 예정 · ${style.cycleWeeks}주 주기` : "커트할 때가 됐어요") : "마지막 커트 날짜를 넣으면 알려 드려요"}
+                </p>
+              </div>
+            </div>
+          ) : (
+            <Link href="/care/hair" className="block rounded-2xl bg-panel px-3.5 py-3">
+              <p className="text-[15px] font-semibold">얼굴형에 맞는 스타일 고르기</p>
+              <p className="text-[12px] text-mute">고르면 다음 커트 시점을 알려 드려요</p>
+            </Link>
+          )}
+        </Card>
+
+        <Card>
+          <div className="mb-3 flex items-baseline justify-between">
+            <h2 className="text-[17px] font-bold">오늘 입은 옷</h2>
+            <Link href="/history" className="text-[13px] text-mute">
+              착용 기록 →
+            </Link>
+          </div>
+          {wear[today] ? (
+            <Check on label={wear[today]!.title || "오늘의 코디"} sub="기록했어요" />
+          ) : (
+            <Link href="/today" className="flex min-h-14 items-center gap-3 rounded-2xl bg-panel px-3.5">
+              <span className="grid size-6 place-items-center rounded-full border-2 border-mute/40" aria-hidden />
+              <span>
+                <span className="block text-[15px] font-semibold">오늘의 코디 고르기</span>
+                <span className="text-[12px] text-mute">날씨에 맞춰 추천해 드려요</span>
+              </span>
+            </Link>
+          )}
+          <div className="mt-4">
+            <p className="mb-2 text-[13px] text-mute">이번 주 기록</p>
+            <WeekDots days={week} isDone={(d) => !!wear[d]} today={today} />
+          </div>
+        </Card>
+      </div>
+    </Page>
+  );
 }

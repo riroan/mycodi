@@ -136,7 +136,7 @@ export function Skin() {
         </Card>
       ))}
 
-      <div className="grid gap-3 lg:grid-cols-2 lg:gap-5">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 lg:gap-5">
         <RoutineList title="아침" steps={plan.am} />
         <RoutineList title="저녁" steps={plan.pm} />
       </div>
@@ -375,7 +375,7 @@ export function Hair() {
       </Card>
 
       <h3 className="pt-3 text-[19px] font-bold">어울리는 스타일</h3>
-      <div className="grid gap-3 lg:grid-cols-2 lg:gap-5 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 lg:gap-5 xl:grid-cols-3">
         {recs.map((r, i) => (
           <Card key={r.style.key} className="flex flex-col">
             <div className="flex items-baseline justify-between">

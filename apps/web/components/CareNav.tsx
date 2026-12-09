@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const ITEMS = [
+  { href: "/care", label: "한눈에" },
   { href: "/care/skin", label: "피부" },
   { href: "/care/hair", label: "헤어" },
   { href: "/care/workout", label: "운동" },
@@ -14,7 +15,7 @@ export function CareNav() {
   return (
     <div className="flex gap-1 rounded-2xl bg-panel p-1 lg:hidden">
       {ITEMS.map((i) => {
-        const on = path.startsWith(i.href);
+        const on = i.href === "/care" ? path === "/care" : path.startsWith(i.href);
         return (
           <Link key={i.href} href={i.href} aria-current={on ? "page" : undefined} className={`flex min-h-10 flex-1 items-center justify-center rounded-xl text-[15px] ${on ? "bg-card font-semibold shadow-sm" : "text-mute"}`}>
             {i.label}
