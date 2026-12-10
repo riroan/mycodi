@@ -11,9 +11,22 @@ const PREFIX = "mycodi:";
 const values = new Map<string, unknown>();
 const loading = new Map<string, Promise<void>>();
 const listeners = new Map<string, Set<() => void>>();
+/** 읽어 온 값을 앱이 기대하는 모양으로 맞추는 함수 (키별, 선택) */
+const normalizers = new Map<string, (v: unknown) => unknown>();
+
+export function registerNormalizer(key: string, fn: (v: unknown) => unknown) {
+  normalizers.set(key, fn);
+}
 
 function emit(key: string) {
   listeners.get(key)?.forEach((l) => l());
+}
+
+/** 목록 자리에 목록이, 객체 자리에 객체가 있는지 (깨진 백업으로 화면이 죽지 않게) */
+function sameShape(v: unknown, init: unknown): boolean {
+  if (Array.isArray(init)) return Array.isArray(v);
+  if (init && typeof init === "object") return !!v && typeof v === "object" && !Array.isArray(v);
+  return true;
 }
 
 function load<T>(key: string, init: () => T): Promise<void> {
@@ -21,7 +34,17 @@ function load<T>(key: string, init: () => T): Promise<void> {
   if (!p) {
     p = get<T>(PREFIX + key)
       .then((v) => {
-        if (v !== undefined) values.set(key, v);
+        if (v !== undefined) {
+          const fix = normalizers.get(key);
+          let out: unknown = v;
+          try {
+            if (fix) out = fix(v);
+            else if (!sameShape(v, init())) out = init();
+          } catch {
+            out = init();
+          }
+          values.set(key, out);
+        }
         else {
           const seeded = init();
           values.set(key, seeded);

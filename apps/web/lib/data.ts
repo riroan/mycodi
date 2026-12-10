@@ -2,6 +2,7 @@
 import {
   DEFAULT_PREP,
   DEFAULT_PROFILE,
+  normalizeProfile,
   HAIR_STYLES,
   markCycle,
   SAMPLE_SKIN_PRODUCTS,
@@ -28,7 +29,7 @@ import {
 } from "@mycodi/engine";
 import { useCallback, useMemo } from "react";
 import type { Product } from "./shop-types";
-import { todayStr, useStored } from "./store";
+import { registerNormalizer, todayStr, useStored } from "./store";
 
 export interface Me extends Profile {
   name?: string;
@@ -47,6 +48,7 @@ export interface ManualWeather {
 }
 
 export const useCloset = () => useStored<Item[]>("closet", () => sampleCloset(todayStr()));
+registerNormalizer("profile", (v) => normalizeProfile(v));
 export const useProfile = () => useStored<Me>("profile", DEFAULT_PROFILE);
 export const useHair = () =>
   useStored<HairProfile & { styleKey?: string }>("hair", { face: "oval", thickness: "normal", density: "normal", curl: "straight", forehead: "any" });
