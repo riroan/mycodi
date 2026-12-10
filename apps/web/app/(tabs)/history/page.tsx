@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { COLORS, type Item } from "@mycodi/engine";
+import { COLORS, spendStats, type Item } from "@mycodi/engine";
 import { Garment } from "@/components/Garment";
 import { ItemThumb } from "@/components/ItemThumb";
 import { OutfitBoard, itemToPiece } from "@/components/OutfitBoard";
@@ -58,6 +58,7 @@ export default function HistoryPage() {
   const monthDays = Object.keys(log).filter((d) => d.startsWith(monthKey));
 
   // 통계: 최근 30일
+  const spend = useMemo(() => spendStats(closet), [closet]);
   const stats = useMemo(() => {
     const since = addDays(today, -29);
     const recent = Object.entries(log).filter(
@@ -291,7 +292,7 @@ export default function HistoryPage() {
         ))}
       </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-2 lg:gap-6">
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-6">
         <Card>
           <h3 className="mb-3 font-bold">자주 입은 옷</h3>
           {stats.top.length ? (
@@ -364,6 +365,53 @@ export default function HistoryPage() {
           )}
         </Card>
       </div>
+
+      <SectionTitle>옷값 결산</SectionTitle>
+      {spend ? (
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-6">
+          <Card>
+            <dl className="grid grid-cols-2 gap-3">
+              <div>
+                <dt className="text-[12px] text-mute">가격 넣은 옷 {spend.count}벌</dt>
+                <dd className="text-[22px] font-bold tabular-nums">{spend.total.toLocaleString()}원</dd>
+              </div>
+              <div>
+                <dt className="text-[12px] text-mute">평균 회당 가격</dt>
+                <dd className="text-[22px] font-bold tabular-nums">{spend.avgPerWear ? `${spend.avgPerWear.toLocaleString()}원` : "—"}</dd>
+              </div>
+            </dl>
+            {spend.best && (
+              <div className="mt-4 flex items-center gap-3 rounded-2xl bg-acbg p-3">
+                <ItemThumb item={spend.best.item} className="size-12 shrink-0" />
+                <p className="min-w-0 text-[14px]">
+                  <span className="block text-[12px] text-mute">본전 뽑은 옷</span>
+                  <b className="truncate">{spend.best.item.name}</b> · 한 번에 <b className="tabular-nums text-ac">{spend.best.perWear.toLocaleString()}원</b>
+                </p>
+              </div>
+            )}
+          </Card>
+          <Card>
+            <h3 className="mb-1 font-bold">사 놓고 안 입은 옷</h3>
+            {spend.unworn.length ? (
+              <ul className="divide-y divide-line">
+                {spend.unworn.slice(0, 4).map((i) => (
+                  <li key={i.id} className="flex items-center gap-3 py-2">
+                    <ItemThumb item={i} className="size-10 shrink-0" />
+                    <span className="min-w-0 flex-1 truncate text-[14px]">{i.name}</span>
+                    <span className="text-[13px] text-mute tabular-nums">{i.source!.price!.toLocaleString()}원</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-[14px] text-mute">산 옷을 모두 한 번 이상 입었어요.</p>
+            )}
+          </Card>
+        </div>
+      ) : (
+        <Card>
+          <p className="text-[14px] text-mute">옷 정보에서 산 가격을 넣거나 쇼핑 탭에서 &lsquo;샀어요&rsquo;로 넣으면, 회당 가격과 본전 뽑은 옷을 보여 드려요.</p>
+        </Card>
+      )}
 
       <SectionTitle
         right={
