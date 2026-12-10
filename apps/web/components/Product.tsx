@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { TPO_LABEL, impactOf, outfitItems, pairWith, productToItem, recommendSize, tryOn } from "@mycodi/engine";
+import { TPO_LABEL, impactOf, outfitItems, pairWith, productToItem, recommendSize, similarOwned, tryOn } from "@mycodi/engine";
+import { ItemThumb } from "./ItemThumb";
 import { Garment } from "./Garment";
 import { OutfitBoard, itemToPiece } from "./OutfitBoard";
 import { useToast } from "./Toast";
@@ -89,6 +90,7 @@ export function ProductDetail({ p, mock, onAdded, narrow, onOpenOther }: { p: Pr
   const item = useMemo(() => (p.catalog ? productToItem(p.catalog, "try:" + p.id, todayStr()) : undefined), [p]);
   const fits = useMemo(() => (item ? tryOn(item, closet, profile) : []), [item, closet, profile]);
   const impact = useMemo(() => (item ? impactOf(item, closet, profile) : undefined), [item, closet, profile]);
+  const dupes = useMemo(() => (item ? similarOwned(item, closet) : []), [item, closet]);
   const canPair = !!onOpenOther;
   const pairs = useMemo(() => (p.catalog && canPair ? pairWith(p.catalog, closet, profile).map((x) => ({ ...x, p: catalogToProduct(x.product) })) : []), [p, closet, profile, canPair]);
   const size = useMemo(() => (p.catalog ? recommendSize(p.catalog, profile) : undefined), [p, profile]);
@@ -163,6 +165,25 @@ export function ProductDetail({ p, mock, onAdded, narrow, onOpenOther }: { p: Pr
               </p>
             )}
           </section>
+        )}
+
+        {dupes.length > 0 && !owned && (
+          <div className="flex items-center gap-3 rounded-2xl border border-warn/40 bg-warn/5 p-3">
+            <div className="flex shrink-0 -space-x-3">
+              {dupes.slice(0, 3).map((d) => (
+                <ItemThumb key={d.id} item={d} className="h-12 w-10 rounded-lg ring-2 ring-bg" />
+              ))}
+            </div>
+            <p className="min-w-0 text-[13px] leading-snug">
+              <b>비슷한 옷이 이미 {dupes.length}벌 있어요</b>
+              <span className="block truncate text-mute">
+                {dupes
+                  .slice(0, 2)
+                  .map((d) => `${d.name} (${d.wornDates.length}번 입음)`)
+                  .join(", ")}
+              </span>
+            </p>
+          </div>
         )}
 
         {impact && (

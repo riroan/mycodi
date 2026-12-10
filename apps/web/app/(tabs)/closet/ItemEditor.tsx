@@ -1,9 +1,10 @@
 "use client";
-import { useRef, useState } from "react";
-import { COLORS, COLOR_KEYS, isColorKey, type Category, type ColorKey, type Formality, type Item, type Warmth } from "@mycodi/engine";
+import { useMemo, useRef, useState } from "react";
+import { COLORS, COLOR_KEYS, isColorKey, similarOwned, type Category, type ColorKey, type Formality, type Item, type Warmth } from "@mycodi/engine";
 import { ItemThumb } from "@/components/ItemThumb";
 import { Button, Field, Seg, inputCls } from "@/components/ui";
 import { resizeImage } from "@/lib/image";
+import { useCloset } from "@/lib/data";
 
 export const CAT_LABEL: Record<Category, string> = { outer: "아우터", top: "상의", bottom: "하의", shoes: "신발" };
 
@@ -71,6 +72,9 @@ export function ItemEditor({
   const [confirmDel, setConfirmDel] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const set = (patch: Partial<Draft>) => setD((p) => ({ ...p, ...patch }));
+  const [closet] = useCloset();
+  const isNew = !onDelete;
+  const dupes = useMemo(() => similarOwned({ id: "", category: d.category, sub: d.sub, colors: d.colors }, closet), [d.category, d.sub, d.colors, closet]);
 
   async function onFile(f: File | undefined) {
     if (!f) return;
@@ -241,6 +245,12 @@ export function ItemEditor({
           <input className={inputCls} inputMode="url" value={d.source?.url ?? ""} placeholder="붙여넣기" onChange={(e) => set({ source: { ...d.source, url: e.target.value || undefined, mall: "무신사" } })} />
         </Field>
       </div>
+
+      {isNew && dupes.length > 0 && (
+        <p className="rounded-2xl border border-warn/40 bg-warn/5 px-3 py-2 text-[13px]">
+          <b>비슷한 옷이 이미 있어요:</b> {dupes.slice(0, 3).map((x) => x.name).join(", ")}
+        </p>
+      )}
 
       <div className="flex gap-2 pt-1">
         <Button className="flex-1" disabled={!d.name.trim() || tagging === "loading"} onClick={() => onSave({ ...d, name: d.name.trim() })}>

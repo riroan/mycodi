@@ -25,3 +25,4 @@ export * from "./beard";
 export * from "./season";
 export * from "./stretch";
 export * from "./scent";
+export * from "./similar";
