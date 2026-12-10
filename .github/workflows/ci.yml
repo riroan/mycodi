@@ -1,0 +1,60 @@
+name: CI
+
+# main 에 푸시(머지)되거나 PR 이 열리면 엔진 테스트, 타입 검사, 빌드, 브라우저 테스트를 돌린다.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    # ubuntu-latest(26.04)에서는 playwright --with-deps가 폰트 패키지를 못 찾아 실패한다
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Engine tests
+        run: pnpm --filter @mycodi/engine test
+
+      - name: Typecheck
+        run: pnpm -r typecheck
+
+      - name: Build
+        run: pnpm --filter @mycodi/web build
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
+
+      - name: Install browser
+        run: pnpm --filter @mycodi/web exec playwright install --with-deps chromium
+
+      - name: E2E (PC·휴대폰 × 라이트·다크, 접근성)
+        run: pnpm --filter @mycodi/web e2e
+
+      - name: Upload report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: apps/web/test-results
+          retention-days: 7

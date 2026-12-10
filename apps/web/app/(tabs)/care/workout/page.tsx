@@ -194,13 +194,13 @@ export default function WorkoutPage() {
                       className={`mt-1 h-2 w-2 rounded-full lg:hidden ${done ? "bg-ac" : s ? (sel === i ? "bg-bg/50" : "bg-ink/25") : "bg-transparent"}`}
                     />
                     <span
-                      className={`hidden flex-1 text-left lg:block ${s ? "" : "opacity-50"}`}
+                      className={`hidden flex-1 text-left lg:block ${s ? "" : sel === i ? "opacity-80" : "text-mute"}`}
                     >
                       {s ? s.title : "쉬는 날"}
                     </span>
                     {s && (
                       <span
-                        className={`hidden text-[13px] lg:block ${done ? "font-semibold text-ac" : "opacity-60"}`}
+                        className={`hidden text-[13px] lg:block ${done ? `font-semibold ${sel === i ? "" : "text-ac"}` : sel === i ? "opacity-80" : "text-mute"}`}
                       >
                         {done ? "완료" : `${s.exercises.length}종목`}
                       </span>

@@ -75,7 +75,7 @@ pnpm install
 cp apps/web/.env.example apps/web/.env.local   # 필요한 값만 채우기
 pnpm dev                                       # http://localhost:3000
 pnpm test                                      # 엔진 테스트
-pnpm --filter @mycodi/web smoke                 # 빌드·실행 중인 앱의 16개 화면을 모바일·데스크톱 × 라이트·다크로 열어 오류·가로 넘침 확인
+pnpm --filter @mycodi/web build && pnpm --filter @mycodi/web e2e   # 16개 화면을 PC·휴대폰 × 라이트·다크로 열어 오류·가로 넘침·접근성(WCAG 2.1 AA) 확인
 ```
 
 환경 변수는 모두 선택입니다. 비워 두면 해당 기능만 꺼지고 나머지는 동작합니다.
@@ -92,4 +92,93 @@ MCP 서버의 도구 목록은 `GET /api/musinsa/tools`로 확인할 수 있습�
 
 ## 아이폰에서 쓰려면
 
-HTTPS가 필요합니다(위치·서비스 워커). Vercel 등에 배포한 뒤 Safari → 공유 → 홈 화면에 추가.
+HTTPS가 필요합니다(위치·서비스 워커). 아래 CI / CD로 배포한 뒤 Safari → 공유 → 홈 화면에 추가.
+
+## CI / CD
+
+homeready와 같은 방식입니다.
+
+| 언제 | 워크플로 | 하는 일 |
+|------|----------|---------|
+| `main` 푸시(머지), PR | `CI` | 엔진 테스트, 타입 검사, `next build`, Playwright 브라우저 테스트(PC·휴대폰 × 라이트·다크, 접근성) |
+| `vX.Y.Z` 태그 푸시 | `Release image` | 테스트 후 arm64 이미지를 `registry.gitlab.com/riroan/riroan/mycodi:vX.Y.Z` 로 푸시 |
+| `Release image` 성공 | `Deploy` | 쿠버네티스 Deployment 이미지를 그 태그로 바꾸고 롤아웃 완료까지 대기 |
+
+릴리스:
+
+```bash
+git tag v0.1.0 && git push origin v0.1.0
+```
+
+Actions 에서 `Deploy` 를 수동 실행하면서 예전 태그를 넣으면 롤백이 됩니다.
+
+### GitHub 설정 (Settings → Secrets and variables → Actions)
+
+| 종류 | 이름 | 값 |
+|------|------|----|
+| Repository secret | `GITLAB_REGISTRY_USERNAME` | GitLab 사용자 (homeready·BeRich와 같은 값) |
+| Repository secret | `GITLAB_REGISTRY_TOKEN` | `write_registry` 권한 토큰 |
+| Environment `production` secret | `KUBE_CONFIG` | 아래에서 만드는 kubeconfig 내용 (base64 아님) |
+| Variable (선택) | `K8S_NAMESPACE`, `K8S_DEPLOYMENT`, `K8S_CONTAINER` | 기본값 모두 `mycodi` |
+
+### 쿠버네티스 최초 설치
+
+매니페스트는 `deploy/k8s/` 에 있습니다. 사용자 데이터는 휴대폰(IndexedDB)에만 있어 서버는 상태가 없고, 환경 변수는 모두 선택입니다.
+
+```bash
+# 1) 네임스페이스
+kubectl apply -f deploy/k8s/namespace.yaml
+
+# 2) GitLab 레지스트리 pull secret (read_registry 권한 토큰)
+kubectl -n mycodi create secret docker-registry gitlab-registry \
+  --docker-server=registry.gitlab.com \
+  --docker-username=<사용자> --docker-password=<토큰>
+
+# 3) 나머지 전부
+kubectl apply -k deploy/k8s
+
+# 4) (선택) Claude·무신사 MCP. 바꾼 뒤에는 rollout restart
+kubectl -n mycodi create secret generic mycodi-env \
+  --from-literal=ANTHROPIC_API_KEY=<키> --from-literal=MUSINSA_MCP_URL=<주소>
+kubectl -n mycodi rollout restart deployment/mycodi
+```
+
+- 첫 배포 전에는 `deployment.yaml` 의 이미지 태그(`v0.1.0`)가 아직 없으니 파드가 `ImagePullBackOff` 상태로 기다립니다. 태그를 한 번 푸시하면 `Deploy` 가 바꿔 줍니다.
+- `RollingUpdate`(`maxUnavailable: 0`)라 새 파드가 `/healthz` 에 응답한 뒤 옛 파드를 내립니다.
+- Service 는 ClusterIP(`mycodi:3000`)입니다. 외부 접속은 `deploy/k8s/ingress.example.yaml` 을 복사해 host 와 ingressClassName 을 고쳐 적용합니다. 아이폰 PWA는 HTTPS가 있어야 설치·위치가 됩니다.
+
+### 배포용 kubeconfig
+
+`deployer-rbac.yaml` 의 `github-deployer` 계정은 mycodi Deployment 의 이미지만 바꿀 수 있습니다.
+
+```bash
+SERVER=https://<외부에서 접속 가능한 API 서버 주소>:6443
+TOKEN=$(kubectl -n mycodi get secret github-deployer-token -o jsonpath='{.data.token}' | base64 -d)
+CA=$(kubectl -n mycodi get secret github-deployer-token -o jsonpath='{.data.ca\.crt}')
+[ -n "$TOKEN" ] && [ -n "$CA" ] || echo "토큰/CA 가 비어 있음 — deployer-rbac.yaml 적용 여부 확인"
+cat > deployer.kubeconfig <<EOF2
+apiVersion: v1
+kind: Config
+clusters:
+  - name: mycodi
+    cluster: { server: $SERVER, certificate-authority-data: $CA }
+users:
+  - name: github-deployer
+    user: { token: $TOKEN }
+contexts:
+  - name: mycodi
+    context: { cluster: mycodi, user: github-deployer, namespace: mycodi }
+current-context: mycodi
+EOF2
+kubectl --kubeconfig deployer.kubeconfig -n mycodi auth can-i patch deployment/mycodi   # yes 가 나와야 한다
+```
+
+이 파일 내용을 `production` 환경의 `KUBE_CONFIG` 시크릿으로 넣습니다. GitHub 러너가 API 서버에 접속할 수 없으면 그 네트워크에 self-hosted runner 를 두고 `deploy.yml` 의 `runs-on` 을 `self-hosted` 로 바꿉니다.
+
+### 로컬에서 이미지 확인
+
+```bash
+docker build -f apps/web/Dockerfile -t mycodi .
+docker run --rm -p 3000:3000 mycodi   # http://localhost:3000/healthz → ok
+```
+

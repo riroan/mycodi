@@ -1,0 +1,12 @@
+**/node_modules
+**/.next
+**/.turbo
+.git
+.github
+deploy
+apps/web/shots
+apps/web/test-results
+apps/web/playwright-report
+.env*
+*.md
+!README.md
