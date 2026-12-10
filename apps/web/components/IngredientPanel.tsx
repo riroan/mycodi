@@ -37,7 +37,6 @@ export function IngredientPanel({ ingredients, skin }: { ingredients: string[]; 
         {all ? "전성분 접기" : `전성분 ${ingredients.length}개 보기`}
       </button>
       {all && <p className="text-[12px] leading-relaxed text-mute">{ingredients.join(", ")}</p>}
-      <p className="mt-1 text-[11px] text-mute">예시 성분 정보</p>
     </div>
   );
 }

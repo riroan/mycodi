@@ -19,7 +19,7 @@ test("옷장: 오래 안 입은 옷을 정리하고 되돌린다", async ({ page
   await page.getByRole("button", { name: /정리 후보 1벌/ }).click();
   const sheet = page.getByRole("dialog");
   await expect(sheet.getByText("네이비 울 코트")).toBeVisible();
-  await expect(sheet.getByText(/\d+~[\d,]+원/)).toBeVisible();
+  await expect(sheet.getByText(/개월째 안 입었어요/)).toBeVisible();
   await sheet.getByRole("button", { name: "정리했어요" }).click();
   await expect(sheet.getByText("정리할 옷이 없어요", { exact: false })).toBeVisible();
   await page.getByRole("button", { name: "되돌리기" }).click();
@@ -27,7 +27,7 @@ test("옷장: 오래 안 입은 옷을 정리하고 되돌린다", async ({ page
   expect(errors).toEqual([]);
 });
 
-test("쇼핑: 주문하면 배송을 따라간다", async ({ page }) => {
+test("쇼핑: 주문을 기록하고 받으면 반품 마감을 센다", async ({ page }) => {
   const errors = collectErrors(page);
   await prepare(page, {
     orders: [{ id: "o1", productId: "nonexistent", name: "옥스포드 셔츠", price: 39000, orderedOn: ago(30), returnedOn: ago(20) }],
@@ -37,20 +37,22 @@ test("쇼핑: 주문하면 배송을 따라간다", async ({ page }) => {
   await page.getByRole("button", { name: "둘러보기" }).click();
   await page.locator("main li button").first().click();
   await page.getByRole("button", { name: /^주문했어요/ }).click();
-  await expect(page.getByRole("link", { name: /결제 완료/ })).toBeVisible();
-  await page.getByRole("link", { name: /결제 완료/ }).click();
+  await page.getByRole("link", { name: /배송 기다리는 중/ }).click();
   const sheet = page.getByRole("dialog", { name: "주문·배송" });
-  await expect(sheet.getByText("결제 완료")).toBeVisible();
+  await sheet.getByRole("button", { name: "받았어요" }).click();
+  await expect(sheet.getByText(/반품은 .+까지/)).toBeVisible();
   await expect(sheet.getByText("지난 주문")).toBeVisible();
   expect(errors).toEqual([]);
 });
 
-test("이번 주 코디: 예시 캘린더를 반영한다", async ({ page }) => {
+test("이번 주 코디: 캘린더 파일을 반영한다", async ({ page }) => {
   const errors = collectErrors(page);
   await prepare(page);
   await page.goto("/plan");
   await page.getByRole("button", { name: /^일정/ }).click();
-  await page.getByRole("button", { name: "예시 캘린더 불러오기" }).click();
+  const titles = ["주간 회의", "고객사 미팅", "팀 스탠드업", "분기 발표", "주간 회의", "친구들과 저녁 약속", "브런치"];
+  const ics = ["BEGIN:VCALENDAR", ...titles.flatMap((t, i) => ["BEGIN:VEVENT", `DTSTART:${ago(-i).replaceAll("-", "")}T100000`, `SUMMARY:${t}`, "END:VEVENT"]), "END:VCALENDAR"].join("\r\n");
+  await page.locator('input[type="file"][accept*=".ics"]').setInputFiles({ name: "cal.ics", mimeType: "text/calendar", buffer: Buffer.from(ics) });
   await page.getByRole("button", { name: /7일 반영하기/ }).click();
   await expect(page.getByText("7일 일정을 반영했어요")).toBeVisible();
   expect(errors).toEqual([]);
@@ -87,4 +89,19 @@ test("코디: 드레스코드 문구로 뜻과 조합을 보여준다", async ({
   await expect(page.getByRole("heading", { name: "세미 포멀" })).toBeVisible();
   await expect(page.getByText("내 옷장에서 맞춰 보면")).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test("예전 버전이 넣어 둔 예시 옷·코디는 보이지 않는다", async ({ page }) => {
+  await prepare(page, {
+    closet: [
+      { id: "s-coat-camel", name: "싱글 코트", category: "outer", sub: "coat", colors: ["camel"], warmth: 4, formality: 4, wornDates: [], createdAt: ago(10) },
+      { id: "c1", name: "내 화이트 티셔츠", category: "top", sub: "tshirt", colors: ["white"], warmth: 1, formality: 1, wornDates: [], createdAt: ago(10) },
+    ],
+    outfits: [{ id: "seed-camel-commute", title: "캐멀 코트 출근룩", itemIds: ["s-coat-camel"], lookId: "camel-commute", createdAt: ago(10) }],
+  });
+  await page.goto("/closet");
+  await expect(page.getByText("내 화이트 티셔츠")).toBeVisible();
+  await expect(page.getByText("싱글 코트")).toHaveCount(0);
+  await page.goto("/looks");
+  await expect(page.getByRole("button", { name: /내 코디 0/ })).toBeVisible();
 });

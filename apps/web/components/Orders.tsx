@@ -1,5 +1,5 @@
 "use client";
-import { CATALOG, STAGES, STAGE_LABEL, deliveryStatus, productToItem, type Order } from "@mycodi/engine";
+import { CATALOG, STAGE_LABEL, deliveryStatus, productToItem, type Order } from "@mycodi/engine";
 import { useCloset, useOrders } from "@/lib/data";
 import { catalogToProduct } from "@/lib/shop-types";
 import { useToast } from "@/components/Toast";
@@ -10,7 +10,7 @@ const md = (d: string) => `${Number(d.slice(5, 7))}월 ${Number(d.slice(8, 10))}
 /** 진행 중 주문: 받았는데 옷장에 안 넣었고 반품도 안 한 것 */
 export const isOpenOrder = (o: Order) => !o.closetOn && !o.returnedOn;
 
-/** 주문·배송 따라가기 (예시 배송 단계). 받으면 옷장에 넣거나 반품 기록 */
+/** 주문 기록. 받았어요를 누르면 반품 마감을 세고, 옷장에 넣거나 반품 기록 */
 export function OrdersPanel() {
   const [orders, setOrders] = useOrders();
   const [, setCloset] = useCloset();
@@ -48,12 +48,10 @@ export function OrdersPanel() {
 
   return (
     <div className="space-y-5">
-      <p className="text-[12px] text-mute">예시 배송 정보</p>
       {open.length > 0 && (
         <ul className="space-y-3">
           {open.map((o) => {
             const s = deliveryStatus(o, today);
-            const idx = STAGES.indexOf(s.stage);
             const arrived = s.stage === "arrived";
             return (
               <li key={o.id} className="rounded-2xl border border-line p-4">
@@ -63,18 +61,18 @@ export function OrdersPanel() {
                 </div>
                 <p className="mt-0.5 text-[12px] text-mute tabular-nums">
                   {o.size ? `${o.size} · ` : ""}
-                  {md(o.orderedOn)} 주문 · {arrived ? `${md(s.arriveOn)} 도착` : `${md(s.arriveOn)} 도착 예정`} · 송장 {s.tracking}
+                  {md(o.orderedOn)} 주문{arrived ? ` · ${md(o.arrivedOn!)} 받음` : ""}
                 </p>
-                <ol className="mt-3 flex gap-1" aria-label={`배송 단계 ${idx + 1}/${STAGES.length}: ${STAGE_LABEL[s.stage]}`}>
-                  {STAGES.map((st, i) => (
-                    <li key={st} className={`h-1.5 flex-1 rounded-full ${i <= idx ? "bg-ac" : "bg-panel"}`} aria-hidden />
-                  ))}
-                </ol>
+                {!arrived && (
+                  <button onClick={() => update(o.id, { arrivedOn: today })} className="mt-2.5 min-h-10 w-full rounded-full bg-ink text-[13px] font-semibold text-bg">
+                    받았어요
+                  </button>
+                )}
                 {arrived && (
                   <>
                     <p className={`mt-3 text-[13px] ${(s.returnLeft ?? 0) <= 2 ? "font-semibold" : ""}`}>
                       {s.returnLeft! >= 0
-                        ? `반품은 ${md(s.returnBy)}까지 (${s.returnLeft === 0 ? "오늘 마감" : `${s.returnLeft}일 남음`}). 입어 보고 정하세요.`
+                        ? `반품은 ${md(s.returnBy!)}까지 (${s.returnLeft === 0 ? "오늘 마감" : `${s.returnLeft}일 남음`}). 입어 보고 정하세요.`
                         : "반품 기간이 지났어요."}
                     </p>
                     <div className="mt-2.5 flex gap-2">

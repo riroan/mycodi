@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { seasonSwap } from "./season";
-import { DEFAULT_PROFILE, sampleCloset } from "./sample";
+import { DEFAULT_PROFILE } from "./sample";
+import { sampleCloset } from "../test/fixtures";
 import { rankOutfits } from "./outfit";
 
 describe("seasonSwap", () => {

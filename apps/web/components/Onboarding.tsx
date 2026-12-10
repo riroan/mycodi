@@ -4,7 +4,7 @@ import { GOAL_LABEL, TPO_LABEL, type Goal, type Tpo } from "@mycodi/engine";
 import { AppGlyph } from "./AppGlyph";
 import { Garment } from "./Garment";
 import { Button, Chip, Seg, inputCls } from "./ui";
-import { useCloset, useOnboarded, useOutfits, useProfile, useWorkoutProfile } from "@/lib/data";
+import { useOnboarded, useProfile, useWorkoutProfile } from "@/lib/data";
 
 const COLD = [
   { v: -2, label: "더위를 많이 타요", hint: "남들보다 한 겹 덜" },
@@ -37,24 +37,16 @@ function Option({ on, title, hint, onClick }: { on: boolean; title: string; hint
   );
 }
 
-/** 처음 열었을 때 한 번: 체감 온도, 복장 기준, 옷장 시작 방식. */
+/** 처음 열었을 때 한 번: 체감 온도, 복장 기준. */
 export function Onboarding() {
   const [done, setDone, ready] = useOnboarded();
   const [p, setP] = useProfile();
   const [wp, setWp] = useWorkoutProfile();
-  const [, setCloset] = useCloset();
-  const [, setOutfits] = useOutfits();
   const [step, setStep] = useState(0);
 
   if (!ready || done) return null;
 
-  const finish = (keepSamples: boolean) => {
-    if (!keepSamples) {
-      setCloset((c) => c.filter((i) => !i.id.startsWith("s-")));
-      setOutfits((o) => o.filter((x) => !x.itemIds.some((id) => id.startsWith("s-"))));
-    }
-    setDone(true);
-  };
+  const finish = () => setDone(true);
 
   const toggleTpo = (t: Tpo) => setP({ ...p, mainTpos: p.mainTpos.includes(t) ? p.mainTpos.filter((x) => x !== t) : [...p.mainTpos, t] });
 
@@ -154,18 +146,7 @@ export function Onboarding() {
       <p className="text-[13px] font-semibold text-ac">4 / 4</p>
       <h2 className="mt-1 text-[26px] font-bold leading-tight">옷장은 어떻게 시작할까요?</h2>
       <div className="mt-6 space-y-2">
-        <button onClick={() => finish(true)} className="lift flex w-full items-center gap-4 rounded-2xl border border-ink bg-ink p-4 text-left text-bg">
-          <span className="grid size-12 shrink-0 grid-cols-2 gap-0.5 rounded-xl bg-bg/10 p-1">
-            {(["navy", "beige", "white", "black"] as const).map((c, i) => (
-              <span key={c} className="rounded-[4px]" style={{ background: ["#2b3a5c", "#d8c7a6", "#f7f7f5", "#1c1c1e"][i] }} />
-            ))}
-          </span>
-          <span>
-            <span className="block text-[16px] font-semibold">예시 옷장으로 둘러보기</span>
-            <span className="text-[13px] opacity-70">추천</span>
-          </span>
-        </button>
-        <button onClick={() => finish(false)} className="lift flex w-full items-center gap-4 rounded-2xl border border-line bg-card p-4 text-left">
+        <button onClick={finish} className="lift flex w-full items-center gap-4 rounded-2xl border border-line bg-card p-4 text-left">
           <span className="grid size-12 shrink-0 place-items-center rounded-xl border border-dashed border-line text-xl text-mute">+</span>
           <span>
             <span className="block text-[16px] font-semibold">빈 옷장에서 시작</span>

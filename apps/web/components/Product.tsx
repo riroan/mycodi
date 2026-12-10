@@ -105,7 +105,7 @@ export function ProductDetail({ p, mock, onAdded, narrow, onOpenOther }: { p: Pr
   const item = useMemo(() => (p.catalog ? productToItem(p.catalog, "try:" + p.id, todayStr()) : undefined), [p]);
   const fits = useMemo(() => (item ? tryOn(item, closet, profile) : []), [item, closet, profile]);
   const [perWeek, setPerWeek] = useState(1);
-  const cost = useMemo(() => (item && nowPrice(p) ? ownershipCost(item, nowPrice(p)!, todayStr(), 24, perWeek) : undefined), [item, p, perWeek]);
+  const cost = useMemo(() => (item && nowPrice(p) ? ownershipCost(nowPrice(p)!, 24, perWeek) : undefined), [item, p, perWeek]);
   const impact = useMemo(() => (item ? impactOf(item, closet, profile) : undefined), [item, closet, profile]);
   const dupes = useMemo(() => (item ? similarOwned(item, closet) : []), [item, closet]);
   const canPair = !!onOpenOther;
@@ -121,7 +121,7 @@ export function ProductDetail({ p, mock, onAdded, narrow, onOpenOther }: { p: Pr
     const o = { id: uid(), productId: p.id, name: p.name, price: p.salePrice ?? p.price, size: chosen, orderedOn: today };
     setOrders((os) => [o, ...os]);
     setWish((w) => w.filter((x) => x.id !== p.id));
-    toast("주문을 기록했어요. 쇼핑 → 주문·배송에서 따라가요 (예시)", { label: "되돌리기", run: () => setOrders((os) => os.filter((x) => x.id !== o.id)) });
+    toast("주문을 기록했어요. 쇼핑 → 주문·배송에서 따라가요", { label: "되돌리기", run: () => setOrders((os) => os.filter((x) => x.id !== o.id)) });
   }
   const owned = closet.some((i) => i.source?.url === p.url && i.name === item?.name);
 
@@ -239,7 +239,7 @@ export function ProductDetail({ p, mock, onAdded, narrow, onOpenOther }: { p: Pr
         {cost && (
           <section className="rounded-2xl border border-line p-3">
             <div className="flex items-baseline justify-between gap-2">
-              <h4 className="font-bold">2년 입고 팔면</h4>
+              <h4 className="font-bold">2년 입으면</h4>
               <div className="flex gap-1" role="radiogroup" aria-label="입는 횟수">
                 {[1, 2, 3].map((n) => (
                   <button
@@ -257,9 +257,7 @@ export function ProductDetail({ p, mock, onAdded, narrow, onOpenOther }: { p: Pr
             <p className="mt-2 text-[14px] tabular-nums">
               한 번 입는 데 <b className="text-[18px]">{won(cost.perWear)}</b>
             </p>
-            <p className="mt-0.5 text-[12px] text-mute tabular-nums">
-              {cost.wears}번 입고 약 {won(cost.resale)}에 되팔면 실제로 쓴 돈 {won(cost.net)} · 예시 중고 시세
-            </p>
+            <p className="mt-0.5 text-[12px] text-mute tabular-nums">{cost.wears}번 입는 기준</p>
           </section>
         )}
 

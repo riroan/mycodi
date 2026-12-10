@@ -103,14 +103,35 @@ let cached: Promise<Forecast> | undefined;
 
 /**
  * 여러 탭에서 같은 예보를 쓰도록 한 번만 불러온다.
- * 불러오지 못하면(오프라인·차단) 예시 예보를 돌려주고, 다음 호출 때 다시 시도한다.
+ * 불러오지 못하면(오프라인·차단) 마지막으로 받은 예보, 그것도 없으면 평년값을 돌려주고 다음 호출 때 다시 시도한다.
  */
 export function loadForecastOnce(): Promise<Forecast> {
   cached ??= currentPlace()
     .then(fetchForecast)
+    .then((f) => {
+      try {
+        localStorage.setItem(LAST_KEY, JSON.stringify(f));
+      } catch {}
+      return f;
+    })
     .catch(() => {
       cached = undefined;
-      return mockForecast();
+      return lastForecast() ?? mockForecast();
     });
   return cached;
+}
+
+const LAST_KEY = "mycodi:lastForecast";
+
+/** 마지막으로 받은 실제 예보에서 오늘부터 남은 날. 오늘·내일이 없으면 못 쓴다 */
+function lastForecast(today = new Date().toLocaleDateString("sv-SE")): Forecast | undefined {
+  try {
+    const f = JSON.parse(localStorage.getItem(LAST_KEY) ?? "null") as Forecast | null;
+    const days = f?.days.filter((d) => d.date >= today) ?? [];
+    if (!f || days.length < 2) return undefined;
+    const hours = f.hours?.filter((h) => h.date >= today);
+    return { ...f, today: days[0]!.weather, tomorrow: days[1]!.weather, sky: days[0]!.sky, days, hours, place: `${f.place} · 지난 예보` };
+  } catch {
+    return undefined;
+  }
 }

@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { closetTone, toneBonus, toneFit, toneFrom, TONE_INFO } from "./tone";
 import { rankOutfits } from "./outfit";
-import { DEFAULT_PROFILE, sampleCloset } from "./sample";
+import { DEFAULT_PROFILE } from "./sample";
+import { sampleCloset } from "../test/fixtures";
 
 describe("tone", () => {
   it("quiz → season", () => {

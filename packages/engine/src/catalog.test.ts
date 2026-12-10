@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { CATALOG, DEFAULT_PROFILE, impactOf, productToItem, sampleCloset, searchCatalog, tryOn, budgetPlan, finalPrice, similarQuery, pairWith, unblockFor, rankOutfits, completeCost, LOOKS, matchLook, previewWith, workoutKit } from "./index";
+import { CATALOG, DEFAULT_PROFILE, impactOf, productToItem, searchCatalog, tryOn, budgetPlan, finalPrice, similarQuery, pairWith, unblockFor, rankOutfits, completeCost, LOOKS, matchLook, previewWith, workoutKit } from "./index";
+import { sampleCloset } from "../test/fixtures";
 
 describe("catalog", () => {
   it("예시 상품은 id가 겹치지 않고 할인가는 정가보다 싸다", () => {

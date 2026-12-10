@@ -63,7 +63,7 @@ function PriceLine({ p }: { p: BeautyProduct }) {
   );
 }
 
-/** 예시 그루밍 제품 목록. onAdd가 있으면 "내 제품에 추가" 버튼을 보인다. */
+/** 그루밍 제품 목록(올리브영). onAdd가 있으면 "내 제품에 추가" 버튼을 보인다. */
 export function BeautyList({ products, onAdd, owned = [], grid }: { products: BeautyProduct[]; onAdd?: (p: BeautyProduct) => void; owned?: string[]; grid?: boolean }) {
   return (
     <ul className={grid ? "grid grid-cols-1 gap-2.5 md:grid-cols-2 xl:grid-cols-3" : "space-y-2.5"}>
@@ -77,7 +77,6 @@ export function BeautyList({ products, onAdd, owned = [], grid }: { products: Be
             <div className="min-w-0 flex-1">
               <p className="text-[12px] font-semibold">
                 {p.brand}
-                {!p.shop && <span className="ml-1.5 font-normal text-mute">예시</span>}
               </p>
               <p className="truncate text-[15px] font-semibold">{p.name}</p>
               <PriceLine p={p} />

@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { CREAM_INFO, CREAM_KINDS, SKINCARE_DB, SKIN_LABEL, beautyToSkinProduct, creamPicks, creamProducts, type BeautyProduct, type CreamKind, type SkinType, type Weather } from "@mycodi/engine";
+import { CREAM_INFO, CREAM_KINDS, SKIN_LABEL, beautyToSkinProduct, creamPicks, creamProducts, type BeautyProduct, type CreamKind, type SkinType, type Weather } from "@mycodi/engine";
 import { BeautyList } from "@/components/Beauty";
 import { Card, Chip } from "@/components/ui";
 import { useToast } from "@/components/Toast";
@@ -20,7 +20,7 @@ export function CreamCard({ skin, weather, className = "" }: { skin: SkinType; w
   const owned = products.map((p) => p.name);
 
   function add(bp: BeautyProduct) {
-    const sp = { ...beautyToSkinProduct(bp, uid()), ingredients: SKINCARE_DB.find((r) => r.id === bp.id)?.ingredients };
+    const sp = beautyToSkinProduct(bp, uid());
     setProducts((ps) => [...ps, sp]);
     toast(`루틴에 넣었어요: ${bp.name}`, { label: "되돌리기", run: () => setProducts((ps) => ps.filter((x) => x.id !== sp.id)) });
   }

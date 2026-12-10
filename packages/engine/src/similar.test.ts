@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { similarOwned } from "./similar";
-import { sampleCloset } from "./sample";
+import { sampleCloset } from "../test/fixtures";
 
 describe("similarOwned", () => {
   const closet = sampleCloset("2026-12-10");

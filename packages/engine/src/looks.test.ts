@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { LOOKS, matchLook, rankLooks, sampleCloset } from "./index";
+import { LOOKS, matchLook, rankLooks } from "./index";
+import { sampleCloset } from "../test/fixtures";
 
 const closet = sampleCloset();
 

@@ -24,6 +24,8 @@ export interface LookPiece {
   altColors?: ColorKey[];
   /** 무신사 검색어 */
   query: string;
+  /** 이 조각의 실제 상품 페이지 (예: 예모마일). 있으면 검색 대신 바로 연다 */
+  url?: string;
 }
 
 export interface Look {

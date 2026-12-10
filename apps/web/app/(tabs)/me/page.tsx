@@ -11,7 +11,7 @@ import {
   Seg,
   inputCls,
 } from "@/components/ui";
-import { useCloset, useProfile, useTodayAlertsOff } from "@/lib/data";
+import { useProfile, useTodayAlertsOff } from "@/lib/data";
 import { ToneCard } from "@/components/ToneCard";
 import { FitCard } from "@/components/FitCard";
 import { exportAll, importAll, todayStr } from "@/lib/store";
@@ -19,8 +19,6 @@ import { useToast } from "@/components/Toast";
 
 export default function MePage() {
   const [p, setP] = useProfile();
-  const [closet, setCloset] = useCloset();
-  const [confirmClear, setConfirmClear] = useState(false);
   const toast = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
   const [restoreMsg, setRestoreMsg] = useState<string | null>(null);
@@ -58,7 +56,6 @@ export default function MePage() {
     }
   }
 
-  const samples = closet.filter((i) => i.id.startsWith("s-")).length;
 
   const toggleTpo = (t: Tpo) =>
     setP({
@@ -193,22 +190,6 @@ export default function MePage() {
           )}
         </Card>
 
-        {samples > 0 && (
-          <Card>
-            <h2 className="font-bold">예시 옷 {samples}벌</h2>
-            <Button
-              variant="ghost"
-              className="mt-2 w-full text-warn"
-              onClick={() => {
-                if (!confirmClear) return setConfirmClear(true);
-                setCloset((c) => c.filter((i) => !i.id.startsWith("s-")));
-                setConfirmClear(false);
-              }}
-            >
-              {confirmClear ? "정말 지우기" : "예시 옷 지우기"}
-            </Button>
-          </Card>
-        )}
       </div>
     </Page>
   );
@@ -223,7 +204,6 @@ const ALERTS: [string, string][] = [
   ["skin", "스킨케어 다 쓸 때"],
   ["sleep", "취침 시각·수면 기록"],
   ["laundry", "빨래 바구니"],
-  ["salon", "미용실 예약"],
   ["hair", "머리 무너지는 날씨"],
   ["order", "택배·반품 마감"],
   ["price", "찜 가격 내림"],

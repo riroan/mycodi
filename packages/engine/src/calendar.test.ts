@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { guessEntry, parseIcs, planFromCalendar, sampleCalendar } from "./calendar";
+import { guessEntry, parseIcs, planFromCalendar } from "./calendar";
 
 describe("calendar", () => {
   it("제목으로 자리 어림", () => {
@@ -43,11 +43,5 @@ describe("calendar", () => {
       { date: "2026-12-12", title: "대학 동기 결혼식, 강남", time: "12:30" },
       { date: "2026-12-14", title: "분기 발표 준비", time: undefined },
     ]);
-  });
-  it("예시 일정은 7일치이고 모두 자리를 알 수 있다", () => {
-    const s = sampleCalendar("2026-12-10");
-    expect(new Set(s.map((e) => e.date)).size).toBe(7);
-    expect(s.every((e) => guessEntry(e))).toBe(true);
-    expect(planFromCalendar(s, "2026-12-10")).toHaveLength(7);
   });
 });

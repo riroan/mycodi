@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { buildPrefs, prefBonus } from "./prefs";
 import { rankOutfits } from "./outfit";
-import { DEFAULT_PROFILE, sampleCloset } from "./sample";
+import { DEFAULT_PROFILE } from "./sample";
+import { sampleCloset } from "../test/fixtures";
 
 describe("prefs", () => {
   it("builds pair scores and bonus", () => {

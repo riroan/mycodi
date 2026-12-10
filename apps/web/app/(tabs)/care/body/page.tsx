@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import { GOAL_LABEL, bmiLabel, bodyTrend, latestWeight, recompSummary, sampleComposition, type BodyEntry } from "@mycodi/engine";
+import { GOAL_LABEL, bmiLabel, bodyTrend, recompSummary, type BodyEntry } from "@mycodi/engine";
 import { CareNav } from "@/components/CareNav";
 import { useToast } from "@/components/Toast";
 import { TrendChart } from "@/components/TrendChart";
@@ -117,19 +117,6 @@ export default function BodyPage() {
               <Field label="체지방률 (%)">
                 <input className={inputCls} inputMode="decimal" placeholder="18.2" value={form.fat} onChange={(e) => setDraft({ ...form, fat: e.target.value })} />
               </Field>
-              <button
-                type="button"
-                className="col-span-2 min-h-10 rounded-xl border border-dashed border-line text-[13px] text-mute"
-                onClick={() => {
-                  const w = parseFloat(form.weight) || latestWeight(log, profile.weight);
-                  if (!w || !profile.height) return toast("몸무게와 내 정보의 키가 있어야 불러올 수 있어요");
-                  const c = sampleComposition(w, profile.height, date);
-                  setDraft({ ...form, weight: form.weight || String(w), muscle: String(c.muscle), fat: String(c.fat) });
-                  toast("예시 체성분을 채웠어요. 실제 측정값으로 고쳐 넣어도 돼요");
-                }}
-              >
-                체성분계에서 불러오기 (예시)
-              </button>
             </div>
           ) : (
             <button type="button" className="mt-2 min-h-10 text-[13px] font-semibold text-ac" onClick={() => setComp(true)}>

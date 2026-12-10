@@ -26,12 +26,9 @@ import {
   recommendBeard,
   shaveTips,
   type BeardGrowth,
-  SKINCARE_DB,
   analyzeIngredients,
-  searchSkincare,
 } from "@mycodi/engine";
 import { IngredientPanel } from "@/components/IngredientPanel";
-import { SalonCard } from "@/components/Salons";
 import { BeautyList } from "@/components/Beauty";
 import { CreamCard } from "@/components/CreamCard";
 import { HairArt } from "@/components/HairArt";
@@ -124,7 +121,6 @@ export function Skin() {
       .catch(() => undefined);
   }, []);
 
-  const found = useMemo(() => (adding && draft.name.trim().length >= 2 ? searchSkincare(draft.name, 4) : []), [adding, draft.name]);
   const [inspect, setInspect] = useState<string | null>(null);
   const inspectP = products.find((x) => x.id === inspect);
 
@@ -259,7 +255,7 @@ export function Skin() {
               products={beautyFor(picking, skin)}
               owned={products.map((p) => p.name)}
               onAdd={(bp) => {
-                const sp = { ...beautyToSkinProduct(bp, uid()), ingredients: SKINCARE_DB.find((r) => r.id === bp.id)?.ingredients };
+                const sp = beautyToSkinProduct(bp, uid());
                 setProducts((ps) => [...ps, sp]);
                 setPicking(null);
                 toast(`루틴에 넣었어요: ${bp.name}`, { label: "되돌리기", run: () => setProducts((ps) => ps.filter((x) => x.id !== sp.id)) });
@@ -304,37 +300,10 @@ export function Skin() {
             <input
               className={inputCls}
               value={draft.name}
-              placeholder="예: 시카 토너, 수더랩"
+              placeholder="예: 라운드랩 독도 토너"
               onChange={(e) => setDraft({ ...draft, name: e.target.value, ingredients: undefined })}
             />
           </Field>
-          {!draft.ingredients && found.length > 0 && (
-            <ul className="-mt-1 overflow-hidden rounded-2xl border border-line" aria-label="찾은 제품">
-              {found.map((r) => (
-                <li key={r.id} className="border-b border-line last:border-0">
-                  <button
-                    type="button"
-                    className="flex min-h-12 w-full items-center justify-between gap-2 px-3 text-left text-[14px] hover:bg-panel"
-                    onClick={() =>
-                      setDraft({
-                        name: `${r.brand} ${r.name}`,
-                        step: r.step,
-                        actives: analyzeIngredients(r.ingredients, skin, "").actives,
-                        am: r.am,
-                        pm: r.pm,
-                        ingredients: r.ingredients,
-                      })
-                    }
-                  >
-                    <span className="min-w-0 truncate">
-                      <span className="text-mute">{r.brand}</span> {r.name}
-                    </span>
-                    <span className="shrink-0 text-[12px] text-mute">{STEP_LABEL[r.step]} · 성분 채우기</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
           {draft.ingredients && <IngredientPanel ingredients={draft.ingredients} skin={skin} />}
           <div className="flex flex-wrap gap-1.5">
             {STEP_ORDER.map((s: Step) => (
@@ -534,7 +503,6 @@ export function Hair() {
         </Card>
       )}
 
-      {chosen && <SalonCard style={chosen} />}
 
       <Card className="lg:max-w-3xl">
         <h2 className="mb-2 text-[17px] font-bold">내 얼굴과 모발</h2>

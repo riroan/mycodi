@@ -2,12 +2,11 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { hairDay, type Weather, EVENT_INFO, bedtimeFor, eventName, upcomingEvents, fuelTargets, latestWeight, proteinOf, cycleList, cycleText, fmtMin, mondayIndex, prepSchedule, productSupply, orderAlerts, weeklyPlan } from "@mycodi/engine";
-import { useBodyLog, useCloset, useCycles, useEvents, useFuelLog, usePriceLog, useWishProducts, useHairBooking, useHair, useOrders, useProfile, useMorningOn, useTodayAlertsOff, useMorningPrep, useSkinProducts, useSleepLog, useWorkoutLog, useWorkoutProfile } from "@/lib/data";
+import { useBodyLog, useCloset, useCycles, useEvents, useFuelLog, usePriceLog, useWishProducts, useHair, useOrders, useProfile, useMorningOn, useTodayAlertsOff, useMorningPrep, useSkinProducts, useSleepLog, useWorkoutLog, useWorkoutProfile } from "@/lib/data";
 import { todayStr } from "@/lib/store";
 import { loadForecastOnce } from "@/lib/weather";
 import { insightFor, priceDrop } from "@/lib/price";
 
-const addDay = (d: string) => new Date(Date.parse(d + "T00:00:00Z") + 86400000).toISOString().slice(0, 10);
 
 const pill = "flex min-h-10 shrink-0 items-center gap-2 rounded-full border border-line bg-card px-3.5 text-[13px] transition hover:bg-panel";
 
@@ -35,8 +34,6 @@ export function TodayCare({ onWorkout }: { onWorkout?: () => void }) {
   const [orders] = useOrders();
   const parcelRaw = useMemo(() => orderAlerts(orders, today), [orders, today]);
   // 오늘·내일 미용실 예약
-  const [booking] = useHairBooking();
-  const cutRaw = booking && (booking.date === today || booking.date === addDay(today)) ? booking : null;
   // 일주일 안에 다가온 중요한 날 + 오늘 할 준비
   const evRaw = useMemo(() => upcomingEvents(events, today).find((p) => p.dLeft <= 7 && (p.now.length > 0 || p.dLeft <= 1)), [events, today]);
   // 저녁 8시 이후엔 내일 아침 준비 기준 취침 시각
@@ -66,7 +63,6 @@ export function TodayCare({ onWorkout }: { onWorkout?: () => void }) {
   const on = (k: string) => !alertsOff.includes(k);
   const drops = on("price") ? dropsRaw : 0;
   const parcel = on("order") ? parcelRaw : [];
-  const cut = on("salon") ? cutRaw : null;
   const ev = on("event") ? evRaw : undefined;
   const bed = on("sleep") ? bedRaw : undefined;
   const due = on("cycles") ? dueRaw : [];
@@ -76,7 +72,7 @@ export function TodayCare({ onWorkout }: { onWorkout?: () => void }) {
   const low = on("skin") ? lowRaw : [];
   const basket = on("laundry") ? basketRaw : 0;
   const hd = on("hair") && hairRaw && hairRaw.score < 60 ? hairRaw : undefined;
-  if (!hd && !ev && !cut && !parcel.length && !drops && !workoutTodo && !due.length && !sleepMissing && !low.length && !bed && pLeft <= 0 && basket < 6) return null;
+  if (!hd && !ev && !parcel.length && !drops && !workoutTodo && !due.length && !sleepMissing && !low.length && !bed && pLeft <= 0 && basket < 6) return null;
 
   return (
     <div className="no-scrollbar -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:flex-wrap lg:px-0" role="group" aria-label="오늘 챙길 것">
@@ -146,15 +142,6 @@ export function TodayCare({ onWorkout }: { onWorkout?: () => void }) {
           <span aria-hidden>💨</span>
           머리 지수 <b className="font-semibold tabular-nums">{hd.score}</b>
           <span className="text-mute">{hd.culprits[0]}</span>
-        </Link>
-      )}
-      {cut && (
-        <Link href="/care/hair" className={`${pill} border-ac/40`}>
-          <span aria-hidden>✂︎</span>
-          <b className="font-semibold">
-            {cut.date === today ? "오늘" : "내일"} {cut.time}
-          </b>
-          <span className="text-mute">{cut.salonName}</span>
         </Link>
       )}
       {parcel.length > 0 && (

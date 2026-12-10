@@ -111,24 +111,6 @@ export function bmiLabel(bmi: number): string {
   return bmi < 18.5 ? "저체중" : bmi < 23 ? "정상" : bmi < 25 ? "비만 전 단계" : bmi < 30 ? "1단계 비만" : "2단계 이상 비만";
 }
 
-function hashStr(s: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
-  return h >>> 0;
-}
-
-/**
- * 예시 체성분 측정값. 체성분계 연동(블루투스·인바디 앱) API가 없어 키·몸무게로 어림한다.
- * 체지방률은 BMI 기반 추정식(성인 남성)에 측정마다 조금씩 흔들림을 준다.
- */
-export function sampleComposition(weight: number, height: number, date: string, age = 30): { muscle: number; fat: number } {
-  const bmi = weight / (height / 100) ** 2;
-  const jitter = ((hashStr(date) % 11) - 5) / 10; // -0.5 ~ +0.5
-  const fat = Math.min(40, Math.max(6, 1.2 * bmi + 0.23 * age - 16.2 + jitter));
-  const lean = weight * (1 - fat / 100);
-  return { muscle: round1(lean * 0.56 + jitter / 5), fat: round1(fat) };
-}
-
 /** 몸무게 변화를 근육·지방으로 나눠 본 한 줄 (처음 체성분 기록과 비교) */
 export function recompSummary(log: BodyLog, today: string): string | undefined {
   const rows = Object.entries(log)

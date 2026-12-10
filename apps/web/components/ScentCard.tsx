@@ -31,7 +31,7 @@ export function ScentCard({ temp, tpo, humidity, className = "" }: { temp: numbe
         </div>
         {s.sprays > 0 && (
           <button onClick={() => setOpen(!open)} aria-expanded={open} className="min-h-9 shrink-0 rounded-full bg-panel px-3 text-[13px]">
-            {open ? "접기" : "예시 향수"}
+            {open ? "접기" : "추천 향수"}
           </button>
         )}
       </div>

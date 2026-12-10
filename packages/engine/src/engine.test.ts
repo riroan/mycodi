@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { SAMPLE_SKIN_PRODUCTS, sampleCloset } from "../test/fixtures";
 import {
   DEFAULT_PROFILE,
-  SAMPLE_SKIN_PRODUCTS,
   bandFor,
   colorHarmony,
   effectiveTemp,
@@ -10,7 +10,6 @@ import {
   planToday,
   planWeek,
   recommendHair,
-  sampleCloset,
   skinPlan,
   weeklyPlan,
 } from "./index";

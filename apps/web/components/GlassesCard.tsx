@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { FACE_LABEL, FRAME_COLORS, FRAME_INFO, TONE_INFO, framePicks, frameProducts, type FrameShape } from "@mycodi/engine";
+import { FACE_LABEL, FRAME_COLORS, FRAME_INFO, TONE_INFO, framePicks, type FrameShape } from "@mycodi/engine";
 import { Card } from "@/components/ui";
 import { useHair, useProfile } from "@/lib/data";
 import { musinsaSearchUrl } from "@/lib/shop-types";
@@ -51,7 +51,6 @@ export function GlassesCard({ className = "" }: { className?: string }) {
   const [sel, setSel] = useState<FrameShape | null>(null);
   const cur = sel ?? picks[0]!.shape;
   const colors = me.tone ? FRAME_COLORS[me.tone] : undefined;
-  const products = frameProducts(hair.face, me.tone).filter((p) => p.shape === cur);
   const q = `${FRAME_INFO[cur].label} 안경${colors ? ` ${colors.good[0]}` : ""}`;
 
   return (
@@ -105,28 +104,6 @@ export function GlassesCard({ className = "" }: { className?: string }) {
         </div>
       </dl>
 
-      {products.length > 0 && (
-        <div className="mt-4">
-          <p className="mb-2 text-[12px] text-mute">예시 상품</p>
-          <ul className="grid gap-2 sm:grid-cols-2">
-            {products.map((p) => (
-              <li key={p.id} className="flex items-center gap-3 rounded-2xl bg-panel p-3">
-                <FrameArt shape={p.shape} className="h-6 w-14 shrink-0 text-ink" />
-                <div className="min-w-0 flex-1 text-[13px]">
-                  <p className="truncate font-semibold">
-                    {p.brand} {p.name}
-                  </p>
-                  <p className="text-mute">
-                    {p.color} · {p.material} · {p.lens}mm
-                    {p.toneOk && <span className="ml-1 font-semibold text-ac">내 톤</span>}
-                  </p>
-                </div>
-                <span className="shrink-0 text-[13px] font-semibold tabular-nums">{p.price.toLocaleString()}원</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
       <a href={musinsaSearchUrl(q)} target="_blank" rel="noreferrer" className="mt-3 inline-flex min-h-9 items-center text-[13px] font-semibold text-ac">
         무신사에서 “{q}” 찾아보기 ›
       </a>

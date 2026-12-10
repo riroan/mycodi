@@ -1,16 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { bodyTrend, recompSummary, sampleComposition } from "./body";
+import { bodyTrend, recompSummary } from "./body";
 
 describe("body composition", () => {
-  it("estimates plausible values", () => {
-    const c = sampleComposition(72, 176, "2026-12-10");
-    expect(c.fat).toBeGreaterThan(12);
-    expect(c.fat).toBeLessThan(25);
-    expect(c.muscle).toBeGreaterThan(28);
-    expect(c.muscle).toBeLessThan(38);
-    expect(sampleComposition(72, 176, "2026-12-10")).toEqual(c);
-  });
-
   it("trends and summarizes recomposition", () => {
     const log = {
       "2026-11-01": { weight: 75, muscle: 32, fat: 22 },

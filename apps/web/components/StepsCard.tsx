@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { STEP_GOAL, WEEKDAY, latestWeight, sampleStepWeek, stepKcal, stepKm, stepWeek } from "@mycodi/engine";
+import { STEP_GOAL, WEEKDAY, latestWeight, stepKcal, stepKm, stepWeek } from "@mycodi/engine";
 import { Card } from "@/components/ui";
 import { useToast } from "@/components/Toast";
 import { useBodyLog, useProfile, useStepLog } from "@/lib/data";
@@ -8,7 +8,7 @@ import { todayStr } from "@/lib/store";
 
 const fmt = (n: number) => n.toLocaleString("ko-KR");
 
-/** 오늘 걸음 수와 최근 7일 막대. 건강 앱 연동은 예시 값으로 대신한다 */
+/** 오늘 걸음 수와 최근 7일 막대 */
 export function StepsCard({ className = "" }: { className?: string }) {
   const [log, setLog] = useStepLog();
   const [body] = useBodyLog();
@@ -26,11 +26,6 @@ export function StepsCard({ className = "" }: { className?: string }) {
     if (!Number.isFinite(n) || n < 0 || n > 100000) return toast("0~100,000 사이로 넣어 주세요");
     setLog((l) => ({ ...l, [today]: n }));
     setDraft("");
-  }
-  function importSample() {
-    const prev = log;
-    setLog((l) => sampleStepWeek(l, today));
-    toast("최근 7일 걸음 수를 불러왔어요 (예시)", { label: "되돌리기", run: () => setLog(prev) });
   }
 
   return (
@@ -103,9 +98,6 @@ export function StepsCard({ className = "" }: { className?: string }) {
           저장
         </button>
       </form>
-      <button onClick={importSample} className="mt-2 min-h-10 w-full rounded-xl border border-line text-[13px] font-semibold">
-        건강 앱에서 불러오기 (예시)
-      </button>
     </Card>
   );
 }

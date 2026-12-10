@@ -1,20 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { sampleSteps, sampleStepWeek, stepKcal, stepKm, stepWeek } from "./steps";
+import { stepKcal, stepKm, stepWeek } from "./steps";
 
 describe("steps", () => {
-  it("예시 걸음 수는 날짜마다 고정, 범위 안", () => {
-    expect(sampleSteps("2026-12-10")).toBe(sampleSteps("2026-12-10"));
-    for (let i = 1; i <= 28; i++) {
-      const s = sampleSteps(`2026-02-${String(i).padStart(2, "0")}`);
-      expect(s).toBeGreaterThanOrEqual(4500);
-      expect(s).toBeLessThan(13500);
-    }
-  });
-  it("불러오기는 있는 값을 덮지 않는다", () => {
-    const w = sampleStepWeek({ "2026-12-10": 123 }, "2026-12-10");
-    expect(w["2026-12-10"]).toBe(123);
-    expect(Object.keys(w)).toHaveLength(7);
-  });
   it("칼로리·거리 어림", () => {
     expect(stepKcal(10000, 70)).toBe(350);
     expect(stepKm(10000, 175)).toBeCloseTo(7.3, 1);
@@ -26,7 +13,7 @@ describe("steps", () => {
     expect(w.streak).toBe(2);
     expect(w.avg).toBe(Math.round((9000 + 8500 + 2000) / 3));
     expect(w.note).toContain("6,000걸음");
-    expect(stepWeek({}, "2026-12-10").note).toContain("불러오면");
+    expect(stepWeek({}, "2026-12-10").note).toContain("넣으면");
     expect(stepWeek({ "2026-12-10": 8000 }, "2026-12-10").streak).toBe(1);
   });
 });
@@ -44,16 +31,3 @@ describe("report steps", () => {
   });
 });
 
-import { sampleSleep, sampleSleepWeek, sleepMinutes } from "./sleep";
-describe("sample sleep", () => {
-  it("예시 수면은 5~9시간 반, 기록 있는 날은 그대로", () => {
-    for (let i = 1; i <= 28; i++) {
-      const m = sleepMinutes(sampleSleep(`2026-02-${String(i).padStart(2, "0")}`));
-      expect(m).toBeGreaterThan(5 * 60);
-      expect(m).toBeLessThan(9.5 * 60);
-    }
-    const w = sampleSleepWeek({ "2026-12-10": { bed: "01:00", wake: "06:00" } }, "2026-12-10");
-    expect(w["2026-12-10"]!.bed).toBe("01:00");
-    expect(Object.keys(w)).toHaveLength(7);
-  });
-});

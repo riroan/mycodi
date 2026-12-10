@@ -112,34 +112,3 @@ export function bedtimeFor(wake: string, target = SLEEP_TARGET): { bed: string; 
   return { bed: fmtHM(w - target - SLEEP_LATENCY), latest: fmtHM(w - 360 - SLEEP_LATENCY), target };
 }
 
-function sleepHash(s: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < s.length; i++) {
-    h ^= s.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return h >>> 0;
-}
-
-/** 워치에서 불러온 것처럼 보이는 예시 수면 (날짜 = 일어난 날). 주말 아침엔 늦게 일어난다 */
-export function sampleSleep(date: string): SleepEntry {
-  const h = sleepHash("sleep:" + date);
-  const dow = new Date(date + "T00:00:00Z").getUTCDay();
-  const weekend = dow === 0 || dow === 6;
-  const bed = 23 * 60 + ((h % 100) - 25) + (weekend ? 40 : 0); // 평일 22:35~00:14, 주말 40분 늦게
-  const wake = (weekend ? 7 * 60 + 50 : 6 * 60 + 50) + ((h >>> 8) % 50);
-  const feel = (1 + ((h >>> 16) % 3)) as 1 | 2 | 3;
-  return { bed: fmtHM(bed), wake: fmtHM(wake), feel };
-}
-
-/** 최근 n일 중 기록 없는 날만 예시 수면으로 채운다 */
-export function sampleSleepWeek(log: SleepLog, today: string, n = 7): SleepLog {
-  const out: SleepLog = { ...log };
-  for (let i = 0; i < n; i++) {
-    const d = new Date(today + "T00:00:00Z");
-    d.setUTCDate(d.getUTCDate() - i);
-    const k = d.toISOString().slice(0, 10);
-    if (!out[k]) out[k] = sampleSleep(k);
-  }
-  return out;
-}

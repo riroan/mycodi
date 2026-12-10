@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { EVENT_INFO, TPO_LABEL, parseIcs, planFromCalendar, sampleCalendar, type CalEntry, type CalGuess } from "@mycodi/engine";
+import { EVENT_INFO, TPO_LABEL, parseIcs, planFromCalendar, type CalEntry, type CalGuess } from "@mycodi/engine";
 import { Button } from "@/components/ui";
 import { useEvents } from "@/lib/data";
 import { todayStr, uid } from "@/lib/store";
@@ -11,18 +11,16 @@ const label = (d: string) => {
   return `${dt.getMonth() + 1}/${dt.getDate()} ${DOW[dt.getDay()]}`;
 };
 
-/** 캘린더 일정으로 요일별 자리를 채운다. 실제 연동 대신 예시 일정 또는 .ics 파일 */
+/** 캘린더(.ics 파일) 일정으로 요일별 자리를 채운다 */
 export function CalendarImport({ onApply }: { onApply: (g: CalGuess[], addEvents: boolean) => void }) {
   const today = todayStr();
   const [guesses, setGuesses] = useState<CalGuess[] | null>(null);
-  const [source, setSource] = useState<"sample" | "file">();
   const [off, setOff] = useState<Set<string>>(new Set());
   const [err, setErr] = useState("");
   const [events] = useEvents();
   const [addEvents, setAddEvents] = useState(true);
 
-  function load(entries: CalEntry[], src: "sample" | "file") {
-    setSource(src);
+  function load(entries: CalEntry[]) {
     setOff(new Set());
     const g = planFromCalendar(entries, today);
     setGuesses(g);
@@ -31,7 +29,7 @@ export function CalendarImport({ onApply }: { onApply: (g: CalGuess[], addEvents
   async function pickFile(f: File | undefined) {
     if (!f) return;
     try {
-      load(parseIcs(await f.text()), "file");
+      load(parseIcs(await f.text()));
     } catch {
       setErr("파일을 읽지 못했어요. 캘린더 앱에서 내보낸 .ics 파일인지 확인해 주세요.");
     }
@@ -41,10 +39,7 @@ export function CalendarImport({ onApply }: { onApply: (g: CalGuess[], addEvents
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-2">
-        <Button variant="ghost" onClick={() => load(sampleCalendar(today), "sample")}>
-          예시 캘린더 불러오기
-        </Button>
+      <div>
         <label className="flex min-h-12 cursor-pointer items-center justify-center rounded-2xl border border-line text-[15px] font-semibold focus-within:ring-2 focus-within:ring-ac">
           .ics 파일 고르기
           <input type="file" accept=".ics,text/calendar" className="sr-only" onChange={(e) => pickFile(e.target.files?.[0])} />
@@ -53,7 +48,7 @@ export function CalendarImport({ onApply }: { onApply: (g: CalGuess[], addEvents
       {err && <p className="rounded-2xl bg-panel p-3 text-[13px]">{err}</p>}
       {guesses && guesses.length > 0 && (
         <>
-          <p className="text-[13px] font-semibold">{source === "sample" ? "예시 일정" : "파일에서 찾은 일정"} · 바꿀 날을 고르세요</p>
+          <p className="text-[13px] font-semibold">파일에서 찾은 일정 · 바꿀 날을 고르세요</p>
           <ul className="space-y-1.5">
             {guesses.map((g) => {
               const on = !off.has(g.entry.date);

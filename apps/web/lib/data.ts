@@ -5,9 +5,6 @@ import {
   normalizeProfile,
   HAIR_STYLES,
   markCycle,
-  SAMPLE_SKIN_PRODUCTS,
-  sampleCloset,
-  seedOutfits,
   type HairProfile,
   type SavedOutfit,
   type Item,
@@ -31,7 +28,7 @@ import {
 } from "@mycodi/engine";
 import { useCallback, useMemo } from "react";
 import type { Product } from "./shop-types";
-import { registerNormalizer, todayStr, useStored } from "./store";
+import { registerNormalizer, useStored } from "./store";
 
 export interface Me extends Profile {
   name?: string;
@@ -49,13 +46,25 @@ export interface ManualWeather {
   rainProb: number;
 }
 
-export const useCloset = () => useStored<Item[]>("closet", () => sampleCloset(todayStr()));
+// 예전 버전이 기기에 넣어 둔 예시 데이터(예시 옷 s-*, 그걸로 만든 코디 seed-*, 예시 스킨케어 p-*, 지어낸 상품 mock-*)를 읽을 때 걷어 낸다
+const isSampleItem = (id: unknown) => String(id).startsWith("s-");
+const SAMPLE_SKIN_IDS = new Set(["p-cleanser", "p-bha", "p-retinol", "p-lotion"]);
+const dropBy = <T,>(bad: (x: T) => boolean) => (v: unknown) => (Array.isArray(v) ? (v as T[]).filter((x) => !bad(x)) : []);
+registerNormalizer("closet", dropBy<Item>((i) => isSampleItem(i?.id)));
+registerNormalizer("outfits", dropBy<SavedOutfit>((o) => String(o?.id).startsWith("seed-") || (o?.itemIds ?? []).some(isSampleItem)));
+registerNormalizer("skinProducts", dropBy<SkinProduct>((p) => SAMPLE_SKIN_IDS.has(String(p?.id))));
+const isMockId = (id: unknown) => /^mockb?-/.test(String(id));
+const isMockProduct = (p: Product) => isMockId(p?.id);
+registerNormalizer("wishlist", dropBy<string>(isMockId));
+registerNormalizer("wishProducts", dropBy<Product>(isMockProduct));
+registerNormalizer("recentProducts", dropBy<Product>(isMockProduct));
+export const useCloset = () => useStored<Item[]>("closet", []);
 registerNormalizer("profile", (v) => normalizeProfile(v));
 export const useProfile = () => useStored<Me>("profile", DEFAULT_PROFILE);
 export const useHair = () =>
   useStored<HairProfile & { styleKey?: string }>("hair", { face: "oval", thickness: "normal", density: "normal", curl: "straight", forehead: "any" });
 export const useSkinType = () => useStored<SkinType>("skinType", "combination");
-export const useSkinProducts = () => useStored<SkinProduct[]>("skinProducts", SAMPLE_SKIN_PRODUCTS);
+export const useSkinProducts = () => useStored<SkinProduct[]>("skinProducts", []);
 export const useWorkoutProfile = () => useStored<WorkoutProfile>("workout", { goal: "muscle", daysPerWeek: 3, place: "gym", level: "beginner" });
 export const useWorkoutLog = () => useStored<WorkoutLog>("workoutLog", { done: {} });
 export const useManualWeather = () => useStored<ManualWeather>("manualWeather", { enabled: false, tMin: 3, tMax: 11, rainProb: 10 });
@@ -74,7 +83,7 @@ export interface WearEntry {
   rating?: 1 | -1;
 }
 
-export const useOutfits = () => useStored<SavedOutfit[]>("outfits", () => seedOutfits(sampleCloset(), todayStr()));
+export const useOutfits = () => useStored<SavedOutfit[]>("outfits", []);
 export const useWearLog = () => useStored<Record<string, WearEntry>>("wearLog", {});
 export type SkinLog = Record<string, SkinDay>;
 export const useSkinLog = () => useStored<SkinLog>("skinLog", {});
@@ -195,13 +204,3 @@ export function useCycles() {
 }
 export const useEvents = () => useStored<CareEvent[]>("events", []);
 export const usePriceLog = () => useStored<Record<string, Record<string, number>>>("priceLog", {});
-/** 미용실 예약 (예시) */
-export interface HairBooking {
-  salonId: string;
-  salonName: string;
-  date: string;
-  time: string;
-  style: string;
-}
-export const useHairBooking = () => useStored<HairBooking | null>("hairBooking", null);
-/** 쇼핑몰 회원 등급 (예시 혜택 계산용) */

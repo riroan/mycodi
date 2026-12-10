@@ -9,7 +9,6 @@ import { useCloset, usePriceLog, useProfile, useRecentProducts, useSkinProducts,
 import { insightFor, priceDrop } from "@/lib/price";
 import { BeautyList } from "@/components/Beauty";
 import { OrdersPanel, isOpenOrder } from "@/components/Orders";
-import { SalesCard } from "@/components/SalesCard";
 import { BudgetBar } from "@/components/BudgetBar";
 import { STAGE_LABEL, deliveryStatus } from "@mycodi/engine";
 import { searchProducts } from "@/lib/shop-client";
@@ -502,7 +501,6 @@ export default function ShopPage() {
                 내 옷장과 잘 맞는 순서예요. 산 옷은 상품을 눌러 바로 옷장에 넣을 수 있어요.
               </p>
             </Card>
-            <SalesCard wish={wish} className="mb-4" />
             {preview.length > 0 && (
               <section className="mb-6">
                 <h2 className="mb-2 text-[17px] font-bold">찜한 걸 사면 이렇게 입어요</h2>

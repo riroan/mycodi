@@ -3,38 +3,10 @@ export type StepLog = Record<string, number>;
 
 export const STEP_GOAL = 8000;
 
-function hash(s: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < s.length; i++) {
-    h ^= s.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return h >>> 0;
-}
-
 function addDay(date: string, n: number): string {
   const d = new Date(date + "T00:00:00Z");
   d.setUTCDate(d.getUTCDate() + n);
   return d.toISOString().slice(0, 10);
-}
-
-/** 건강 앱에서 불러온 것처럼 보이는 예시 걸음 수. 평일은 출퇴근, 주말은 들쭉날쭉 */
-export function sampleSteps(date: string): number {
-  const dow = new Date(date + "T00:00:00Z").getUTCDay();
-  const h = hash("steps:" + date);
-  const weekend = dow === 0 || dow === 6;
-  const base = weekend ? 4500 + (h % 9000) : 6500 + (h % 4500);
-  return Math.round(base / 10) * 10;
-}
-
-/** 오늘까지 최근 n일 예시 걸음 수 (이미 있는 날은 건드리지 않음) */
-export function sampleStepWeek(log: StepLog, today: string, n = 7): StepLog {
-  const out: StepLog = { ...log };
-  for (let i = 0; i < n; i++) {
-    const d = addDay(today, -i);
-    if (out[d] === undefined) out[d] = sampleSteps(d);
-  }
-  return out;
 }
 
 /** 걸음 수로 어림한 소모 칼로리 (몸무게 비례, 대략 0.0005 kcal/kg/걸음) */
@@ -74,7 +46,7 @@ export function stepWeek(log: StepLog, today: string, goal = STEP_GOAL): StepWee
   }
   const left = goal - (log[today] ?? 0);
   const note = !known.length
-    ? "걸음 수를 넣거나 불러오면 한 주 흐름을 보여 줘요."
+    ? "걸음 수를 넣으면 한 주 흐름을 보여 줘요."
     : left <= 0
       ? "오늘 목표 달성!"
       : left <= 3000

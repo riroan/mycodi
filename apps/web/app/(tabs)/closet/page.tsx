@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { LIFE_STAGE, replaceSoon, laundryList, resaleCandidates, resaleTotal, sampleCloset, seasonSwap, type Category, type Item } from "@mycodi/engine";
+import { LIFE_STAGE, replaceSoon, laundryList, resaleCandidates, seasonSwap, type Category, type Item } from "@mycodi/engine";
 import { LaundryPanel } from "@/components/Laundry";
 import { ResalePanel } from "@/components/Resale";
 import { StainGuide } from "@/components/StainGuide";
@@ -230,7 +230,7 @@ export default function ClosetPage() {
         <button onClick={() => setSellOpen(true)} className="lift mb-3 flex w-full items-center gap-3 rounded-2xl bg-panel px-4 py-3 text-left lg:max-w-xl">
           <span className="min-w-0 flex-1">
             <span className="block text-[15px] font-semibold">정리 후보 {resale.length}벌</span>
-            <span className="block text-[13px] text-mute tabular-nums">오래 안 입은 옷 · 팔면 약 {resaleTotal(resale).toLocaleString("ko-KR")}원 (예시)</span>
+            <span className="block text-[13px] text-mute tabular-nums">오래 안 입은 옷</span>
           </span>
           <span className="text-[13px] font-semibold text-ac">보기 →</span>
         </button>
@@ -266,9 +266,6 @@ export default function ClosetPage() {
             action={
               <>
                 <Button onClick={() => setEditing("new")}>첫 옷 등록하기</Button>
-                <Button variant="ghost" onClick={() => setCloset(sampleCloset(today))}>
-                  예시 옷 넣어 보기
-                </Button>
               </>
             }
           />
@@ -307,9 +304,6 @@ export default function ClosetPage() {
             );
           })}
         </ul>
-      )}
-      {closet.some((i) => i.id.startsWith("s-")) && (
-        <p className="mt-6 text-[12px] text-mute">예시 옷이에요. 내 정보 → 예시 옷 지우기</p>
       )}
 
       <Sheet open={viewing !== null} onClose={() => setViewing(null)} title="옷 정보">
