@@ -84,6 +84,8 @@ export interface Profile {
   /** 출근 복장 기준. none: 자유, bizcasual: 비즈니스 캐주얼, suit: 정장 */
   dressCode: "none" | "bizcasual" | "suit";
   mainTpos: Tpo[];
+  /** 퍼스널 컬러 자가 체크 결과 */
+  tone?: "spring" | "summer" | "autumn" | "winter";
 }
 
 export interface OutfitPick {

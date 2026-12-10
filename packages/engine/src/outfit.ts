@@ -2,6 +2,7 @@ import { COLORS, colorHarmony } from "./color";
 import type { Formality, Item, OutfitPick, Profile, Tpo, Weather } from "./types";
 import { bandFor, effectiveTemp, weatherNotes, type Band } from "./weather";
 import { prefBonus, type Prefs } from "./prefs";
+import { toneBonus } from "./tone";
 
 export const TPO_LABEL: Record<Tpo, string> = {
   work: "출근",
@@ -176,8 +177,11 @@ export function rankOutfits(closet: Item[], cond: Conditions, profile: Profile):
           const s = scoreOutfit({ outer, top, bottom, shoes }, band, cond, fr);
           if (s.score <= 0) continue;
           const b = prefBonus({ outer, top, bottom, shoes }, cond.prefs);
+          const t = toneBonus([top, outer], profile.tone);
           const reasons = b >= 0.05 ? ["전에 입고 좋았던 조합", ...s.reasons] : s.reasons;
-          out.push({ outer, top, bottom, shoes, score: Math.round((s.score + b) * 1000) / 1000, reasons });
+          // 화면엔 이유 두 개만 보이니 두 번째 자리에
+          if (t >= 0.03) reasons.splice(1, 0, "얼굴 가까이에 내 톤에 맞는 색");
+          out.push({ outer, top, bottom, shoes, score: Math.round((s.score + b + t) * 1000) / 1000, reasons });
         }
   out.sort((a, b) => b.score - a.score);
   return out;

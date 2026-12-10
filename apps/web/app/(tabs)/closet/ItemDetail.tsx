@@ -1,12 +1,12 @@
 "use client";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { COLORS, LOOKS, MOOD_LABEL, laundryState, matchLook, similarQuery, type Item } from "@mycodi/engine";
+import { COLORS, LOOKS, MOOD_LABEL, TONE_INFO, laundryState, toneFit, matchLook, similarQuery, type Item } from "@mycodi/engine";
 import { ShopPanel } from "@/components/Product";
 import { ItemThumb } from "@/components/ItemThumb";
 import { OutfitBoard, itemToPiece } from "@/components/OutfitBoard";
 import { Button } from "@/components/ui";
-import { useCloset, useOutfits } from "@/lib/data";
+import { useCloset, useOutfits, useProfile } from "@/lib/data";
 import { todayStr } from "@/lib/store";
 import { CAT_LABEL } from "./ItemEditor";
 
@@ -31,6 +31,8 @@ export function ItemDetail({
 }) {
   const wash = laundryState(item, todayStr());
   const [closet] = useCloset();
+  const [profile] = useProfile();
+  const fit = profile.tone && item.colors[0] && (item.category === "top" || item.category === "outer") ? toneFit(item.colors[0], profile.tone) : 0;
   const [outfits] = useOutfits();
   const today = todayStr();
   const [shopping, setShopping] = useState(false);
@@ -70,6 +72,11 @@ export function ItemDetail({
             <span className="rounded-full bg-panel px-2.5 py-1 text-[12px]">{WARMTH[item.warmth]}</span>
             <span className="rounded-full bg-panel px-2.5 py-1 text-[12px]">{FORMALITY[item.formality]}</span>
           </div>
+          {fit !== 0 && (
+            <p className={`mt-2 text-[12px] ${fit > 0 ? "text-ac" : "text-mute"}`}>
+              {fit > 0 ? `${TONE_INFO[profile.tone!].label}에 잘 맞는 색이에요` : `${TONE_INFO[profile.tone!].label}엔 얼굴 가까이 아쉬운 색 · 이너로 받쳐 입기`}
+            </p>
+          )}
           {item.source?.url && (
             <a href={item.source.url} target="_blank" rel="noreferrer" className="mt-2 inline-block text-[13px] font-semibold text-ac">
               구매한 상품 보기 →

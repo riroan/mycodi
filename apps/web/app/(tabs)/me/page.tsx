@@ -12,6 +12,7 @@ import {
   inputCls,
 } from "@/components/ui";
 import { useCloset, useProfile } from "@/lib/data";
+import { ToneCard } from "@/components/ToneCard";
 import { exportAll, importAll, todayStr } from "@/lib/store";
 import { useToast } from "@/components/Toast";
 
@@ -147,6 +148,8 @@ export default function MePage() {
             </div>
           </div>
         </Card>
+
+        <ToneCard />
 
         <Card>
           <h2 className="font-bold">아이폰 홈 화면에 설치</h2>
