@@ -145,3 +145,63 @@ export function mockStylist(input: { candidates: string[]; tpoLabel: string; wea
     return { index: i, title, why };
   });
 }
+
+/** 서울 평년(1991~2020) 월별 최저·최고 기온, 비 올 확률(대략), 습도, 자외선 */
+const SEOUL_NORMAL: [number, number, number, number, number][] = [
+  [-5.5, 1.6, 15, 55, 2],
+  [-3.2, 4.6, 20, 55, 3],
+  [1.9, 10.6, 25, 55, 5],
+  [7.8, 17.6, 30, 55, 6],
+  [13.3, 23.2, 35, 60, 8],
+  [18.4, 27.0, 45, 70, 8],
+  [22.3, 28.8, 65, 80, 8],
+  [22.9, 29.6, 55, 75, 8],
+  [17.7, 25.9, 35, 70, 6],
+  [10.6, 20.0, 20, 60, 4],
+  [3.6, 11.4, 25, 60, 2],
+  [-2.9, 3.8, 20, 60, 2],
+];
+
+/** 날짜로 정해지는 0~1 값 (같은 날은 늘 같은 예시 날씨) */
+function noise(date: string, salt: number): number {
+  let h = 2166136261 ^ salt;
+  for (const ch of date) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  return ((h >>> 0) % 1000) / 1000;
+}
+
+export interface SampleDay {
+  date: string;
+  weather: { tMin: number; tMax: number; rainProb: number; wind: number; uvIndex: number; humidity: number; pm10: number };
+  code: number;
+}
+
+/** 날씨 API를 못 쓸 때 보여 줄 예시 예보: 서울 평년값에 날짜별로 정해진 흔들림 */
+export function sampleForecast(today: string, days = 7): SampleDay[] {
+  const out: SampleDay[] = [];
+  for (let i = 0; i < days; i++) {
+    const d = new Date(today + "T00:00:00Z");
+    d.setUTCDate(d.getUTCDate() + i);
+    const date = d.toISOString().slice(0, 10);
+    const [mn, mx, rain, hum, uv] = SEOUL_NORMAL[d.getUTCMonth()]!;
+    const shift = Math.round((noise(date, 1) - 0.5) * 8); // ±4°
+    const rainy = noise(date, 2) * 100 < rain;
+    const tMin = Math.round(mn + shift);
+    const tMax = Math.max(tMin + 3, Math.round(mx + shift - (rainy ? 2 : 0)));
+    const rainProb = rainy ? 60 + Math.round(noise(date, 3) * 30) : Math.round(noise(date, 3) * 20);
+    const snow = rainy && tMax <= 2;
+    out.push({
+      date,
+      weather: {
+        tMin,
+        tMax,
+        rainProb,
+        wind: Math.round((1.5 + noise(date, 4) * 5) * 10) / 10,
+        uvIndex: rainy ? Math.max(1, uv - 3) : uv,
+        humidity: Math.min(95, hum + (rainy ? 15 : 0)),
+        pm10: Math.round(20 + noise(date, 5) * 70),
+      },
+      code: snow ? 71 : rainy ? 61 : noise(date, 6) < 0.4 ? 0 : noise(date, 6) < 0.8 ? 2 : 3,
+    });
+  }
+  return out;
+}

@@ -82,7 +82,12 @@ export default function PlanPage() {
   return (
     <Page
       title="이번 주 코디"
-      sub={<p className="text-[14px] text-mute">일주일 예보와 요일별 일정에 맞춰, 같은 상의가 겹치지 않게 짰어요. 자리를 바꾸거나 다른 코디로 돌려 보세요.</p>}
+      sub={
+        <p className="text-[14px] text-mute">
+          일주일 예보와 요일별 일정에 맞춰, 같은 상의가 겹치지 않게 짰어요. 자리를 바꾸거나 다른 코디로 돌려 보세요.
+          {fc?.mock && <span className="mt-1 block font-semibold text-warn">예보를 불러오지 못해 서울 평년 날씨로 만든 예시예요.</span>}
+        </p>
+      }
       right={
         <Link href="/trip" className="flex min-h-11 items-center rounded-full bg-panel px-3.5 text-sm">
           여행 짐 싸기

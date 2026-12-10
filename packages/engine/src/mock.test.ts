@@ -55,3 +55,17 @@ describe("josa", () => {
     expect(r[1]!.why).toContain("니트로 톤을");
   });
 });
+
+import { sampleForecast } from "./mock";
+describe("sample forecast", () => {
+  it("is deterministic and seasonal", () => {
+    const a = sampleForecast("2026-12-10");
+    expect(a).toHaveLength(7);
+    expect(a).toEqual(sampleForecast("2026-12-10"));
+    expect(a[0]!.date).toBe("2026-12-10");
+    expect(a.every((d) => d.weather.tMax <= 10 && d.weather.tMin >= -10)).toBe(true);
+    const summer = sampleForecast("2026-07-20");
+    expect(summer.every((d) => d.weather.tMax >= 22)).toBe(true);
+    expect(a.every((d) => d.weather.tMax > d.weather.tMin)).toBe(true);
+  });
+});

@@ -1,5 +1,5 @@
 "use client";
-import type { Weather } from "@mycodi/engine";
+import { sampleForecast, type Weather } from "@mycodi/engine";
 
 export interface Place {
   lat: number;
@@ -17,6 +17,14 @@ export interface Forecast {
   sky: string;
   /** 오늘부터 최대 7일 */
   days: { date: string; weather: Weather; sky: string; code?: number }[];
+  /** 날씨 API를 못 불러 서울 평년값으로 만든 예시 */
+  mock?: boolean;
+}
+
+/** 예보를 못 불러올 때 쓰는 예시 예보 (서울 평년값 + 날짜별로 정해진 흔들림) */
+export function mockForecast(today = new Date().toLocaleDateString("sv-SE")): Forecast {
+  const days = sampleForecast(today).map((d) => ({ date: d.date, weather: d.weather, sky: skyFromCode(d.code), code: d.code }));
+  return { today: days[0]!.weather, tomorrow: days[1]!.weather, place: "예시 날씨(서울 평년)", sky: days[0]!.sky, days, mock: true };
 }
 
 export function skyFromCode(code: number | undefined): string {
@@ -81,11 +89,16 @@ export function currentPlace(): Promise<Place> {
 
 let cached: Promise<Forecast> | undefined;
 
-/** 여러 탭에서 같은 예보를 쓰도록 한 번만 불러온다. */
+/**
+ * 여러 탭에서 같은 예보를 쓰도록 한 번만 불러온다.
+ * 불러오지 못하면(오프라인·차단) 예시 예보를 돌려주고, 다음 호출 때 다시 시도한다.
+ */
 export function loadForecastOnce(): Promise<Forecast> {
-  cached ??= currentPlace().then(fetchForecast);
-  cached.catch(() => {
-    cached = undefined;
-  });
+  cached ??= currentPlace()
+    .then(fetchForecast)
+    .catch(() => {
+      cached = undefined;
+      return mockForecast();
+    });
   return cached;
 }
