@@ -12,7 +12,7 @@ export function mcpConfigured(): boolean {
   return !!process.env.MUSINSA_MCP_URL;
 }
 
-/** MCP가 없을 때 예시 상품으로 대신한다. MUSINSA_MOCK=off 면 링크만. */
+/** MCP가 없을 때 앱 데이터(/data)의 실제 상품으로 찾는다. MUSINSA_MOCK=off 면 링크만. */
 export function mockEnabled(): boolean {
   return !mcpConfigured() && process.env.MUSINSA_MOCK !== "off";
 }

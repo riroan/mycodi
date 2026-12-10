@@ -41,7 +41,7 @@ test.describe("예시(mock) API", () => {
     expect(new Set(picks.map((p: { title: string }) => p.title)).size).toBe(3);
   });
 
-  test("쇼핑: 예시 상품 검색", async ({ request }) => {
+  test("쇼핑: 앱 데이터 상품 검색", async ({ request }) => {
     const r = await request.get("/api/musinsa/search?q=코트");
     expect(r.status()).toBe(200);
     const body = await r.json();

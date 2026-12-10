@@ -4,7 +4,7 @@ import type { PriceInsight, PricePoint } from "@mycodi/engine";
 const won = (n: number) => `${n.toLocaleString("ko-KR")}원`;
 
 /** 최근 가격 흐름 (계단선) + 최저·최고와 지금 살지 한 줄 */
-export function PriceChart({ points, insight, sample }: { points: PricePoint[]; insight: PriceInsight; sample: boolean }) {
+export function PriceChart({ points, insight }: { points: PricePoint[]; insight: PriceInsight }) {
   const W = 320;
   const H = 72;
   const lo = insight.low;
@@ -22,7 +22,7 @@ export function PriceChart({ points, insight, sample }: { points: PricePoint[]; 
   return (
     <section>
       <h4 className="mb-1 font-bold">
-        가격 흐름 <span className="text-[12px] font-normal text-mute">최근 {points.length}일{sample ? " · 예시 가격 기록" : " · 내가 본 가격"}</span>
+        가격 흐름 <span className="text-[12px] font-normal text-mute">최근 {points.length}일 · 내가 본 가격</span>
       </h4>
       <p className={`mb-2 text-[14px] font-semibold ${tone}`}>{insight.text}</p>
       <svg viewBox={`0 0 ${W} ${H}`} className="h-[72px] w-full overflow-visible" role="img" aria-label={`최근 ${points.length}일 가격: 최저 ${won(insight.low)}, 최고 ${won(insight.high)}, 지금 ${won(insight.now)}`}>

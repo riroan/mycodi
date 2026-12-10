@@ -3,8 +3,8 @@ import { searchCatalog, type Category } from "@mycodi/engine";
 import { catalogToProduct, musinsaSearchUrl, type SearchResult } from "./shop-types";
 
 /**
- * 상품 검색. 서버(무신사 MCP 또는 예시 데이터)에 묻고,
- * 오프라인이거나 서버가 안 되면 앱에 들어 있는 예시 상품으로 찾는다.
+ * 상품 검색. 서버(무신사 MCP 또는 앱 데이터의 실제 상품)에 묻고,
+ * 오프라인이거나 서버가 안 되면 받아 둔 상품으로 찾는다.
  */
 export async function searchProducts(q: string, cat?: Category | string): Promise<SearchResult> {
   const sp = new URLSearchParams();

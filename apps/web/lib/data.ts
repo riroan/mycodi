@@ -25,7 +25,6 @@ import {
   type SkinDay,
   type FuelLog,
   type UserGoal,
-  type RestockWatch,
   type CareEvent,
   type MorningPrep,
   buildPrefs,
@@ -195,8 +194,6 @@ export function useCycles() {
   return { log, raw, set: setRaw, mark, unmark, ready };
 }
 export const useEvents = () => useStored<CareEvent[]>("events", []);
-/** 재입고 알림 건 상품·사이즈 */
-export const useRestockWatch = () => useStored<RestockWatch[]>("restockWatch", []);
 export const usePriceLog = () => useStored<Record<string, Record<string, number>>>("priceLog", {});
 /** 미용실 예약 (예시) */
 export interface HairBooking {
@@ -208,4 +205,3 @@ export interface HairBooking {
 }
 export const useHairBooking = () => useStored<HairBooking | null>("hairBooking", null);
 /** 쇼핑몰 회원 등급 (예시 혜택 계산용) */
-export const useShopGrade = () => useStored<number>("shopGrade", 1);

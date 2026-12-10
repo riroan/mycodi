@@ -21,10 +21,6 @@ type Tab = "pick" | "browse" | "wish";
 
 const search = (q: string, cat?: Category) => searchProducts(q, cat);
 
-function MockBadge() {
-  return <span className="rounded-full bg-panel px-2 py-0.5 text-[11px] font-semibold text-mute">예시 상품</span>;
-}
-
 function GapCard({ gap, rank, onOwned, onOpen, wishIds }: { gap: Gap; rank: number; onOwned: () => void; onOpen: (p: Product, mock: boolean) => void; wishIds: Set<string> }) {
   const e = gap.essential;
   const [res, setRes] = useState<SearchResult | null>(null);
@@ -173,7 +169,7 @@ function BudgetCard({ closet, profile, onOpen, wishIds }: { closet: Item[]; prof
   );
 }
 
-/** 피부 루틴에서 빠진 단계와, 그 단계에 맞는 예시 제품 */
+/** 피부 루틴에서 빠진 단계와, 그 단계에 맞는 제품 */
 function GroomGaps() {
   const [skin] = useSkinType();
   const [products, setProducts, ready] = useSkinProducts();
@@ -208,7 +204,6 @@ function GroomGaps() {
           }}
         />
       </div>
-      <p className="mt-2 text-[11px] text-mute">예시 상품</p>
     </section>
   );
 }
@@ -323,8 +318,7 @@ function Browse({ onOpen, wishIds, closet, profile }: { onOpen: (p: Product, moc
       {res && res.products.length > 0 && (
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <p className="flex items-center gap-2 text-[12px] text-mute">
-            {res.mode === "mock" && <MockBadge />}
-            상품 {list.length}개{res.error === "offline" ? " · 오프라인이라 앱에 든 예시 상품" : res.mode === "mock" ? " · 예시 상품" : ""}
+            상품 {list.length}개{res.error === "offline" ? " · 오프라인이라 받아 둔 상품" : ""}
           </p>
           <div className="flex flex-wrap gap-1 text-[13px]">
           <select value={band} onChange={(e) => setBand(Number(e.target.value) as 0 | 1 | 2 | 3)} aria-label="가격대" className="min-h-8 rounded-full bg-panel px-3 text-[13px]">
@@ -388,7 +382,7 @@ export default function ShopPage() {
   useEffect(() => {
     const t = new URLSearchParams(window.location.search).get("tab");
     if (t === "wish" || t === "browse") setTab(t);
-    // 오늘 화면의 재입고 알림에서 들어오면 그 상품을 바로 연다
+    // ?p=상품 id 로 들어오면 그 상품을 바로 연다
     const id = new URLSearchParams(window.location.search).get("p");
     const c = id ? CATALOG.find((x) => x.id === id) : undefined;
     if (c) setOpen({ p: catalogToProduct(c), mock: true });

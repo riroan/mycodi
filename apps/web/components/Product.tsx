@@ -1,17 +1,15 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { TPO_LABEL, impactOf, outfitItems, pairWith, priceInsight, productToItem, recommendSize, recordPrice, ownershipCost, sampleStock, STAGE_LABEL, deliveryStatus, similarOwned, stockLabel, tryOn } from "@mycodi/engine";
+import { TPO_LABEL, impactOf, outfitItems, pairWith, priceInsight, productToItem, recommendSize, recordPrice, ownershipCost, STAGE_LABEL, deliveryStatus, similarOwned, tryOn } from "@mycodi/engine";
 import { ItemThumb } from "./ItemThumb";
 import { Garment } from "./Garment";
 import { OutfitBoard, itemToPiece } from "./OutfitBoard";
 import { useToast } from "./Toast";
 import { Button } from "./ui";
-import { useCloset, usePriceLog, useProfile, useRecentProducts, useRestockWatch, useWishProducts, useOrders } from "@/lib/data";
+import { useCloset, usePriceLog, useProfile, useRecentProducts, useWishProducts, useOrders } from "@/lib/data";
 import { historyFor, nowPrice } from "@/lib/price";
 import { PriceChart } from "@/components/PriceChart";
-import { SizeReviews } from "@/components/SizeReviews";
-import { BenefitBox } from "@/components/BenefitBox";
 import { useMonthBudget } from "@/components/BudgetBar";
 import { searchProducts } from "@/lib/shop-client";
 import { catalogToProduct, type Product, type SearchResult } from "@/lib/shop-types";
@@ -97,12 +95,12 @@ export function ProductDetail({ p, mock, onAdded, narrow, onOpenOther }: { p: Pr
   const wishEntry = wish.find((w) => w.id === p.id);
   const hist = useMemo(() => historyFor(p, today, priceLog), [p, today, priceLog]);
   const insight = useMemo(() => priceInsight(hist.points, wishEntry?.wishPrice), [hist, wishEntry?.wishPrice]);
-  // 실제 상품은 볼 때마다 가격을 남겨 흐름을 만든다
+  // 볼 때마다 가격을 남겨 흐름을 만든다
   const logRef = useRef(setPriceLog);
   logRef.current = setPriceLog;
   useEffect(() => {
     const cur = nowPrice(p);
-    if (!p.catalog && cur) logRef.current((l) => ({ ...l, [p.id]: recordPrice(l[p.id] ?? {}, todayStr(), cur) }));
+    if (cur) logRef.current((l) => ({ ...l, [p.id]: recordPrice(l[p.id] ?? {}, todayStr(), cur) }));
   }, [p]);
   const item = useMemo(() => (p.catalog ? productToItem(p.catalog, "try:" + p.id, todayStr()) : undefined), [p]);
   const fits = useMemo(() => (item ? tryOn(item, closet, profile) : []), [item, closet, profile]);
@@ -113,19 +111,8 @@ export function ProductDetail({ p, mock, onAdded, narrow, onOpenOther }: { p: Pr
   const canPair = !!onOpenOther;
   const pairs = useMemo(() => (p.catalog && canPair ? pairWith(p.catalog, closet, profile).map((x) => ({ ...x, p: catalogToProduct(x.product) })) : []), [p, closet, profile, canPair]);
   const size = useMemo(() => (p.catalog ? recommendSize(p.catalog, profile) : undefined), [p, profile]);
-  const [watch, setWatch] = useRestockWatch();
   const [picked, setPicked] = useState<string>();
-  // 알림 건 사이즈가 있으면 그 사이즈부터 보여 준다
-  const watchedSize = watch.find((w) => w.productId === p.id)?.size;
-  const chosenDefault = watchedSize ?? (size?.pick || undefined);
-  const chosen = picked ?? chosenDefault;
-  const stock = chosen ? sampleStock(p.id, chosen, today) : undefined;
-  const watching = !!chosen && watch.some((w) => w.productId === p.id && w.size === chosen);
-  function toggleWatch() {
-    if (!chosen) return;
-    setWatch((ws) => (watching ? ws.filter((w) => !(w.productId === p.id && w.size === chosen)) : [...ws, { productId: p.id, size: chosen, since: today, name: p.name }]));
-    toast(watching ? "재입고 알림을 껐어요" : `${chosen} 사이즈가 들어오면 오늘 화면에 알려 드릴게요`);
-  }
+  const chosen = picked ?? (size?.pick || undefined);
   const [orders, setOrders] = useOrders();
   const mb = useMonthBudget();
   const overBy = mb.budget > 0 && nowPrice(p) ? mb.spend.total + nowPrice(p)! - mb.budget : 0;
@@ -156,7 +143,6 @@ export function ProductDetail({ p, mock, onAdded, narrow, onOpenOther }: { p: Pr
     <div ref={root} className={`grid grid-cols-1 gap-5 ${narrow ? "" : "lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-7"}`}>
       <div className={narrow ? "" : "lg:sticky lg:top-0 lg:self-start"}>
         <ProductImage p={p} className={`mx-auto aspect-[4/5] w-full max-w-[200px] ${narrow ? "" : "lg:max-w-none"}`} />
-        {mock && !p.catalog?.shop && <p className="mt-2 text-center text-[12px] text-mute">예시 상품</p>}
       </div>
 
       <div className="min-w-0 space-y-5">
@@ -174,9 +160,7 @@ export function ProductDetail({ p, mock, onAdded, narrow, onOpenOther }: { p: Pr
           {p.catalog?.detail && <p className="mt-2 rounded-xl bg-panel px-3 py-2 text-[13px]">{p.catalog.detail}</p>}
         </div>
 
-        {p.catalog && nowPrice(p) && <BenefitBox id={p.id} brand={p.brand} price={nowPrice(p)!} />}
-
-        {insight && <PriceChart points={hist.points} insight={insight} sample={hist.sample} />}
+        {insight && <PriceChart points={hist.points} insight={insight} />}
 
         {p.catalog && (
           <section>
@@ -187,7 +171,6 @@ export function ProductDetail({ p, mock, onAdded, narrow, onOpenOther }: { p: Pr
               <>
                 <div className="flex gap-1.5" role="radiogroup" aria-label="사이즈">
                   {size.sizes.map((x) => {
-                    const st = stockLabel(sampleStock(p.id, x, today));
                     const on = x === chosen;
                     return (
                       <button
@@ -196,10 +179,9 @@ export function ProductDetail({ p, mock, onAdded, narrow, onOpenOther }: { p: Pr
                         role="radio"
                         aria-checked={on}
                         onClick={() => setPicked(x)}
-                        className={`flex min-h-12 flex-1 flex-col items-center justify-center rounded-xl text-[14px] tabular-nums ${on ? "bg-ac font-bold text-onac" : "bg-panel text-ink"}`}
+                        className={`flex min-h-12 flex-1 items-center justify-center rounded-xl text-[14px] tabular-nums ${on ? "bg-ac font-bold text-onac" : "bg-panel text-ink"}`}
                       >
-                        <span className={st === "품절" && !on ? "text-mute line-through" : ""}>{x}</span>
-                        {st && <span className={`text-[11px] font-normal ${on ? "" : st === "품절" ? "text-mute" : "text-sale"}`}>{st}</span>}
+                        {x}
                       </button>
                     );
                   })}
@@ -208,27 +190,6 @@ export function ProductDetail({ p, mock, onAdded, narrow, onOpenOther }: { p: Pr
                   {size.pick && <b className="text-ink">{size.pick} 추천. </b>}
                   {size.note}
                 </p>
-                {watching && stock && stock.left > 0 && (
-                  <div className="mt-2 flex items-center gap-3 rounded-2xl bg-acbg p-3">
-                    <p className="min-w-0 flex-1 text-[13px] text-ac">
-                      <b>{chosen}</b> 재입고됐어요{stockLabel(stock) ? ` · ${stockLabel(stock)}` : ""}
-                    </p>
-                    <Button variant="ghost" className="shrink-0" onClick={toggleWatch}>
-                      알림 끄기
-                    </Button>
-                  </div>
-                )}
-                {chosen && stock && stock.left === 0 && (
-                  <div className="mt-2 flex items-center gap-3 rounded-2xl bg-panel p-3">
-                    <p className="min-w-0 flex-1 text-[13px]">
-                      <b>{chosen}</b> 품절 · {Number(stock.restockOn!.slice(5, 7))}월 {Number(stock.restockOn!.slice(8))}일 재입고 예정
-                      <span className="block text-[12px] text-mute">예시 재고예요</span>
-                    </p>
-                    <Button variant={watching ? "ghost" : "primary"} className="shrink-0" aria-pressed={watching} onClick={toggleWatch}>
-                      {watching ? "알림 받는 중" : "재입고 알림"}
-                    </Button>
-                  </div>
-                )}
               </>
             ) : (
               <p className="rounded-2xl bg-panel p-3 text-[13px] text-mute">
@@ -240,8 +201,6 @@ export function ProductDetail({ p, mock, onAdded, narrow, onOpenOther }: { p: Pr
             )}
           </section>
         )}
-
-        {p.catalog && <SizeReviews product={p.catalog} body={profile} pick={size?.pick || undefined} />}
 
         {dupes.length > 0 && !owned && (
           <div className="flex items-center gap-3 rounded-2xl border border-warn/40 bg-warn/5 p-3">
@@ -406,9 +365,7 @@ export function ShopPanel({ query, title, category, onBack, narrow }: { query: s
       ) : (
         <>
           <h3 className="text-[18px] font-bold">{title}</h3>
-          <p className="mb-3 text-[13px] text-mute">
-            {res?.mode === "mock" ? "예시 상품 · " : ""}검색어: {query}
-          </p>
+          <p className="mb-3 text-[13px] text-mute">검색어: {query}</p>
           {!res ? (
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               {Array.from({ length: 6 }, (_, i) => (

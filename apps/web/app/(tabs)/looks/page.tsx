@@ -622,7 +622,7 @@ export default function LooksPage() {
                 코디로 저장할 수 있어요.
                 {costs.get(openLook.look.id) ? (
                   <>
-                    {" "}예시 상품 기준 <b className="text-ink tabular-nums">{costs.get(openLook.look.id)!.toLocaleString()}원</b>이면 돼요.
+                    {" "}무신사 상품 기준 <b className="text-ink tabular-nums">{costs.get(openLook.look.id)!.toLocaleString()}원</b>이면 돼요.
                   </>
                 ) : null}
               </p>

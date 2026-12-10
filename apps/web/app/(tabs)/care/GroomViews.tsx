@@ -529,9 +529,7 @@ export function Hair() {
       {chosen && (
         <Card className="lg:max-w-3xl">
           <h2 className="text-[17px] font-bold">{chosen.name} 손질 제품</h2>
-          <p className="mb-3 text-[13px] text-mute">
-            {hair.thickness === "thin" || hair.density === "low" ? "숱이 적은 편이라 볼륨 제품을 함께 넣었어요. " : ""}예시 상품
-          </p>
+          {(hair.thickness === "thin" || hair.density === "low") && <p className="mb-3 text-[13px] text-mute">숱이 적은 편이라 볼륨 제품을 함께 넣었어요.</p>}
           <BeautyList products={hairProductsFor(chosen.key, hair.thickness === "thin" || hair.density === "low")} />
         </Card>
       )}

@@ -6,6 +6,7 @@ const product = { id: "ms-1", brand: "b", name: "n", price: 1000, category: "top
 
 describe("loadAppData", () => {
   it("appends valid entries, drops invalid and duplicate ids, and replaces on reload", () => {
+    loadAppData({}); // 테스트 픽스처까지 걷어 내고 코드 기본 목록만 남긴다
     const base = { l: LOOKS.length, c: CATALOG.length, b: BEAUTY.length };
     expect(loadAppData({ looks: [look, look, { id: "bad" }, { ...look, id: LOOKS[0]!.id }], catalog: [product], beauty: "nope" })).toEqual({ looks: 1, beauty: 0, catalog: 1 });
     expect(LOOKS.length).toBe(base.l + 1);

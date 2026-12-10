@@ -336,7 +336,6 @@ export default function WorkoutPage() {
                 </li>
               ))}
             </ul>
-            {kit.some((k) => k.product) && <p className="mt-2 text-[11px] text-mute">예시 상품</p>}
           </Card>
           <LiftHistoryCard lifts={lifts} onOpen={setHist} className="mt-3 lg:hidden" />
         </div>

@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { hairDay, type Weather, EVENT_INFO, bedtimeFor, eventName, upcomingEvents, fuelTargets, latestWeight, proteinOf, cycleList, cycleText, fmtMin, mondayIndex, prepSchedule, productSupply, restocked, orderAlerts, weeklyPlan } from "@mycodi/engine";
-import { useBodyLog, useCloset, useCycles, useEvents, useFuelLog, usePriceLog, useWishProducts, useRestockWatch, useHairBooking, useHair, useOrders, useProfile, useMorningOn, useTodayAlertsOff, useMorningPrep, useSkinProducts, useSleepLog, useWorkoutLog, useWorkoutProfile } from "@/lib/data";
+import { hairDay, type Weather, EVENT_INFO, bedtimeFor, eventName, upcomingEvents, fuelTargets, latestWeight, proteinOf, cycleList, cycleText, fmtMin, mondayIndex, prepSchedule, productSupply, orderAlerts, weeklyPlan } from "@mycodi/engine";
+import { useBodyLog, useCloset, useCycles, useEvents, useFuelLog, usePriceLog, useWishProducts, useHairBooking, useHair, useOrders, useProfile, useMorningOn, useTodayAlertsOff, useMorningPrep, useSkinProducts, useSleepLog, useWorkoutLog, useWorkoutProfile } from "@/lib/data";
 import { todayStr } from "@/lib/store";
 import { loadForecastOnce } from "@/lib/weather";
 import { insightFor, priceDrop } from "@/lib/price";
@@ -32,9 +32,6 @@ export function TodayCare({ onWorkout }: { onWorkout?: () => void }) {
   const [wish] = useWishProducts();
   const [priceLog] = usePriceLog();
   const dropsRaw = useMemo(() => wish.filter((p) => priceDrop(insightFor(p, today, priceLog))).length, [wish, today, priceLog]);
-  // 재입고 알림 건 사이즈가 다시 들어왔으면
-  const [watch] = useRestockWatch();
-  const backRaw = useMemo(() => restocked(watch, today), [watch, today]);
   const [orders] = useOrders();
   const parcelRaw = useMemo(() => orderAlerts(orders, today), [orders, today]);
   // 오늘·내일 미용실 예약
@@ -68,7 +65,6 @@ export function TodayCare({ onWorkout }: { onWorkout?: () => void }) {
   const [alertsOff] = useTodayAlertsOff();
   const on = (k: string) => !alertsOff.includes(k);
   const drops = on("price") ? dropsRaw : 0;
-  const back = on("restock") ? backRaw : [];
   const parcel = on("order") ? parcelRaw : [];
   const cut = on("salon") ? cutRaw : null;
   const ev = on("event") ? evRaw : undefined;
@@ -80,7 +76,7 @@ export function TodayCare({ onWorkout }: { onWorkout?: () => void }) {
   const low = on("skin") ? lowRaw : [];
   const basket = on("laundry") ? basketRaw : 0;
   const hd = on("hair") && hairRaw && hairRaw.score < 60 ? hairRaw : undefined;
-  if (!hd && !ev && !cut && !parcel.length && !drops && !back.length && !workoutTodo && !due.length && !sleepMissing && !low.length && !bed && pLeft <= 0 && basket < 6) return null;
+  if (!hd && !ev && !cut && !parcel.length && !drops && !workoutTodo && !due.length && !sleepMissing && !low.length && !bed && pLeft <= 0 && basket < 6) return null;
 
   return (
     <div className="no-scrollbar -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:flex-wrap lg:px-0" role="group" aria-label="오늘 챙길 것">
@@ -166,13 +162,6 @@ export function TodayCare({ onWorkout }: { onWorkout?: () => void }) {
           <span aria-hidden className="text-ac">▸</span>
           {parcel[0]!.text}
           {parcel.length > 1 && <span className="text-mute">외 {parcel.length - 1}건</span>}
-        </Link>
-      )}
-      {back.length > 0 && (
-        <Link href={`/shop?p=${encodeURIComponent(back[0]!.productId)}`} className={pill}>
-          <span aria-hidden className="text-ac">●</span>
-          {back[0]!.size} 재입고: {back[0]!.name}
-          {back.length > 1 && <span className="text-mute">외 {back.length - 1}개</span>}
         </Link>
       )}
       {drops > 0 && (
