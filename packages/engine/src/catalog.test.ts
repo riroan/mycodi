@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CATALOG, DEFAULT_PROFILE, impactOf, productToItem, sampleCloset, searchCatalog, tryOn, budgetPlan, finalPrice, similarQuery, pairWith, unblockFor, rankOutfits, completeCost, LOOKS, matchLook } from "./index";
+import { CATALOG, DEFAULT_PROFILE, impactOf, productToItem, sampleCloset, searchCatalog, tryOn, budgetPlan, finalPrice, similarQuery, pairWith, unblockFor, rankOutfits, completeCost, LOOKS, matchLook, previewWith } from "./index";
 
 describe("catalog", () => {
   it("예시 상품은 id가 겹치지 않고 할인가는 정가보다 싸다", () => {
@@ -81,5 +81,14 @@ describe("catalog", () => {
     const priced = partial.filter((x) => x.c);
     expect(priced.length).toBeGreaterThan(partial.length / 2);
     for (const { m, c } of priced) expect(c!.products).toHaveLength(m.total - m.owned);
+  });
+  it("previews outfits made with several wished items", () => {
+    const want = ["mock-loafers-brown", "mock-slacks-charcoal"].map((id) => CATALOG.find((p) => p.id === id)).filter((p) => !!p).map((p) => productToItem(p!, "w:" + p!.id, ""));
+    expect(want.length).toBe(2);
+    const t = performance.now();
+    const r = previewWith(want, sampleCloset(), DEFAULT_PROFILE);
+    console.log("previewWith", Math.round(performance.now() - t), "ms", r.length);
+    expect(r.length).toBeGreaterThan(0);
+    for (const x of r) expect([x.pick.outer, x.pick.top, x.pick.bottom, x.pick.shoes].some((i) => i?.id.startsWith("w:"))).toBe(true);
   });
 });

@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { budgetPlan, findGaps, impactOf, productToItem, type BudgetPick, type Category, type Gap, type Item, type Profile } from "@mycodi/engine";
+import { TPO_LABEL, budgetPlan, findGaps, impactOf, outfitItems, previewWith, productToItem, type BudgetPick, type Category, type Gap, type Item, type Profile } from "@mycodi/engine";
 import { Garment } from "@/components/Garment";
+import { OutfitBoard, itemToPiece } from "@/components/OutfitBoard";
 import { ProductCard, ProductDetail, discountOf, won } from "@/components/Product";
 import { Button, Card, Chip, Empty, Page, Seg, Sheet, inputCls } from "@/components/ui";
 import { useCloset, useProfile, useRecentProducts, useWishProducts } from "@/lib/data";
@@ -328,6 +329,11 @@ export default function ShopPage() {
       .map((p) => ({ p, add: p.catalog ? impactOf(productToItem(p.catalog, "w:" + p.id, ""), closet, profile).combosAdded : undefined }))
       .sort((a, b) => (b.add ?? -1) - (a.add ?? -1));
   }, [wish, closet, profile, tab, ready]);
+  const preview = useMemo(() => {
+    if (tab !== "wish" || !ready) return [];
+    const items = wish.filter((p) => p.catalog).map((p) => productToItem(p.catalog!, "w:" + p.id, ""));
+    return previewWith(items, closet, profile, 4);
+  }, [wish, closet, profile, tab, ready]);
 
   function markOwned(g: Gap) {
     const e = g.essential;
@@ -389,6 +395,28 @@ export default function ShopPage() {
               </div>
               <p className="max-w-[12rem] text-right text-[12px] text-mute">내 옷장과 잘 맞는 순서예요. 산 옷은 상품을 눌러 바로 옷장에 넣을 수 있어요.</p>
             </Card>
+            {preview.length > 0 && (
+              <section className="mb-6">
+                <h2 className="mb-2 text-[17px] font-bold">찜한 걸 사면 이렇게 입어요</h2>
+                <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+                  {preview.map((x, i) => {
+                    const items = outfitItems(x.pick);
+                    return (
+                      <li key={i} className="min-w-0">
+                        <OutfitBoard pieces={items.map((it) => ({ ...itemToPiece(it), key: it.id }))} className="aspect-square" />
+                        <p className="mt-1 text-[12px] text-mute">
+                          {TPO_LABEL[x.tpo]} · {x.temp}° 안팎
+                        </p>
+                        <p className="truncate text-[12px]">
+                          {items.map((it) => (it.id.startsWith("w:") ? `♥${it.name}` : it.name)).join(" · ")}
+                        </p>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            )}
+            <h2 className="mb-2 text-[17px] font-bold">찜한 상품</h2>
             <ul className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
               {wishRanked.map(({ p, add }, i) => (
                 <li key={p.id} className="min-w-0">

@@ -127,3 +127,31 @@ export function tryOn(item: Item, closet: Item[], profile: Profile, limit = 2): 
   }
   return out;
 }
+
+/**
+ * 사려는 옷(여러 개)을 옷장에 더했을 때 나오는 코디 중, 새 옷이 들어간 좋은 것.
+ * 날씨는 새 옷 두께의 가운데로 잡고, 같은 상·하의 조합은 한 번만.
+ */
+export function previewWith(newItems: Item[], closet: Item[], profile: Profile, limit = 4): { pick: OutfitPick; temp: number; tpo: Tpo }[] {
+  if (!newItems.length) return [];
+  const ids = new Set(newItems.map((i) => i.id));
+  const pool = [...closet, ...newItems];
+  const tempByWarmth: Record<number, number> = { 1: 27, 2: 19, 3: 12, 4: 6, 5: 0 };
+  const temps = [...new Set(newItems.map((i) => tempByWarmth[i.warmth] ?? 15))];
+  const tpos: Tpo[] = profile.mainTpos.filter((t) => t !== "workout");
+  if (!tpos.length) tpos.push("casual");
+  const out: { pick: OutfitPick; temp: number; tpo: Tpo; n: number }[] = [];
+  for (const temp of temps)
+    for (const tpo of tpos)
+      for (const o of rankOutfits(pool, { weather: { tMin: temp - 3, tMax: temp + 3, rainProb: 10 }, tpo, today: "2000-01-01" }, { ...profile, coldSensitivity: 0 }).slice(0, 40)) {
+        const n = [o.outer, o.top, o.bottom, o.shoes].filter((x) => x && ids.has(x.id)).length;
+        if (!n) continue;
+        if (out.some((x) => x.pick.top.id === o.top.id && x.pick.bottom.id === o.bottom.id)) continue;
+        out.push({ pick: o, temp, tpo, n });
+      }
+  // 새 옷이 많이 들어간 것, 그다음 점수
+  return out
+    .sort((a, b) => b.n - a.n || b.pick.score - a.pick.score)
+    .slice(0, limit)
+    .map(({ pick, temp, tpo }) => ({ pick, temp, tpo }));
+}
