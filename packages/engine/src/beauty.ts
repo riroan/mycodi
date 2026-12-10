@@ -14,6 +14,9 @@ export const HAIR_KIND_LABEL: Record<HairKind, string> = {
   powder: "볼륨 파우더",
 };
 
+/** 향수 향 계열 */
+export type ScentFamily = "citrus" | "aquatic" | "green" | "woody" | "musk" | "spicy";
+
 export type BeautyShape = "tube" | "bottle" | "pump" | "jar" | "tin";
 
 export interface BeautyProduct {
@@ -25,6 +28,8 @@ export interface BeautyProduct {
   /** 스킨케어 단계 (헤어 제품이면 없음) */
   step?: Step;
   hair?: HairKind;
+  /** 향수면 향 계열 */
+  scent?: ScentFamily;
   actives: Active[];
   am: boolean;
   pm: boolean;
@@ -73,6 +78,13 @@ const SPECS: Spec[] = [
   { brand: "베러맨", name: "수성 포마드", price: 16000, hair: "pomade", actives: [], am: true, pm: false, skins: ALL, detail: "물로 잘 씻김 · 은은한 광 · 슬릭백에 · 100g", shape: "tin", tint: "#7a4a2b" },
   { brand: "무드랩", name: "컬 리페어 에센스", price: 17000, hair: "curl", actives: [], am: true, pm: false, skins: ALL, detail: "펌 컬 살리기 · 젖은 머리에 · 100ml", shape: "pump", tint: "#d9c6e8" },
   { brand: "그루밍웍스", name: "홀드 스프레이", price: 12000, hair: "spray", actives: [], am: true, pm: false, skins: ALL, detail: "마무리 고정 · 300ml", shape: "bottle", tint: "#9aa4ae" },
+  // 향수
+  { brand: "노트앤노트", name: "베르가못 오 드 뚜왈렛", price: 39000, scent: "citrus", actives: [], am: true, pm: false, skins: ALL, detail: "베르가못·레몬·베티버 · 가볍게 3~4시간 · 30ml", shape: "bottle", tint: "#f3d98a" },
+  { brand: "블루코스트", name: "마린 브리즈 EDT", price: 42000, scent: "aquatic", actives: [], am: true, pm: false, skins: ALL, detail: "바다 소금·민트·시더 · 여름 운동 후 · 50ml", shape: "bottle", tint: "#a9d3e6" },
+  { brand: "노트앤노트", name: "피그 리프 EDP", price: 52000, scent: "green", actives: [], am: true, pm: false, skins: ALL, detail: "무화과 잎·풀·화이트 머스크 · 사무실 무난 · 30ml", shape: "bottle", tint: "#b9d3a4" },
+  { brand: "우드룸", name: "시더 앤 베티버 EDP", price: 58000, scent: "woody", actives: [], am: true, pm: false, skins: ALL, detail: "시더우드·베티버·앰버 · 가을·겨울 · 50ml", shape: "bottle", tint: "#8a6a4f" },
+  { brand: "소프트데이", name: "클린 코튼 머스크", price: 36000, scent: "musk", actives: [], am: true, pm: false, skins: ALL, detail: "깨끗한 비누·머스크 · 가까이에서만 · 30ml", shape: "bottle", tint: "#efeae2" },
+  { brand: "우드룸", name: "앰버 페퍼 EDP", price: 61000, scent: "spicy", actives: [], am: true, pm: false, skins: ALL, detail: "핑크페퍼·카다멈·앰버 · 저녁 약속 · 50ml", shape: "bottle", tint: "#7a2f2a" },
   { brand: "무드랩", name: "볼륨 파우더", price: 15000, hair: "powder", actives: [], am: true, pm: false, skins: ALL, detail: "뿌리 볼륨 · 숱 적을 때 · 10g", shape: "jar", tint: "#f0f0f0" },
 ];
 
