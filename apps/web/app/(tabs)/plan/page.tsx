@@ -43,6 +43,17 @@ export default function PlanPage() {
   const [editing, setEditing] = useState<string | null>(null);
 
   useEffect(() => {
+    const sp = new URLSearchParams(location.search);
+    if (sp.get("cal")) {
+      setCalOpen(true);
+      history.replaceState(null, "", "/plan");
+    }
+    const on = () => setCalOpen(true);
+    window.addEventListener("mycodi:cal", on);
+    return () => window.removeEventListener("mycodi:cal", on);
+  }, []);
+
+  useEffect(() => {
     loadForecastOnce()
       .then(setFc)
       .catch(() => setErr(true));

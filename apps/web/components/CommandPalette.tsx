@@ -38,6 +38,12 @@ const ACTIONS: Entry[] = [
   { key: "a-add", label: "옷 추가하기", href: "/closet?add=1", icon: ICONS.closet, words: "등록" },
   { key: "a-morning", label: "아침 준비 시간표", href: "/care/routine", icon: ICONS.today, words: "기상 출근 알람 루틴" },
   { key: "a-wash", label: "빨래할 옷 보기", href: "/closet?wash=1", icon: ICONS.closet, words: "세탁 바구니" },
+  { key: "a-sell", label: "안 입는 옷 정리 (중고 시세)", href: "/closet?sell=1", icon: ICONS.closet, words: "중고 판매 번개 당근 처분 정리" },
+  { key: "a-orders", label: "주문·배송 보기", href: "/shop?orders=1", icon: ICONS.shop, words: "택배 반품 배송조회" },
+  { key: "a-cal", label: "캘린더 일정 가져오기", href: "/plan?cal=1", icon: ICONS.plan, words: "ics 일정 스케줄 회의" },
+  { key: "a-steps", label: "걸음 수 기록", href: "/care", icon: ICONS.body, words: "만보 산책 걷기" },
+  { key: "a-salon", label: "미용실 예약", href: "/care/hair", icon: ICONS.hair, words: "이발 커트 헤어샵 펌" },
+  { key: "a-gym", label: "헬스장 붐비는 시간", href: "/care/workout", icon: ICONS.workout, words: "혼잡도 한산" },
   { key: "a-goal", label: "목표 세우기", href: "/care/body", icon: ICONS.body, words: "감량 증량 목표체중" },
   { key: "a-event", label: "중요한 날 준비 (면접·소개팅)", href: "/care/routine", icon: ICONS.cycle, words: "면접 소개팅 데이트 결혼식 하객 촬영 디데이" },
   { key: "a-trip", label: "여행 짐 싸기", href: "/trip", icon: ICONS.plan, words: "출장 캐리어 패킹" },
@@ -109,6 +115,9 @@ export function CommandPalette() {
     if (e.item) window.dispatchEvent(new CustomEvent("mycodi:item", { detail: e.item.id }));
     if (e.href.endsWith("?add=1")) window.dispatchEvent(new Event("mycodi:add-item"));
     if (e.href.endsWith("?wash=1")) window.dispatchEvent(new Event("mycodi:wash"));
+    if (e.href.endsWith("?sell=1")) window.dispatchEvent(new Event("mycodi:sell"));
+    if (e.href.endsWith("?orders=1")) window.dispatchEvent(new Event("mycodi:orders"));
+    if (e.href.endsWith("?cal=1")) window.dispatchEvent(new Event("mycodi:cal"));
   }
 
   if (!open) return null;

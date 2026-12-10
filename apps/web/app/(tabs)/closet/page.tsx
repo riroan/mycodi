@@ -89,16 +89,20 @@ export default function ClosetPage() {
     open(sp.get("item"));
     if (sp.get("add")) setEditing("new");
     if (sp.get("wash")) setWashOpen(true);
+    if (sp.get("sell")) setSellOpen(true);
     if (sp.size) history.replaceState(null, "", "/closet");
     const onItem = (e: Event) => open((e as CustomEvent<string>).detail);
     const onAdd = () => setEditing("new");
     const onWash = () => setWashOpen(true);
+    const onSell = () => setSellOpen(true);
     window.addEventListener("mycodi:wash", onWash);
+    window.addEventListener("mycodi:sell", onSell);
     window.addEventListener("mycodi:item", onItem);
     window.addEventListener("mycodi:add-item", onAdd);
     return () => {
       window.removeEventListener("mycodi:item", onItem);
       window.removeEventListener("mycodi:wash", onWash);
+      window.removeEventListener("mycodi:sell", onSell);
       window.removeEventListener("mycodi:add-item", onAdd);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
