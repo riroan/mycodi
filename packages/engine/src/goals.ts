@@ -56,7 +56,7 @@ export function topSets(log: LiftLog, name: string): { date: string; v: number }
 
 export function goalCurrent(g: Pick<UserGoal, "kind" | "lift">, body: BodyLog, lifts: LiftLog, today: string): number | undefined {
   if (g.kind === "lift") {
-    const s = topSets(lifts, g.lift ?? "");
+    const s = topSets(lifts, g.lift ?? "").filter((x) => x.date <= today);
     return s.length ? Math.max(...s.map((x) => x.v)) : undefined;
   }
   return bodyTrend(body, g.kind, today).latest?.smooth;
@@ -76,7 +76,7 @@ export function goalStatus(g: UserGoal, body: BodyLog, lifts: LiftLog, today: st
   const since = addDays(today, g.kind === "lift" ? -56 : -28);
   const pts =
     g.kind === "lift"
-      ? topSets(lifts, g.lift ?? "").filter((p) => p.date >= since)
+      ? topSets(lifts, g.lift ?? "").filter((p) => p.date >= since && p.date <= today)
       : bodyTrend(body, g.kind, today)
           .points.filter((p) => p.date >= since)
           .map((p) => ({ date: p.date, v: p.smooth }));

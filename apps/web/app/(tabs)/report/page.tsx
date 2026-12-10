@@ -15,6 +15,7 @@ import {
   useSleepLog,
   useFuelLog,
   useStretchLog,
+  useGoals,
   useProfile,
   useWearLog,
   useWorkoutLog,
@@ -87,6 +88,7 @@ export default function ReportPage() {
   const [sleep] = useSleepLog();
   const [fuel] = useFuelLog();
   const [stretch] = useStretchLog();
+  const [goals] = useGoals();
   const [me] = useProfile();
   const toast = useToast();
   const [sharing, setSharing] = useState(false);
@@ -95,8 +97,9 @@ export default function ReportPage() {
     () => ({
       wear, skin, workoutDone: wlog.done, workoutTarget: wp.daysPerWeek, lifts, body, closet, cycles, sleep, fuel, stretch,
       proteinTarget: fuelTargets(latestWeight(body, me.weight), wp.goal).protein,
+      goals,
     }),
-    [wear, skin, wlog, wp.daysPerWeek, wp.goal, lifts, body, closet, cycles, sleep, fuel, stretch, me.weight],
+    [wear, skin, wlog, wp.daysPerWeek, wp.goal, lifts, body, closet, cycles, sleep, fuel, stretch, me.weight, goals],
   );
   const r = useMemo(() => weeklyReport(input, start, today), [input, start, today]);
   const prev = useMemo(() => weeklyReport(input, addDays(start, -7), today), [input, start, today]);
@@ -369,6 +372,20 @@ export default function ReportPage() {
               <span className="text-[15px] font-semibold tabular-nums">{r.protein.hit}일 채움</span>
             </div>
           )}
+          {r.goals.map((g) => (
+            <div key={g.goal.id} className="mt-3 border-t border-line pt-3">
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="text-[13px] text-mute">목표 · {g.label}</span>
+                <span className="text-[15px] font-semibold tabular-nums">
+                  {g.pct}%
+                  {g.delta !== 0 && <span className={`ml-1 text-[12px] ${g.delta > 0 ? "text-ac" : "text-mute"}`}>{g.delta > 0 ? `+${g.delta}` : g.delta}%p</span>}
+                </span>
+              </div>
+              <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-panel" aria-hidden>
+                <div className={`h-full rounded-full ${g.done ? "bg-ac" : "bg-ink/70"}`} style={{ width: `${Math.max(3, g.pct)}%` }} />
+              </div>
+            </div>
+          ))}
         </Card>
       </div>
     </Page>

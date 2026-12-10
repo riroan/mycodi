@@ -56,4 +56,19 @@ describe("weeklyReport", () => {
     expect(r.score).toBe(0);
     expect(r.highlights).toEqual([]);
   });
+  it("목표 진행", () => {
+    const input: ReportInput = {
+      wear: {}, skin: {}, workoutDone: {}, workoutTarget: 3, closet: [],
+      lifts: { "2026-12-01": { 벤치프레스: [{ w: 70, r: 5 }] }, "2026-12-08": { 벤치프레스: [{ w: 80, r: 5 }] } },
+      body: { "2026-12-01": { weight: 76 }, "2026-12-08": { weight: 75 } },
+      goals: [
+        { id: "a", kind: "lift", lift: "벤치프레스", target: 80, start: 60, createdOn: "2026-11-20" },
+        { id: "b", kind: "weight", target: 72, start: 78, createdOn: "2026-11-20" },
+      ],
+    };
+    const r = weeklyReport(input, "2026-12-07", "2026-12-09");
+    expect(r.goals[0]).toMatchObject({ label: "벤치프레스 80kg", pct: 100, delta: 50, done: true });
+    expect(r.goals[1]!.delta).toBeGreaterThan(0);
+    expect(r.highlights).toContain("벤치프레스 80kg 목표 달성");
+  });
 });

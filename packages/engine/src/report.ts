@@ -4,6 +4,7 @@ import { sleepMinutes, type SleepLog } from "./sleep";
 import { proteinOf, type FuelLog } from "./fuel";
 import { liftStats, prsOn, type LiftLog, type LiftPR } from "./lift";
 import type { Item } from "./types";
+import { goalStatus, type UserGoal } from "./goals";
 
 /** 주간 자기관리 리포트 — 착용·피부·운동·몸·소비 기록을 한 주 단위로 모은다 */
 
@@ -23,6 +24,7 @@ export interface ReportInput {
   stretch?: Record<string, string[]>;
   /** 하루 단백질 목표 (g) */
   proteinTarget?: number;
+  goals?: UserGoal[];
 }
 
 export interface ReportDay {
@@ -55,6 +57,8 @@ export interface WeeklyReport {
   sleep: { avg?: number; count: number };
   protein: { hit: number; logged: number };
   stretch: number;
+  /** 목표별 이번 주 끝 진행률과 이번 주에 늘어난 만큼(%p) */
+  goals: { goal: UserGoal; label: string; pct: number; delta: number; done: boolean; text: string }[];
   /** 0~100, 지난 날 기준 */
   score: number;
   parts: { key: string; label: string; got: number; max: number }[];
@@ -154,7 +158,16 @@ export function weeklyReport(input: ReportInput, start: string, today: string): 
 ].map((p) => ({ ...p, got: Math.round(p.got) }));
   const score = elapsed ? Math.min(100, parts.reduce((s, p) => s + p.got, 0)) : 0;
 
+  const asOf = end < today ? end : today;
+  const goals = (input.goals ?? []).map((g) => {
+    const now = goalStatus(g, input.body, input.lifts, asOf);
+    const before = goalStatus(g, input.body, input.lifts, addDays(start, -1));
+    const label = `${g.kind === "lift" ? g.lift : g.kind === "waist" ? "허리" : "몸무게"} ${g.target}${now.unit}`;
+    return { goal: g, label, pct: now.pct, delta: g.createdOn > asOf ? 0 : now.pct - before.pct, done: now.done, text: now.text };
+  });
+
   const highlights: string[] = [];
+  for (const g of goals) if (g.done && g.delta > 0) highlights.push(`${g.label} 목표 달성`);
   for (const p of prs.slice(0, 3)) highlights.push(`${p.name} 최고 기록`);
   if (doneDays >= input.workoutTarget) highlights.push(`운동 목표 ${input.workoutTarget}회 달성`);
   if (elapsed >= 3 && am === elapsed && pm === elapsed) highlights.push("스킨케어 아침·저녁 하루도 안 빠짐");
@@ -165,5 +178,5 @@ export function weeklyReport(input: ReportInput, start: string, today: string): 
   if (cycles.length >= 2) highlights.push(`관리 ${cycles.length}가지 챙김`);
   if (firstWorn.length) highlights.push(`새 옷 ${firstWorn.length}벌 첫 착용`);
 
-  return { start, end, days, elapsed, outfit, skin, workout, body, spend, cycles, sleep, protein, stretch, score, parts, highlights };
+  return { start, end, days, elapsed, outfit, skin, workout, body, spend, cycles, sleep, protein, stretch, goals, score, parts, highlights };
 }
