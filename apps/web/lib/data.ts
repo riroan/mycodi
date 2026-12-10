@@ -197,3 +197,5 @@ export interface HairBooking {
   style: string;
 }
 export const useHairBooking = () => useStored<HairBooking | null>("hairBooking", null);
+/** 쇼핑몰 회원 등급 (예시 혜택 계산용) */
+export const useShopGrade = () => useStored<number>("shopGrade", 1);

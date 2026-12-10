@@ -11,6 +11,7 @@ import { useCloset, usePriceLog, useProfile, useRecentProducts, useRestockWatch,
 import { historyFor, nowPrice } from "@/lib/price";
 import { PriceChart } from "@/components/PriceChart";
 import { SizeReviews } from "@/components/SizeReviews";
+import { BenefitBox } from "@/components/BenefitBox";
 import { searchProducts } from "@/lib/shop-client";
 import { catalogToProduct, type Product, type SearchResult } from "@/lib/shop-types";
 import { todayStr, uid } from "@/lib/store";
@@ -159,6 +160,8 @@ export function ProductDetail({ p, mock, onAdded, narrow, onOpenOther }: { p: Pr
           )}
           {p.catalog?.detail && <p className="mt-2 rounded-xl bg-panel px-3 py-2 text-[13px]">{p.catalog.detail}</p>}
         </div>
+
+        {p.catalog && nowPrice(p) && <BenefitBox id={p.id} brand={p.brand} price={nowPrice(p)!} />}
 
         {insight && <PriceChart points={hist.points} insight={insight} sample={hist.sample} />}
 
