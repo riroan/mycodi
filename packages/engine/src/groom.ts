@@ -45,6 +45,8 @@ export interface SkinProduct {
   pm: boolean;
   /** 개봉한 날 YYYY-MM-DD */
   openedOn?: string;
+  /** 전성분 (찾아서 넣었을 때) */
+  ingredients?: string[];
 }
 
 /** 아침·저녁 모두 쓸 때 한 통을 다 쓰는 대략적인 날 수 (보통 용량 기준) */

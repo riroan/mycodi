@@ -26,7 +26,11 @@ import {
   recommendBeard,
   shaveTips,
   type BeardGrowth,
+  SKINCARE_DB,
+  analyzeIngredients,
+  searchSkincare,
 } from "@mycodi/engine";
+import { IngredientPanel } from "@/components/IngredientPanel";
 import { BeautyList, MockNote } from "@/components/Beauty";
 import { HairArt } from "@/components/HairArt";
 import { SkinCondition } from "@/components/SkinCondition";
@@ -114,6 +118,10 @@ export function Skin() {
       .catch(() => undefined);
   }, []);
 
+  const found = useMemo(() => (adding && draft.name.trim().length >= 2 ? searchSkincare(draft.name, 4) : []), [adding, draft.name]);
+  const [inspect, setInspect] = useState<string | null>(null);
+  const inspectP = products.find((x) => x.id === inspect);
+
   const plan = useMemo(
     () => skinPlan(skin, products, weather),
     [skin, products, weather],
@@ -188,11 +196,19 @@ export function Skin() {
                       {STEP_LABEL[p.step]} · {[p.am && "아침", p.pm && "저녁"].filter(Boolean).join("/")}
                       {sup && ` · 개봉 ${sup.used}일째`}
                     </span>
+                    {p.ingredients && cautionNames(p.ingredients, skin) && (
+                      <span className="block text-[12px] text-warn">살펴볼 성분: {cautionNames(p.ingredients, skin)}</span>
+                    )}
                   </span>
                   <span className="flex shrink-0 items-center">
                     {sup && sup.state !== "ok" && (
                       <button className="min-h-11 rounded-xl px-2 text-[13px] font-semibold text-ac" onClick={() => setPicking(p.step)}>
                         다시 사기
+                      </button>
+                    )}
+                    {p.ingredients && (
+                      <button className="min-h-11 px-2 text-[13px] text-mute" onClick={() => setInspect(p.id)}>
+                        성분
                       </button>
                     )}
                     <button className="min-h-11 px-2 text-[13px] text-mute" onClick={() => setOpening(p.id)}>
@@ -237,7 +253,7 @@ export function Skin() {
               products={beautyFor(picking, skin)}
               owned={products.map((p) => p.name)}
               onAdd={(bp) => {
-                const sp = beautyToSkinProduct(bp, uid());
+                const sp = { ...beautyToSkinProduct(bp, uid()), ingredients: SKINCARE_DB.find((r) => r.id === bp.id)?.ingredients };
                 setProducts((ps) => [...ps, sp]);
                 setPicking(null);
                 toast(`루틴에 넣었어요: ${bp.name}`, { label: "되돌리기", run: () => setProducts((ps) => ps.filter((x) => x.id !== sp.id)) });
@@ -273,15 +289,48 @@ export function Skin() {
         )}
       </Sheet>
 
+      <Sheet open={inspectP !== undefined} onClose={() => setInspect(null)} title={inspectP ? inspectP.name : ""}>
+        {inspectP?.ingredients && <IngredientPanel ingredients={inspectP.ingredients} skin={skin} />}
+      </Sheet>
+
       <Sheet open={adding} onClose={() => setAdding(false)} title="제품 추가">
         <div className="space-y-3">
           <Field label="제품 이름">
             <input
               className={inputCls}
               value={draft.name}
-              onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+              placeholder="예: 시카 토너, 수더랩"
+              onChange={(e) => setDraft({ ...draft, name: e.target.value, ingredients: undefined })}
             />
           </Field>
+          {!draft.ingredients && found.length > 0 && (
+            <ul className="-mt-1 overflow-hidden rounded-2xl border border-line" aria-label="찾은 제품">
+              {found.map((r) => (
+                <li key={r.id} className="border-b border-line last:border-0">
+                  <button
+                    type="button"
+                    className="flex min-h-12 w-full items-center justify-between gap-2 px-3 text-left text-[14px] hover:bg-panel"
+                    onClick={() =>
+                      setDraft({
+                        name: `${r.brand} ${r.name}`,
+                        step: r.step,
+                        actives: analyzeIngredients(r.ingredients, skin, "").actives,
+                        am: r.am,
+                        pm: r.pm,
+                        ingredients: r.ingredients,
+                      })
+                    }
+                  >
+                    <span className="min-w-0 truncate">
+                      <span className="text-mute">{r.brand}</span> {r.name}
+                    </span>
+                    <span className="shrink-0 text-[12px] text-mute">{STEP_LABEL[r.step]} · 성분 채우기</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {draft.ingredients && <IngredientPanel ingredients={draft.ingredients} skin={skin} />}
           <div className="flex flex-wrap gap-1.5">
             {STEP_ORDER.map((s: Step) => (
               <button
@@ -355,6 +404,13 @@ export function Skin() {
       </Sheet>
     </div>
   );
+}
+
+/** 내 피부에 살펴볼 성분 이름들 (없으면 빈 문자열) */
+function cautionNames(ingredients: string[], skin: SkinType): string {
+  return analyzeIngredients(ingredients, skin, "")
+    .cautions.map((c) => c.name)
+    .join(", ");
 }
 
 function BeardCard() {
