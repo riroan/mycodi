@@ -9,3 +9,4 @@ export * from "./sample";
 export * from "./looks";
 export * from "./catalog";
 export * from "./beauty";
+export * from "./size";

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { TPO_LABEL, impactOf, outfitItems, pairWith, productToItem, tryOn } from "@mycodi/engine";
+import Link from "next/link";
+import { TPO_LABEL, impactOf, outfitItems, pairWith, productToItem, recommendSize, tryOn } from "@mycodi/engine";
 import { Garment } from "./Garment";
 import { OutfitBoard, itemToPiece } from "./OutfitBoard";
 import { useToast } from "./Toast";
@@ -81,6 +82,7 @@ export function ProductDetail({ p, mock, onAdded, narrow, onOpenOther }: { p: Pr
   const fits = useMemo(() => (item ? tryOn(item, closet, profile) : []), [item, closet, profile]);
   const impact = useMemo(() => (item ? impactOf(item, closet, profile) : undefined), [item, closet, profile]);
   const pairs = useMemo(() => (p.catalog && onOpenOther ? pairWith(p.catalog, closet, profile).map((x) => ({ ...x, p: catalogToProduct(x.product) })) : []), [p, closet, profile, onOpenOther]);
+  const size = useMemo(() => (p.catalog ? recommendSize(p.catalog, profile) : undefined), [p, profile]);
   const owned = closet.some((i) => i.source?.url === p.url && i.name === item?.name);
 
   function toggleWish() {
@@ -118,6 +120,41 @@ export function ProductDetail({ p, mock, onAdded, narrow, onOpenOther }: { p: Pr
           )}
           {p.catalog?.detail && <p className="mt-2 rounded-xl bg-panel px-3 py-2 text-[13px]">{p.catalog.detail}</p>}
         </div>
+
+        {p.catalog && (
+          <section>
+            <h4 className="mb-2 font-bold">
+              내 사이즈 <span className="text-[12px] font-normal text-mute">키·몸무게 기준 참고용</span>
+            </h4>
+            {size ? (
+              <>
+                <div className="flex gap-1.5" role="list" aria-label="사이즈">
+                  {size.sizes.map((x) => (
+                    <span
+                      key={x}
+                      role="listitem"
+                      aria-current={x === size.pick ? "true" : undefined}
+                      className={`grid min-h-10 flex-1 place-items-center rounded-xl text-[14px] tabular-nums ${x === size.pick ? "bg-ac font-bold text-bg" : "bg-panel text-mute"}`}
+                    >
+                      {x}
+                    </span>
+                  ))}
+                </div>
+                <p className="mt-1.5 text-[13px] text-mute">
+                  {size.pick && <b className="text-ink">{size.pick} 추천. </b>}
+                  {size.note}
+                </p>
+              </>
+            ) : (
+              <p className="rounded-2xl bg-panel p-3 text-[13px] text-mute">
+                키와 몸무게를 넣으면 사이즈를 골라 드려요.{" "}
+                <Link href="/me" className="font-semibold text-ac">
+                  내 정보에서 넣기 →
+                </Link>
+              </p>
+            )}
+          </section>
+        )}
 
         {impact && (
           <div className={`grid gap-2 ${impact.unblocks > 0 ? "grid-cols-2" : "grid-cols-1"}`}>
