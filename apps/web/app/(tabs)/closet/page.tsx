@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { laundryList, resaleCandidates, resaleTotal, sampleCloset, seasonSwap, type Category, type Item } from "@mycodi/engine";
+import { LIFE_STAGE, replaceSoon, laundryList, resaleCandidates, resaleTotal, sampleCloset, seasonSwap, type Category, type Item } from "@mycodi/engine";
 import { LaundryPanel } from "@/components/Laundry";
 import { ResalePanel } from "@/components/Resale";
 import { StainGuide } from "@/components/StainGuide";
@@ -143,6 +143,8 @@ export default function ClosetPage() {
     toast(washed ? `${ids.length}벌 옷장으로 돌려놨어요` : `${ids.length}벌 바구니에 넣었어요`, { label: "되돌리기", run: () => setCloset(prev) });
   }
   const resale = useMemo(() => resaleCandidates(closet, today), [closet, today]);
+  const worn = useMemo(() => replaceSoon(closet, today), [closet, today]);
+  const [lifeOpen, setLifeOpen] = useState(false);
   function sold(id: string) {
     const prev = closet;
     const it = closet.find((i) => i.id === id);
@@ -223,6 +225,15 @@ export default function ClosetPage() {
           <span className="min-w-0 flex-1">
             <span className="block text-[15px] font-semibold">정리 후보 {resale.length}벌</span>
             <span className="block text-[13px] text-mute tabular-nums">오래 안 입은 옷 · 팔면 약 {resaleTotal(resale).toLocaleString("ko-KR")}원 (예시)</span>
+          </span>
+          <span className="text-[13px] font-semibold text-ac">보기 →</span>
+        </button>
+      )}
+      {worn.length > 0 && (
+        <button onClick={() => setLifeOpen(true)} className="lift mb-3 flex w-full items-center gap-3 rounded-2xl bg-panel px-4 py-3 text-left lg:max-w-xl">
+          <span className="min-w-0 flex-1">
+            <span className="block text-[15px] font-semibold">곧 바꿀 옷 {worn.length}벌</span>
+            <span className="block truncate text-[13px] text-mute">많이 입어 수명이 다 돼 가요 · {worn[0]!.item.name}</span>
           </span>
           <span className="text-[13px] font-semibold text-ac">보기 →</span>
         </button>
@@ -315,6 +326,34 @@ export default function ClosetPage() {
 
       <Sheet open={stainOpen} onClose={() => setStainOpen(false)} title="얼룩 응급처치">
         <StainGuide />
+      </Sheet>
+
+      <Sheet open={lifeOpen} onClose={() => setLifeOpen(false)} title="곧 바꿀 옷">
+        <p className="mb-3 text-[13px] text-mute">종류별 평균 수명(입은 횟수·햇수)으로 계산했어요. 바꾸기 전에 오래 입는 관리법도 같이 보세요.</p>
+        <ul className="space-y-2">
+          {worn.map(({ item, life }) => (
+            <li key={item.id}>
+              <button
+                onClick={() => {
+                  setLifeOpen(false);
+                  setViewing(item);
+                }}
+                className="w-full rounded-2xl bg-panel p-3 text-left hover:bg-line/60"
+              >
+                <span className="flex items-baseline justify-between gap-2">
+                  <span className="truncate text-[14px] font-semibold">{item.name}</span>
+                  <span className={`shrink-0 text-[12px] font-semibold ${life.stage === "replace" ? "text-warn" : "text-mute"}`}>{LIFE_STAGE[life.stage]}</span>
+                </span>
+                <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-line" aria-hidden>
+                  <span className={`block h-full rounded-full ${life.stage === "replace" ? "bg-warn" : "bg-ac"}`} style={{ width: `${Math.min(100, life.used * 100)}%` }} />
+                </span>
+                <span className="mt-1 block text-[12px] text-mute tabular-nums">
+                  {life.wears}번 입음 / 평균 {life.expected}번{life.endMonth ? ` · 지금 속도면 ${Number(life.endMonth.slice(0, 4))}년 ${Number(life.endMonth.slice(5))}월쯤` : ""}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
       </Sheet>
 
       <Sheet open={sellOpen} onClose={() => setSellOpen(false)} title="안 입는 옷 정리">

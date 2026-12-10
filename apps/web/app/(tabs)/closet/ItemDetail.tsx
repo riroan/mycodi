@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { COLORS, LOOKS, fabricOf, MOOD_LABEL, TONE_INFO, WASH_GROUP, laundryState, resaleEstimate, toneFit, washGroup, matchLook, similarQuery, type Item } from "@mycodi/engine";
+import { COLORS, LOOKS, LIFE_STAGE, wearLife, fabricOf, MOOD_LABEL, TONE_INFO, WASH_GROUP, laundryState, resaleEstimate, toneFit, washGroup, matchLook, similarQuery, type Item } from "@mycodi/engine";
 import { ShopPanel } from "@/components/Product";
 import { StainGuide } from "@/components/StainGuide";
 import { ItemThumb } from "@/components/ItemThumb";
@@ -31,6 +31,7 @@ export function ItemDetail({
   onLaundry?: (item: Item, washed: boolean) => void;
 }) {
   const wash = laundryState(item, todayStr());
+  const life = wearLife(item, todayStr());
   const wg = washGroup(item);
   const [closet] = useCloset();
   const [profile] = useProfile();
@@ -130,6 +131,21 @@ export function ItemDetail({
           </button>
         </div>
       )}
+
+      <div className="rounded-2xl border border-line px-3.5 py-2.5 text-[13px]">
+        <p className="flex items-baseline justify-between gap-2">
+          <span>
+            <b className="font-semibold">수명</b> <span className={life.stage === "replace" ? "font-semibold text-warn" : "text-mute"}>{LIFE_STAGE[life.stage]}</span>
+          </span>
+          <span className="text-[12px] text-mute tabular-nums">
+            {life.wears}/{life.expected}번{life.endMonth ? ` · ${Number(life.endMonth.slice(0, 4))}년 ${Number(life.endMonth.slice(5))}월쯤 교체` : ""}
+          </span>
+        </p>
+        <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-panel" role="img" aria-label={`수명 ${Math.round(Math.min(1, life.used) * 100)}% 사용`}>
+          <span className={`block h-full rounded-full ${life.stage === "replace" ? "bg-warn" : "bg-ac"}`} style={{ width: `${Math.max(3, Math.min(100, life.used * 100))}%` }} />
+        </span>
+        <p className="mt-1.5 text-[12px] text-mute">오래 입으려면: {life.extend}</p>
+      </div>
 
       <button onClick={() => setStain(true)} className="flex min-h-11 w-full items-center justify-between rounded-2xl border border-line px-3.5 text-[13px] hover:bg-panel">
         <span>
