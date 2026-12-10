@@ -19,6 +19,7 @@ import {
   type SleepLog,
   type SkinDay,
   type FuelLog,
+  buildPrefs,
 } from "@mycodi/engine";
 import { useCallback, useMemo } from "react";
 import type { Product } from "./shop-types";
@@ -60,6 +61,8 @@ export interface WearEntry {
   tpo?: string;
   /** 기준 기온 */
   temp?: number;
+  /** 입어 보니: 1 좋았어요, -1 별로 */
+  rating?: 1 | -1;
 }
 
 export const useOutfits = () => useStored<SavedOutfit[]>("outfits", () => seedOutfits(sampleCloset(), todayStr()));
@@ -81,6 +84,22 @@ export const useBodyPhotos = () => useStored<BodyPhoto[]>("bodyPhotos", []);
 export const useOnboarded = () => useStored<boolean>("onboarded", false);
 
 /** 착용 기록: 날짜별 로그와 아이템의 wornDates를 함께 갱신한다. */
+/** 착용 평가로 만든 취향 (추천 점수에 반영) */
+export function usePrefs() {
+  const [log] = useWearLog();
+  return useMemo(() => buildPrefs(log), [log]);
+}
+
+/** 착용 기록에 평가 남기기 */
+export function useRate() {
+  const [, setLog] = useWearLog();
+  return useCallback(
+    (date: string, rating: 1 | -1 | undefined) =>
+      setLog((l) => (l[date] ? { ...l, [date]: { ...l[date]!, rating } } : l)),
+    [setLog],
+  );
+}
+
 export function useWear() {
   const [, setCloset] = useCloset();
   const [log, setLog] = useWearLog();

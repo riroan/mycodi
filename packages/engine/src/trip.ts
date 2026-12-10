@@ -2,6 +2,7 @@ import { outfitItems, rankOutfits } from "./outfit";
 import { addDays } from "./report";
 import type { Item, OutfitPick, Profile, Tpo, Weather } from "./types";
 import { bandFor, effectiveTemp } from "./weather";
+import type { Prefs } from "./prefs";
 
 export interface TripInput {
   start: string;
@@ -12,6 +13,7 @@ export interface TripInput {
   weathers?: (Weather | undefined)[];
   /** 날마다 자리 (없으면 casual) */
   tpos?: Tpo[];
+  prefs?: Prefs;
 }
 
 export interface TripDay {
@@ -52,7 +54,7 @@ export function planTrip(closet: Item[], input: TripInput, profile: Profile): Tr
     const tpo = input.tpos?.[i] ?? "casual";
     const w = input.weathers?.[i] ?? input.weather;
     const key = `${tpo}|${w.tMin}|${w.tMax}|${w.rainProb}`;
-    if (!cache.has(key)) cache.set(key, rankOutfits(closet, { weather: w, tpo, today: input.start }, profile).slice(0, 120));
+    if (!cache.has(key)) cache.set(key, rankOutfits(closet, { weather: w, tpo, today: input.start, prefs: input.prefs }, profile).slice(0, 120));
     const ranked = cache.get(key)!;
     let best: { o: OutfitPick; s: number } | undefined;
     for (const o of ranked) {

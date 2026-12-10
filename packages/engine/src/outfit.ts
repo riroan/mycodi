@@ -1,6 +1,7 @@
 import { COLORS, colorHarmony } from "./color";
 import type { Formality, Item, OutfitPick, Profile, Tpo, Weather } from "./types";
 import { bandFor, effectiveTemp, weatherNotes, type Band } from "./weather";
+import { prefBonus, type Prefs } from "./prefs";
 
 export const TPO_LABEL: Record<Tpo, string> = {
   work: "출근",
@@ -33,6 +34,8 @@ export interface Conditions {
   tpo: Tpo;
   /** YYYY-MM-DD */
   today: string;
+  /** 입어 본 코디 평가로 만든 취향 */
+  prefs?: Prefs;
 }
 
 const DAY = 86_400_000;
@@ -171,7 +174,10 @@ export function rankOutfits(closet: Item[], cond: Conditions, profile: Profile):
       for (const bottom of c.bottom)
         for (const shoes of c.shoes) {
           const s = scoreOutfit({ outer, top, bottom, shoes }, band, cond, fr);
-          if (s.score > 0) out.push({ outer, top, bottom, shoes, score: s.score, reasons: s.reasons });
+          if (s.score <= 0) continue;
+          const b = prefBonus({ outer, top, bottom, shoes }, cond.prefs);
+          const reasons = b >= 0.05 ? ["전에 입고 좋았던 조합", ...s.reasons] : s.reasons;
+          out.push({ outer, top, bottom, shoes, score: Math.round((s.score + b) * 1000) / 1000, reasons });
         }
   out.sort((a, b) => b.score - a.score);
   return out;
@@ -254,7 +260,7 @@ export interface WeekPlanDay extends WeekDay {
  * 며칠 치 코디를 한 번에 짠다. 날마다 점수가 높은 조합을 고르되
  * 같은 상의를 한 주에 두 번, 같은 하의를 이틀 연속 입지 않도록 감점한다.
  */
-export function planWeek(closet: Item[], days: WeekDay[], profile: Profile, skip: Record<string, number> = {}): WeekPlanDay[] {
+export function planWeek(closet: Item[], days: WeekDay[], profile: Profile, skip: Record<string, number> = {}, prefs?: Prefs): WeekPlanDay[] {
   const topUses = new Map<string, number>();
   const outerUses = new Map<string, number>();
   let prevBottom: string | undefined;
@@ -262,7 +268,7 @@ export function planWeek(closet: Item[], days: WeekDay[], profile: Profile, skip
   return days.map((d) => {
     const temp = effectiveTemp(d.weather, profile.coldSensitivity);
     const band = bandFor(temp);
-    const ranked = rankOutfits(closet, { weather: d.weather, tpo: d.tpo, today: d.date }, profile).slice(0, 60);
+    const ranked = rankOutfits(closet, { weather: d.weather, tpo: d.tpo, today: d.date, prefs }, profile).slice(0, 60);
     const scored = ranked
       .map((o) => ({
         o,

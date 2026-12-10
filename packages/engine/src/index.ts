@@ -20,3 +20,4 @@ export * from "./insights";
 export * from "./consistency";
 export * from "./fuel";
 export * from "./trip";
+export * from "./prefs";

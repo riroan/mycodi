@@ -5,7 +5,7 @@ import { TPO_LABEL, outfitItems, planTrip, type Tpo } from "@mycodi/engine";
 import { ItemThumb } from "@/components/ItemThumb";
 import { OutfitBoard, itemToPiece } from "@/components/OutfitBoard";
 import { Card, Empty, Page, Seg, inputCls } from "@/components/ui";
-import { useCloset, useProfile, useSkinProducts } from "@/lib/data";
+import { useCloset, usePrefs, useProfile, useSkinProducts } from "@/lib/data";
 import { addDays, todayStr, useStored } from "@/lib/store";
 import { loadForecastOnce, type Forecast } from "@/lib/weather";
 
@@ -40,6 +40,7 @@ export default function TripPage() {
   const [closet, , ready] = useCloset();
   const [profile] = useProfile();
   const [products] = useSkinProducts();
+  const prefs = usePrefs();
   const [st, setSt] = useStored<TripState>("trip", {
     start: addDays(today, 2),
     days: 3,
@@ -87,6 +88,7 @@ export default function TripPage() {
                 rainProb: st.rain ? 60 : 10,
               },
               weathers: useFc ? fcDays! : undefined,
+              prefs,
               tpos,
             },
             profile,

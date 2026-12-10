@@ -5,6 +5,7 @@ import { COLORS, spendStats, type Item } from "@mycodi/engine";
 import { Garment } from "@/components/Garment";
 import { ItemThumb } from "@/components/ItemThumb";
 import { OutfitBoard, itemToPiece } from "@/components/OutfitBoard";
+import { RateOutfit } from "@/components/RateOutfit";
 import { useToast } from "@/components/Toast";
 import {
   Button,
@@ -238,6 +239,7 @@ export default function HistoryPage() {
                 <p className="mt-1 text-[13px] text-mute">
                   {selItems.map((i) => i.name).join(" · ")}
                 </p>
+                <RateOutfit date={sel} className="mt-3" />
                 <div className="mt-3 flex gap-2">
                   <Button
                     variant="ghost"

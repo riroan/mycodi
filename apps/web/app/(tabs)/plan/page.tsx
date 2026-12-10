@@ -8,7 +8,7 @@ import { OutfitBoard, itemToPiece } from "@/components/OutfitBoard";
 import { useToast } from "@/components/Toast";
 import { WeatherArt } from "@/components/WeatherArt";
 import { Button, Card, Empty, Page, Sheet } from "@/components/ui";
-import { useCloset, useOutfits, useProfile, useWear } from "@/lib/data";
+import { useCloset, useOutfits, usePrefs, useProfile, useWear } from "@/lib/data";
 import { todayStr, uid, useStored } from "@/lib/store";
 import { loadForecastOnce, type Forecast } from "@/lib/weather";
 
@@ -27,6 +27,7 @@ export default function PlanPage() {
   const [profile] = useProfile();
   const [, setOutfits] = useOutfits();
   const { log, wear } = useWear();
+  const prefs = usePrefs();
   const toast = useToast();
   const [tpoOverride, setTpoOverride] = useStored<Record<string, Tpo>>("weekTpo", {});
   const [skip, setSkip] = useState<Record<string, number>>({});
@@ -44,7 +45,7 @@ export default function PlanPage() {
     () => (fc?.days ?? []).filter((d) => d.date >= today).slice(0, 7).map((d) => ({ ...d, tpo: tpoOverride[d.date] ?? defaultTpo(d.date, profile.mainTpos) })),
     [fc, today, tpoOverride, profile.mainTpos],
   );
-  const plan = useMemo(() => (closetReady && days.length ? planWeek(closet, days, profile, skip) : []), [closet, closetReady, days, profile, skip]);
+  const plan = useMemo(() => (closetReady && days.length ? planWeek(closet, days, profile, skip, prefs) : []), [closet, closetReady, days, profile, skip, prefs]);
   // 코디가 안 나오는 날: 하나만 사면 해결되는 상품 (날마다 한 개)
   const fixes = useMemo(() => {
     const m = new Map<string, Product>();

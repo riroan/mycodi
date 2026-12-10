@@ -22,8 +22,9 @@ import { catalogToProduct, type Product } from "@/lib/shop-types";
 import { useToast } from "@/components/Toast";
 import { WeatherArt } from "@/components/WeatherArt";
 import { Button, Card, Chip, Field, Page, SectionTitle, Sheet, inputCls } from "@/components/ui";
-import { useCloset, useManualWeather, useOutfits, useProfile, useWear } from "@/lib/data";
-import { todayStr, uid } from "@/lib/store";
+import { useCloset, useManualWeather, useOutfits, usePrefs, useProfile, useWear } from "@/lib/data";
+import { RateOutfit } from "@/components/RateOutfit";
+import { addDays, todayStr, uid } from "@/lib/store";
 import { loadForecastOnce, type Forecast } from "@/lib/weather";
 
 const TPOS: Tpo[] = ["work", "casual", "date", "formal", "workout"];
@@ -51,6 +52,7 @@ export default function TodayPage() {
   const [manual, setManual] = useManualWeather();
   const [, setOutfits] = useOutfits();
   const { log, wear } = useWear();
+  const prefs = usePrefs();
   const toast = useToast();
   const [fx, setFx] = useState<Forecast | null>(null);
   const [fxError, setFxError] = useState(false);
@@ -77,7 +79,7 @@ export default function TodayPage() {
 
   const weather: Weather | undefined = manual.enabled ? { tMin: manual.tMin, tMax: manual.tMax, rainProb: manual.rainProb } : fx?.today;
 
-  const plan = useMemo(() => (weather && closetReady ? planToday(closet, { weather, tpo, today }, profile) : null), [weather, closet, closetReady, tpo, today, profile]);
+  const plan = useMemo(() => (weather && closetReady ? planToday(closet, { weather, tpo, today, prefs }, profile) : null), [weather, closet, closetReady, tpo, today, profile, prefs]);
   const fixes = useMemo(() => (plan && plan.picks.length === 0 && weather ? unblockFor(closet, { weather, tpo, today }, profile).map(catalogToProduct) : []), [plan, closet, weather, tpo, today, profile]);
   const [product, setProduct] = useState<Product | null>(null);
   const planKey = plan ? `${tpo}:${weather?.tMin}:${weather?.tMax}:${plan.candidates.map((c) => c.top.id + c.bottom.id).join()}` : "";
@@ -94,6 +96,9 @@ export default function TodayPage() {
   const todayEntry = log[today];
   const byId = useMemo(() => new Map(closet.map((i) => [i.id, i])), [closet]);
   const todayItems = (todayEntry?.itemIds ?? []).map((id) => byId.get(id)).filter((x): x is Item => !!x);
+  const yesterday = addDays(today, -1);
+  const [keepY, setKeepY] = useState(false);
+  const yItems = (log[yesterday]?.itemIds ?? []).map((id) => byId.get(id)).filter((x): x is Item => !!x);
 
   async function askAi() {
     if (!plan || !weather) return;
@@ -223,6 +228,17 @@ export default function TodayPage() {
         ))}
       </div>
 
+      {yItems.length >= 2 && (!log[yesterday]?.rating || keepY) && !todayEntry && (
+        <Card className="mb-5 flex items-center gap-4">
+          <OutfitBoard pieces={yItems.map(itemToPiece)} className="w-20 shrink-0 sm:w-24" />
+          <div className="min-w-0 flex-1">
+            <p className="text-[13px] text-mute">어제 입은 코디, 어땠어요?</p>
+            <p className="truncate text-[15px] font-semibold">{log[yesterday]?.title || yItems.map((i) => i.name).join(" · ")}</p>
+            <RateOutfit date={yesterday} className="mt-2" onRate={() => setKeepY(true)} />
+          </div>
+        </Card>
+      )}
+
       {todayItems.length >= 2 && (
         <Card className="mb-5 flex items-center gap-4">
           <OutfitBoard pieces={todayItems.map(itemToPiece)} className="w-28 shrink-0 sm:w-36" />
@@ -230,6 +246,7 @@ export default function TodayPage() {
             <p className="text-[13px] font-semibold text-ac">오늘 입은 코디</p>
             <p className="truncate text-[17px] font-bold">{todayEntry?.title ?? "기록됨"}</p>
             <p className="truncate text-[13px] text-mute">{todayItems.map((i) => i.name).join(" · ")}</p>
+            <RateOutfit date={today} className="mt-2" />
           </div>
           <Button variant="ghost" onClick={() => wearPick(todayEntry!.itemIds, todayEntry!.title ?? "")} className="shrink-0">
             취소
