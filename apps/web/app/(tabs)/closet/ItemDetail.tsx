@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { COLORS, LOOKS, LIFE_STAGE, wearLife, fabricOf, MOOD_LABEL, TONE_INFO, WASH_GROUP, laundryState, resaleEstimate, toneFit, washGroup, matchLook, similarQuery, type Item } from "@mycodi/engine";
 import { ShopPanel } from "@/components/Product";
 import { StainGuide } from "@/components/StainGuide";
+import { CareLabel } from "@/components/CareLabel";
 import { ItemThumb } from "@/components/ItemThumb";
 import { OutfitBoard, itemToPiece } from "@/components/OutfitBoard";
 import { Button } from "@/components/ui";
@@ -40,6 +41,7 @@ export function ItemDetail({
   const today = todayStr();
   const [shopping, setShopping] = useState(false);
   const [stain, setStain] = useState(false);
+  const [label, setLabel] = useState(false);
   const byId = useMemo(() => new Map(closet.map((i) => [i.id, i])), [closet]);
 
   const n = item.wornDates.length;
@@ -57,6 +59,15 @@ export function ItemDetail({
     [closet, item.id],
   );
 
+  if (label)
+    return (
+      <div className="space-y-3">
+        <button onClick={() => setLabel(false)} className="min-h-9 text-[14px] font-semibold text-ac">
+          ‹ {item.name}
+        </button>
+        <CareLabel />
+      </div>
+    );
   if (stain) return <StainGuide fabric={fabricOf(item)} itemName={item.name} onBack={() => setStain(false)} />;
   if (shopping) return <ShopPanel query={similarQuery(item)} category={item.category} title={`${item.name}와 비슷한 상품`} onBack={() => setShopping(false)} narrow />;
 
@@ -147,12 +158,16 @@ export function ItemDetail({
         <p className="mt-1.5 text-[12px] text-mute">오래 입으려면: {life.extend}</p>
       </div>
 
-      <button onClick={() => setStain(true)} className="flex min-h-11 w-full items-center justify-between rounded-2xl border border-line px-3.5 text-[13px] hover:bg-panel">
-        <span>
-          <b className="font-semibold">얼룩이 묻었나요?</b> <span className="text-mute">응급처치 보기</span>
-        </span>
-        <span aria-hidden className="text-mute">›</span>
-      </button>
+      <div className="grid grid-cols-2 gap-2">
+        <button onClick={() => setStain(true)} className="flex min-h-11 items-center justify-between rounded-2xl border border-line px-3.5 text-[13px] hover:bg-panel">
+          <span className="font-semibold">얼룩 응급처치</span>
+          <span aria-hidden className="text-mute">›</span>
+        </button>
+        <button onClick={() => setLabel(true)} className="flex min-h-11 items-center justify-between rounded-2xl border border-line px-3.5 text-[13px] hover:bg-panel">
+          <span className="font-semibold">세탁 기호 읽기</span>
+          <span aria-hidden className="text-mute">›</span>
+        </button>
+      </div>
 
       {saved.length > 0 && (
         <section>

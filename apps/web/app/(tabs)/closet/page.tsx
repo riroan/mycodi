@@ -4,6 +4,7 @@ import { LIFE_STAGE, replaceSoon, laundryList, resaleCandidates, resaleTotal, sa
 import { LaundryPanel } from "@/components/Laundry";
 import { ResalePanel } from "@/components/Resale";
 import { StainGuide } from "@/components/StainGuide";
+import { CareLabel } from "@/components/CareLabel";
 import { ItemThumb } from "@/components/ItemThumb";
 import { Button, Chip, Empty, Page, Sheet } from "@/components/ui";
 import { useCloset, useProfile } from "@/lib/data";
@@ -76,6 +77,7 @@ export default function ClosetPage() {
   const [washOpen, setWashOpen] = useState(false);
   const [sellOpen, setSellOpen] = useState(false);
   const [stainOpen, setStainOpen] = useState(false);
+  const [labelOpen, setLabelOpen] = useState(false);
   const [profile] = useProfile();
   const toast = useToast();
   const today = todayStr();
@@ -93,12 +95,15 @@ export default function ClosetPage() {
     if (sp.get("wash")) setWashOpen(true);
     if (sp.get("sell")) setSellOpen(true);
     if (sp.get("stain")) setStainOpen(true);
+    if (sp.get("label")) setLabelOpen(true);
     if (sp.size) history.replaceState(null, "", "/closet");
     const onItem = (e: Event) => open((e as CustomEvent<string>).detail);
     const onAdd = () => setEditing("new");
     const onWash = () => setWashOpen(true);
     const onSell = () => setSellOpen(true);
     const onStain = () => setStainOpen(true);
+    const onLabel = () => setLabelOpen(true);
+    window.addEventListener("mycodi:label", onLabel);
     window.addEventListener("mycodi:stain", onStain);
     window.addEventListener("mycodi:wash", onWash);
     window.addEventListener("mycodi:sell", onSell);
@@ -109,6 +114,7 @@ export default function ClosetPage() {
       window.removeEventListener("mycodi:wash", onWash);
       window.removeEventListener("mycodi:sell", onSell);
       window.removeEventListener("mycodi:stain", onStain);
+      window.removeEventListener("mycodi:label", onLabel);
       window.removeEventListener("mycodi:add-item", onAdd);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -322,6 +328,10 @@ export default function ClosetPage() {
 
       <Sheet open={washOpen} onClose={() => setWashOpen(false)} title="빨래">
         <LaundryPanel list={laundry} onBasket={(ids) => setLaundry(ids, false)} onWashed={(ids) => setLaundry(ids, true)} />
+      </Sheet>
+
+      <Sheet open={labelOpen} onClose={() => setLabelOpen(false)} title="세탁 기호 읽기">
+        <CareLabel />
       </Sheet>
 
       <Sheet open={stainOpen} onClose={() => setStainOpen(false)} title="얼룩 응급처치">
