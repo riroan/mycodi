@@ -1,0 +1,186 @@
+"use client";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Icon } from "./Icon";
+import { ItemThumb } from "./ItemThumb";
+import { ICONS, SIDEBAR } from "./nav";
+import { useCloset } from "@/lib/data";
+import type { Item } from "@mycodi/engine";
+
+const CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
+/** "수면 기록" → "ㅅㅁ ㄱㄹ" */
+function chosung(s: string) {
+  let out = "";
+  for (const ch of s) {
+    const c = ch.charCodeAt(0) - 0xac00;
+    out += c >= 0 && c < 11172 ? CHO[Math.floor(c / 588)] : ch;
+  }
+  return out;
+}
+const norm = (s: string) => s.toLowerCase().replace(/\s+/g, "");
+
+interface Entry {
+  key: string;
+  label: string;
+  sub?: string;
+  href: string;
+  icon?: string;
+  item?: Item;
+  words?: string;
+}
+
+const ACTIONS: Entry[] = [
+  { key: "a-sleep", label: "수면 기록하기", href: "/care/sleep", icon: ICONS.sleep, words: "잠" },
+  { key: "a-weight", label: "몸무게 기록하기", href: "/care/body", icon: ICONS.body, words: "체중 허리 단백질 물" },
+  { key: "a-lift", label: "운동 세트 기록", href: "/care/workout", icon: ICONS.workout, words: "헬스 벤치 스쿼트" },
+  { key: "a-wear", label: "오늘 입은 옷 기록", href: "/today", icon: ICONS.today, words: "착용 코디" },
+  { key: "a-add", label: "옷 추가하기", href: "/closet?add=1", icon: ICONS.closet, words: "등록" },
+  { key: "a-report", label: "주간 리포트 공유", href: "/report", icon: ICONS.report, words: "점수" },
+  { key: "a-backup", label: "백업 파일 만들기", href: "/me", icon: ICONS.me, words: "내보내기 복원 설정" },
+];
+
+function matches(e: Entry, q: string) {
+  if (!q) return true;
+  const hay = norm(`${e.label} ${e.sub ?? ""} ${e.words ?? ""}`);
+  const nq = norm(q);
+  return hay.includes(nq) || chosung(hay).includes(nq);
+}
+
+export function CommandPalette() {
+  const [open, setOpen] = useState(false);
+  const [q, setQ] = useState("");
+  const [sel, setSel] = useState(0);
+  const [closet] = useCloset();
+  const router = useRouter();
+  const input = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setOpen((o) => !o);
+      }
+    };
+    const onOpen = () => setOpen(true);
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("mycodi:search", onOpen);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("mycodi:search", onOpen);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (open) {
+      setQ("");
+      setSel(0);
+      requestAnimationFrame(() => input.current?.focus());
+    }
+  }, [open]);
+
+  const groups = useMemo(() => {
+    const pages: Entry[] = SIDEBAR.flatMap((g) => g.items.map((it) => ({ key: it.href, label: it.label, sub: g.title, href: it.href, icon: it.icon })));
+    const items: Entry[] = closet.map((i) => ({ key: i.id, label: i.name, sub: i.source?.mall, href: `/closet?item=${i.id}`, item: i, words: `${i.colors.join(" ")} ${i.sub}` }));
+    const out = [
+      { title: "바로 하기", list: ACTIONS.filter((e) => matches(e, q)).slice(0, q ? 4 : 3) },
+      { title: "화면", list: pages.filter((e) => matches(e, q)).slice(0, q ? 6 : 15) },
+      { title: "옷장", list: q ? items.filter((e) => matches(e, q)).slice(0, 6) : [] },
+    ];
+    return out.filter((g) => g.list.length);
+  }, [closet, q]);
+  const flat = groups.flatMap((g) => g.list);
+
+  useEffect(() => setSel(0), [q]);
+  useEffect(() => {
+    listRef.current?.querySelector(`[data-i="${sel}"]`)?.scrollIntoView({ block: "nearest" });
+  }, [sel]);
+
+  function go(e: Entry | undefined) {
+    if (!e) return;
+    setOpen(false);
+    router.push(e.href);
+    if (e.item) window.dispatchEvent(new CustomEvent("mycodi:item", { detail: e.item.id }));
+    if (e.href.endsWith("?add=1")) window.dispatchEvent(new Event("mycodi:add-item"));
+  }
+
+  if (!open) return null;
+  let idx = -1;
+  return (
+    <div className="fixed inset-0 z-[70] flex items-start justify-center bg-black/40 px-4 pt-[12vh] backdrop-blur-[2px]" onClick={() => setOpen(false)}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="검색"
+        className="w-full max-w-lg overflow-hidden rounded-3xl border border-line bg-card shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") setOpen(false);
+          else if (e.key === "ArrowDown") {
+            e.preventDefault();
+            setSel((s) => Math.min(flat.length - 1, s + 1));
+          } else if (e.key === "ArrowUp") {
+            e.preventDefault();
+            setSel((s) => Math.max(0, s - 1));
+          } else if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+            e.preventDefault();
+            go(flat[sel]);
+          }
+        }}
+      >
+        <div className="flex items-center gap-3 border-b border-line px-4">
+          <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-mute" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden>
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          <input
+            ref={input}
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="화면, 할 일, 옷 이름 (초성도 돼요)"
+            className="h-14 min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-mute"
+            role="combobox"
+            aria-expanded="true"
+            aria-controls="cmdk-list"
+            aria-activedescendant={flat[sel] ? `cmdk-${sel}` : undefined}
+          />
+          <kbd className="hidden rounded-md border border-line px-1.5 py-0.5 text-[11px] text-mute sm:block">esc</kbd>
+        </div>
+        <ul ref={listRef} id="cmdk-list" role="listbox" className="max-h-[56vh] overflow-y-auto p-2">
+          {groups.map((g) => (
+            <li key={g.title} role="presentation">
+              <p className="px-3 pb-1 pt-2 text-[12px] font-semibold text-mute">{g.title}</p>
+              <ul role="presentation">
+                {g.list.map((e) => {
+                  idx++;
+                  const i = idx;
+                  return (
+                    <li
+                      key={e.key}
+                      id={`cmdk-${i}`}
+                      data-i={i}
+                      role="option"
+                      aria-selected={sel === i}
+                      onMouseMove={() => setSel(i)}
+                      onClick={() => go(e)}
+                      className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-xl px-3 py-1.5 ${sel === i ? "bg-panel" : ""}`}
+                    >
+                      {e.item ? (
+                        <ItemThumb item={e.item} className="h-9 w-8 shrink-0 rounded-lg" />
+                      ) : (
+                        <Icon d={e.icon ?? ICONS.today} className="h-5 w-5 shrink-0 text-mute" />
+                      )}
+                      <span className="min-w-0 flex-1 truncate text-[15px]">{e.label}</span>
+                      {e.sub && <span className="shrink-0 text-[12px] text-mute">{e.sub}</span>}
+                    </li>
+                  );
+                })}
+              </ul>
+            </li>
+          ))}
+          {!flat.length && <li className="px-3 py-8 text-center text-[14px] text-mute">“{q}”에 맞는 게 없어요</li>}
+        </ul>
+      </div>
+    </div>
+  );
+}

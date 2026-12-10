@@ -12,13 +12,35 @@ type Filter = "all" | Category;
 type Sort = "recent" | "worn" | "idle";
 
 export default function ClosetPage() {
-  const [closet, setCloset] = useCloset();
+  const [closet, setCloset, ready] = useCloset();
   const [filter, setFilter] = useState<Filter>("all");
   const [sort, setSort] = useState<Sort>("recent");
   const [editing, setEditing] = useState<Item | "new" | null>(null);
   const [aiOn, setAiOn] = useState(false);
   const [viewing, setViewing] = useState<Item | null>(null);
   const today = todayStr();
+
+  // 검색(⌘K)에서 옷을 고르거나 "옷 추가하기"로 들어온 경우
+  useEffect(() => {
+    if (!ready) return;
+    const open = (id: string | null) => {
+      const it = id && closet.find((i) => i.id === id);
+      if (it) setViewing(it);
+    };
+    const sp = new URLSearchParams(location.search);
+    open(sp.get("item"));
+    if (sp.get("add")) setEditing("new");
+    if (sp.size) history.replaceState(null, "", "/closet");
+    const onItem = (e: Event) => open((e as CustomEvent<string>).detail);
+    const onAdd = () => setEditing("new");
+    window.addEventListener("mycodi:item", onItem);
+    window.addEventListener("mycodi:add-item", onAdd);
+    return () => {
+      window.removeEventListener("mycodi:item", onItem);
+      window.removeEventListener("mycodi:add-item", onAdd);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, closet.length]);
 
   useEffect(() => {
     fetch("/api/status")
