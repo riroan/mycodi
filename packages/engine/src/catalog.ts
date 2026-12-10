@@ -205,20 +205,26 @@ export function unblockFor(closet: Item[], cond: Conditions, profile: Profile, l
 }
 
 /**
- * 룩을 완성하는 데 드는 돈: 빠진 조각마다 같은 종류·색(또는 대체 종류·색)의 가장 싼 예시 상품.
+ * 룩을 완성하는 데 드는 돈: 빠진 조각마다 룩에 골라 둔 상품 가격, 없으면 같은 종류·색(또는 대체 종류·색)의 가장 싼 상품.
  * 맞는 상품이 없는 조각이 있으면 undefined.
  */
 export function completeCost(m: LookMatch): { total: number; products: CatalogProduct[] } | undefined {
   const products: CatalogProduct[] = [];
+  let picked = 0;
   for (const { piece, item } of m.pieces) {
     if (item) continue;
+    // 룩에 골라 둔 상품이 있으면 그 가격
+    if (piece.price) {
+      picked += piece.price;
+      continue;
+    }
     const subs = [piece.sub, ...(piece.altSubs ?? [])];
     const colors = [piece.color, ...(piece.altColors ?? [])];
     const cand = CATALOG.filter((p) => p.category === piece.category && subs.includes(p.sub) && colors.includes(p.colors[0]!)).sort((a, b) => finalPrice(a) - finalPrice(b))[0];
     if (!cand) return undefined;
     products.push(cand);
   }
-  return { total: products.reduce((s, p) => s + finalPrice(p), 0), products };
+  return { total: picked + products.reduce((s, p) => s + finalPrice(p), 0), products };
 }
 
 /** 운동할 때 입을 옷: 기능성 상의, 운동용 하의, 러닝화. 옷장에 없는 칸만 예시 상품을 붙인다. */

@@ -8,11 +8,15 @@ describe("loadAppData", () => {
   it("appends valid entries, drops invalid and duplicate ids, and replaces on reload", () => {
     loadAppData({}); // 테스트 픽스처까지 걷어 내고 코드 기본 목록만 남긴다
     const base = { l: LOOKS.length, c: CATALOG.length, b: BEAUTY.length };
-    expect(loadAppData({ looks: [look, look, { id: "bad" }, { ...look, id: LOOKS[0]!.id }], catalog: [product], beauty: "nope" })).toEqual({ looks: 1, beauty: 0, catalog: 1 });
+    const first = LOOKS[0]!;
+    expect(loadAppData({ looks: [look, look, { id: "bad" }, { ...look, id: first.id }], catalog: [product], beauty: "nope" })).toEqual({ looks: 2, beauty: 0, catalog: 1 });
     expect(LOOKS.length).toBe(base.l + 1);
+    // 같은 id의 기본 룩은 그 자리에서 갈아 끼우고, 다시 부르면 원래대로
+    expect(LOOKS[0]!.title).toBe("t");
     expect(CATALOG.at(-1)!.id).toBe("ms-1");
     loadAppData({ looks: [], catalog: [product] });
     expect(LOOKS.length).toBe(base.l);
+    expect(LOOKS[0]).toBe(first);
     expect(CATALOG.length).toBe(base.c + 1);
     expect(BEAUTY.length).toBe(base.b);
     loadAppData({});

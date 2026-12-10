@@ -28,6 +28,8 @@ export interface LookPiece {
   url?: string;
   /** 그 상품 사진 */
   image?: string;
+  /** 그 상품 가격 (원) */
+  price?: number;
 }
 
 export interface Look {

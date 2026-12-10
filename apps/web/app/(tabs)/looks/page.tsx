@@ -553,7 +553,9 @@ export default function LooksPage() {
                     <p className="truncate text-[13px] text-mute">
                       {p.item
                         ? `내 옷: ${p.item.name}${p.quality === "similar" ? " (비슷한 옷)" : ""}`
-                        : "옷장에 없음"}
+                        : p.piece.price
+                          ? `옷장에 없음 · ${p.piece.price.toLocaleString()}원`
+                          : "옷장에 없음"}
                     </p>
                   </div>
                   {!p.item && p.piece.url && (
@@ -618,7 +620,7 @@ export default function LooksPage() {
                 코디로 저장할 수 있어요.
                 {costs.get(openLook.look.id) ? (
                   <>
-                    {" "}무신사 상품 기준 <b className="text-ink tabular-nums">{costs.get(openLook.look.id)!.toLocaleString()}원</b>이면 돼요.
+                    {" "}골라 둔 상품으로 <b className="text-ink tabular-nums">{costs.get(openLook.look.id)!.toLocaleString()}원</b>이면 돼요.
                   </>
                 ) : null}
               </p>

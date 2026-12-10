@@ -83,6 +83,10 @@ describe("catalog", () => {
     expect(priced.length).toBeGreaterThan(partial.length / 2);
     for (const { m, c } of priced) expect(c!.products).toHaveLength(m.total - m.owned);
   });
+  it("uses the product picked for a look piece", () => {
+    const m = matchLook({ ...LOOKS[0]!, pieces: LOOKS[0]!.pieces.map((p) => ({ ...p, price: 10000 })) }, []);
+    expect(completeCost(m)).toEqual({ total: 10000 * m.total, products: [] });
+  });
   it("previews outfits made with several wished items", () => {
     const want = ["mock-loafers-brown", "mock-slacks-charcoal"].map((id) => CATALOG.find((p) => p.id === id)).filter((p) => !!p).map((p) => productToItem(p!, "w:" + p!.id, ""));
     expect(want.length).toBe(2);
