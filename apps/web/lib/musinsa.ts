@@ -2,6 +2,7 @@ import "server-only";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { searchCatalog, type Category } from "@mycodi/engine";
+import { serverAppData } from "./appdata-server";
 
 export type { Product, SearchResult } from "./shop-types";
 import { catalogToProduct, musinsaSearchUrl, type Product, type SearchResult } from "./shop-types";
@@ -16,7 +17,8 @@ export function mockEnabled(): boolean {
   return !mcpConfigured() && process.env.MUSINSA_MOCK !== "off";
 }
 
-function mockSearch(query: string, category?: Category): SearchResult {
+async function mockSearch(query: string, category?: Category): Promise<SearchResult> {
+  await serverAppData();
   const products = searchCatalog(query, { category, limit: 12 }).map(catalogToProduct);
   return { mode: "mock", query, searchUrl: musinsaSearchUrl(query), products };
 }

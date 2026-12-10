@@ -156,7 +156,7 @@ export function ProductDetail({ p, mock, onAdded, narrow, onOpenOther }: { p: Pr
     <div ref={root} className={`grid grid-cols-1 gap-5 ${narrow ? "" : "lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-7"}`}>
       <div className={narrow ? "" : "lg:sticky lg:top-0 lg:self-start"}>
         <ProductImage p={p} className={`mx-auto aspect-[4/5] w-full max-w-[200px] ${narrow ? "" : "lg:max-w-none"}`} />
-        {mock && <p className="mt-2 text-center text-[12px] text-mute">예시 상품</p>}
+        {mock && !p.catalog?.shop && <p className="mt-2 text-center text-[12px] text-mute">예시 상품</p>}
       </div>
 
       <div className="min-w-0 space-y-5">

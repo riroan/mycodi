@@ -5,8 +5,8 @@ import type { LookMatch } from "./looks";
 import type { Category, ColorKey, Formality, Item, Profile, Warmth } from "./types";
 
 /**
- * 무신사 MCP가 연결되기 전까지 쓰는 예시 상품 목록.
- * 브랜드·상품은 모두 지어낸 것이고 가격도 실제와 무관하다. 화면에는 "예시 상품"으로 표시한다.
+ * 옷 상품 목록. 코드에 든 건 지어낸 예시이고(화면에 "예시 상품"),
+ * 실제 상품(shop 있음)은 앱 데이터(JSON)에서 loadAppData로 뒤에 붙는다.
  */
 export interface CatalogProduct {
   id: string;
@@ -26,6 +26,10 @@ export interface CatalogProduct {
   /** 소재·핏 한 줄 */
   detail: string;
   tags?: string[];
+  /** 실제 상품 페이지 */
+  url?: string;
+  /** 실제 판매처 (없으면 지어낸 예시) */
+  shop?: "musinsa";
 }
 
 const BRANDS = ["어반노트", "모노웍스", "데일리폼", "브릭하우스", "코튼랩", "히든트랙", "노멀유닛", "그레이스케일", "웨더코드", "슬로우가먼트"];
@@ -159,15 +163,15 @@ export function searchCatalog(query: string, opts: { category?: Category; limit?
     .map((p) => {
       let s = 0;
       if (subs.includes(p.sub)) s += 3;
-      const c = p.colors[0]!;
-      if (colors.includes(c)) s += 2;
-      else if (colors.some((x) => family(x) === family(c))) s += 0.5;
+      // 실제 상품은 색이 여럿이라 하나라도 맞으면 된다
+      if (p.colors.some((c) => colors.includes(c))) s += 2;
+      else if (colors.some((x) => p.colors.some((c) => family(x) === family(c)))) s += 0.5;
       const text = `${p.brand} ${p.name} ${p.detail}`.toLowerCase();
       for (const w of words) if (text.includes(w)) s += 0.6;
       return { p, s };
     })
     .filter((x) => x.s > 0 || (!query.trim() && opts.category))
-    .sort((a, b) => b.s - a.s || b.p.reviews - a.p.reviews);
+    .sort((a, b) => b.s - a.s || Number(!!b.p.shop) - Number(!!a.p.shop) || b.p.reviews - a.p.reviews);
   return scored.slice(0, opts.limit ?? 12).map((x) => x.p);
 }
 

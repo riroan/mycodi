@@ -2,8 +2,7 @@ import type { CreamKind } from "./creams";
 import type { Active, SkinProduct, SkinType, Step } from "./groom";
 
 /**
- * 무신사 뷰티 MCP 연결 전까지 쓰는 예시 그루밍 제품.
- * 브랜드·제품·가격은 모두 지어낸 것이다. 화면에는 "예시 상품"으로 표시한다.
+ * 그루밍 제품. shop이 없는 건 지어낸 예시(화면에 "예시"로 표시), shop이 있는 건 실제 상품.
  */
 export type HairKind = "wax" | "pomade" | "curl" | "spray" | "powder";
 
@@ -44,6 +43,8 @@ export interface BeautyProduct {
   shape: BeautyShape;
   /** 용기 색 */
   tint: string;
+  /** 실제 판매처 (없으면 지어낸 예시) */
+  shop?: "oliveyoung";
 }
 
 const ALL: SkinType[] = ["dry", "oily", "combination", "sensitive", "normal"];
@@ -107,6 +108,7 @@ function hash(s: string): number {
   return h >>> 0;
 }
 
+/** 지어낸 예시. 실제 상품은 앱 데이터(JSON)에서 loadAppData로 뒤에 붙는다 */
 export const BEAUTY: BeautyProduct[] = SPECS.map((s) => {
   const id = `mockb-${hash(s.brand + s.name).toString(36)}`;
   const h = hash(id);
@@ -119,6 +121,7 @@ export const BEAUTY: BeautyProduct[] = SPECS.map((s) => {
     reviews: 120 + ((h >>> 9) % 9000),
   };
 });
+
 
 /** 이 단계에 쓸 예시 제품. 내 피부에 맞는 것부터. */
 export function beautyFor(step: Step, skin: SkinType): BeautyProduct[] {
@@ -140,7 +143,7 @@ const STYLE_KINDS: Record<string, HairKind[]> = {
 export function hairProductsFor(styleKey: string, thin = false): BeautyProduct[] {
   const kinds = [...(STYLE_KINDS[styleKey] ?? ["wax"])];
   if (thin && !kinds.includes("powder")) kinds.push("powder");
-  return kinds.map((k) => BEAUTY.find((p) => p.hair === k)!).filter(Boolean);
+  return kinds.map((k) => BEAUTY.filter((p) => p.hair === k).sort((a, b) => b.reviews - a.reviews)[0]!).filter(Boolean);
 }
 
 export function beautyToSkinProduct(p: BeautyProduct, id: string): SkinProduct {

@@ -105,7 +105,8 @@ const EXTRA: Omit<SkincareRecord, "id">[] = [
 ];
 
 export const SKINCARE_DB: SkincareRecord[] = [
-  ...BEAUTY.filter((p) => p.step).map((p) => ({
+  // 실제 상품은 전성분을 지어내지 않는다
+  ...BEAUTY.filter((p) => p.step && !p.shop).map((p) => ({
     id: p.id,
     brand: p.brand,
     name: p.name,

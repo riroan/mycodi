@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { CREAM_INFO, CREAM_KINDS, SKINCARE_DB, SKIN_LABEL, beautyToSkinProduct, creamPicks, creamProducts, type BeautyProduct, type CreamKind, type SkinType, type Weather } from "@mycodi/engine";
-import { BeautyList, MockNote } from "@/components/Beauty";
+import { BeautyList } from "@/components/Beauty";
 import { Card, Chip } from "@/components/ui";
 import { useToast } from "@/components/Toast";
 import { useSkinProducts } from "@/lib/data";
@@ -75,7 +75,6 @@ export function CreamCard({ skin, weather, className = "" }: { skin: SkinType; w
       </div>
 
       <div className="mt-3">
-        <MockNote />
         <BeautyList products={creamProducts(sel)} owned={owned} onAdd={info.face ? add : undefined} />
       </div>
     </Card>

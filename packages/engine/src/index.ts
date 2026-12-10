@@ -68,3 +68,4 @@ export * from "./hairline";
 export * from "./sweat";
 export * from "./dresscode";
 export * from "./hem";
+export * from "./appdata";

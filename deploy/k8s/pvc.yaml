@@ -1,0 +1,12 @@
+# 직접 모은 룩·상품 JSON (원본은 맥 ~/mycodi-data, git 밖). 앱이 요청마다 읽어서 파일만 바꾸면 재시작 없이 반영된다.
+# local-path라 control-plane 노드 디스크에 있다. PVC를 지우면 데이터도 지워지니 원본에서 다시 올린다.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mycodi-data
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 100Mi

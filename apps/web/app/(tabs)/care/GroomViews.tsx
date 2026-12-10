@@ -32,7 +32,7 @@ import {
 } from "@mycodi/engine";
 import { IngredientPanel } from "@/components/IngredientPanel";
 import { SalonCard } from "@/components/Salons";
-import { BeautyList, MockNote } from "@/components/Beauty";
+import { BeautyList } from "@/components/Beauty";
 import { CreamCard } from "@/components/CreamCard";
 import { HairArt } from "@/components/HairArt";
 import { SkinCondition } from "@/components/SkinCondition";
@@ -252,7 +252,6 @@ export function Skin() {
       <Sheet open={picking !== null} onClose={() => setPicking(null)} title={picking ? `${STEP_LABEL[picking]} 고르기` : ""}>
         {picking && (
           <>
-            <MockNote />
             <p className="mb-3 text-[14px]">
               <b>{SKIN_LABEL[skin]}</b> 피부에 맞는 것부터 보여 드려요.
             </p>

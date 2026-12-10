@@ -17,7 +17,8 @@ describe("scentFor", () => {
   });
   it("finds example products by family", () => {
     const p = fragrancesFor(["woody", "musk"]);
-    expect(p.length).toBe(2);
+    expect(p.every((x) => x.scent === "woody" || x.scent === "musk")).toBe(true);
+    expect(p.at(-1)!.scent).toBe("musk");
     expect(p[0]!.scent).toBe("woody");
   });
 });

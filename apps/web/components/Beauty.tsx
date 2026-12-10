@@ -75,7 +75,10 @@ export function BeautyList({ products, onAdd, owned = [], grid }: { products: Be
               <BeautyArt p={p} className="size-16" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-[12px] font-semibold">{p.brand}</p>
+              <p className="text-[12px] font-semibold">
+                {p.brand}
+                {!p.shop && <span className="ml-1.5 font-normal text-mute">예시</span>}
+              </p>
               <p className="truncate text-[15px] font-semibold">{p.name}</p>
               <PriceLine p={p} />
               <p className="truncate text-[12px] text-mute">{p.detail}</p>
@@ -83,8 +86,13 @@ export function BeautyList({ products, onAdd, owned = [], grid }: { products: Be
                 ★ {p.rating.toFixed(1)} · 후기 {p.reviews.toLocaleString()}
               </p>
               <div className="mt-2 flex gap-2">
-                <a href={musinsaSearchUrl(`남성 ${p.name}`)} target="_blank" rel="noreferrer" className="flex min-h-9 items-center rounded-xl bg-panel px-3 text-[13px] font-semibold">
-                  무신사
+                <a
+                  href={p.shop ? `https://www.oliveyoung.co.kr/store/search/getSearchMain.do?query=${encodeURIComponent(`${p.brand} ${p.name}`)}` : musinsaSearchUrl(`남성 ${p.name}`)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex min-h-9 items-center rounded-xl bg-panel px-3 text-[13px] font-semibold"
+                >
+                  {p.shop ? "올리브영" : "무신사"}
                 </a>
                 {onAdd && (
                   <button onClick={() => onAdd(p)} disabled={has} className="flex min-h-9 items-center rounded-xl bg-ink px-3 text-[13px] font-semibold text-bg disabled:bg-panel disabled:text-mute">
@@ -100,4 +108,3 @@ export function BeautyList({ products, onAdd, owned = [], grid }: { products: Be
   );
 }
 
-export const MockNote = () => <p className="mb-3 text-[12px] text-mute">예시 상품</p>;

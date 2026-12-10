@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { SCENT_LABEL, fragrancesFor, scentFor, type Tpo } from "@mycodi/engine";
-import { BeautyList, MockNote } from "@/components/Beauty";
+import { BeautyList } from "@/components/Beauty";
 import { Card } from "@/components/ui";
 
 /** 오늘 기온·자리에 맞는 향 계열과 뿌리는 양 */
@@ -37,7 +37,6 @@ export function ScentCard({ temp, tpo, humidity, className = "" }: { temp: numbe
       </div>
       {open && (
         <div className="mt-3">
-          <MockNote />
           <BeautyList products={fragrancesFor(s.families)} grid />
         </div>
       )}

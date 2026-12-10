@@ -34,7 +34,7 @@ export function musinsaSearchUrl(query: string): string {
   return `https://www.musinsa.com/search/goods?keyword=${encodeURIComponent(query)}`;
 }
 
-/** 예시 상품 → 화면용 상품. 실제 상품 페이지가 없어 무신사 검색 결과로 보낸다. */
+/** 카탈로그 상품 → 화면용 상품. 예시 상품은 실제 페이지가 없어 무신사 검색 결과로 보낸다. */
 export function catalogToProduct(p: CatalogProduct): Product {
   return {
     id: p.id,
@@ -44,7 +44,7 @@ export function catalogToProduct(p: CatalogProduct): Product {
     salePrice: p.salePrice,
     rating: p.rating,
     reviews: p.reviews,
-    url: musinsaSearchUrl(p.name.replace(/\s\S+$/, "")),
+    url: p.url ?? musinsaSearchUrl(p.name.replace(/\s\S+$/, "")),
     catalog: p,
   };
 }

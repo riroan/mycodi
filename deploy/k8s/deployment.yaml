@@ -5,7 +5,7 @@ metadata:
   labels:
     app: mycodi
 spec:
-  # 데이터는 휴대폰(IndexedDB)에만 있고 서버는 상태가 없어서 새 파드가 준비된 뒤 옛 파드를 내린다 (무중단)
+  # 사용자 데이터는 휴대폰(IndexedDB)에 있고, 서버의 /data(PVC)는 같은 노드라 RWO여도 새 파드가 함께 붙는다. 새 파드가 준비된 뒤 옛 파드를 내린다 (무중단)
   replicas: 1
   strategy:
     type: RollingUpdate
@@ -72,7 +72,13 @@ spec:
             # Next.js 캐시 쓰기용 (이미지 안은 읽기만)
             - name: next-cache
               mountPath: /app/apps/web/.next/cache
+            # 룩·상품 JSON (MYCODI_DATA_DIR 기본값 /data)
+            - name: data
+              mountPath: /data
       volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: mycodi-data
         - name: next-cache
           emptyDir:
             sizeLimit: 256Mi

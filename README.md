@@ -121,6 +121,8 @@ pnpm --filter @mycodi/web build && pnpm --filter @mycodi/web e2e   # 16개 화�
 - `MUSINSA_MCP_SEARCH_TOOL`: 검색 도구 이름 (비우면 이름에 `search`가 들어간 도구)
 - `MUSINSA_MCP_AUTH`: 서버가 요구하면 `Authorization` 헤더 값
 
+- `MYCODI_DATA_DIR`: 실제 룩·상품 JSON 폴더 (기본 `/data`). 아래 "앱 데이터" 참고
+
 예시 상품은 `packages/engine/src/catalog.ts`에 있는 가상 브랜드·가격의 상품 85개(옷)와 그루밍 제품 24개(`beauty.ts`)입니다. 검색(`/api/musinsa/search?q=&cat=`), 상품 상세(내 옷장과 입혀 보기, 더하면 늘어나는 조합 수), 찜(찜한 뒤 가격 변화와 60일 가격 그래프, "지금 사도 될까" 판단 — 예시 상품은 가상 세일 주기로 만든 예시 기록), 혜택가(회원 등급 할인 + 가장 많이 깎이는 쿠폰 한 장 + 적립 — 예시 등급·쿠폰, 등급은 상세에서 고름), 사이즈 후기(나와 비슷한 키·몸무게가 산 사이즈 — 예시 후기), 사이즈별 재고와 재입고 알림(품절 사이즈에 알림을 걸면 다시 들어온 날 오늘 화면에 표시 — 예시 재고), "샀어요, 옷장에 넣기"까지 실제 MCP와 같은 흐름으로 써 볼 수 있고, 화면에는 "예시 상품" 표시가 붙습니다. MCP를 연결하면 같은 화면이 실제 상품으로 바뀝니다.
 
 MCP 서버의 도구 목록은 `GET /api/musinsa/tools`로 확인할 수 있습니다. 응답 모양이 서버마다 달라 `normalizeProducts`가 상품명·가격·이미지 키를 이름으로 추정하므로, 실제 서버에 붙인 뒤 키 이름을 맞춰야 할 수 있습니다.
@@ -156,9 +158,23 @@ Actions 에서 `Deploy` 를 수동 실행하면서 예전 태그를 넣으면 �
 | Environment `production` secret | `KUBE_CONFIG` | 아래에서 만드는 kubeconfig 내용 (base64 아님) |
 | Variable (선택) | `K8S_NAMESPACE`, `K8S_DEPLOYMENT`, `K8S_CONTAINER` | 기본값 모두 `mycodi` |
 
+### 앱 데이터 (실제 룩·상품)
+
+직접 모은 룩과 실제 상품(무신사·올리브영)은 코드에 넣지 않고 `MYCODI_DATA_DIR` 폴더의 JSON으로 관리합니다. 원본은 git 밖에 두고, 클러스터에서는 PVC(`mycodi-data`)를 `/data`에 마운트합니다.
+
+- `looks.json`: 룩 (`Look[]`), `beauty.json`: 그루밍 제품 (`BeautyProduct[]`, `shop: "oliveyoung"`), `catalog.json`: 옷 상품 (`CatalogProduct[]`, `shop: "musinsa"`, `url`)
+- 서버는 요청마다 파일 수정 시각을 보고 바뀌었으면 다시 읽습니다(`/api/data`). 앱 재시작 없이 파일만 바꾸면 됩니다.
+- 휴대폰은 받아 둔 데이터로 바로 그리고 새 데이터는 뒤에서 받아 **다음 실행 때** 씁니다. 형식이 틀린 항목과 기본 데이터와 겹치는 id는 건너뜁니다.
+- 파일이 없으면 코드에 든 기본 룩·예시 상품만으로 동작합니다.
+
+```bash
+POD=$(kubectl -n mycodi get pod -l app=mycodi -o name | head -1)
+for f in looks beauty catalog; do kubectl -n mycodi cp ~/mycodi-data/$f.json ${POD#pod/}:/data/$f.json; done
+```
+
 ### 쿠버네티스 최초 설치
 
-매니페스트는 `deploy/k8s/` 에 있습니다. 사용자 데이터는 휴대폰(IndexedDB)에만 있어 서버는 상태가 없고, 환경 변수는 모두 선택입니다.
+매니페스트는 `deploy/k8s/` 에 있습니다. 사용자 데이터는 휴대폰(IndexedDB)에만 있고, 서버는 앱 데이터 JSON만 PVC에 둡니다. 환경 변수는 모두 선택입니다.
 
 ```bash
 # 1) 네임스페이스
