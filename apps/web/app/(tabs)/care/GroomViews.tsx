@@ -39,6 +39,7 @@ import { SkinCondition } from "@/components/SkinCondition";
 import { useToast } from "@/components/Toast";
 import { Button, Card, Field, Seg, Sheet, inputCls } from "@/components/ui";
 import { GlassesCard } from "@/components/GlassesCard";
+import { SunCard } from "@/components/SunCard";
 import { HairDayCard } from "@/components/HairDayCard";
 import { useHair, useProfile, useSkinProducts, useSkinType } from "@/lib/data";
 import { todayStr, uid } from "@/lib/store";
@@ -241,6 +242,7 @@ export function Skin() {
           })}
         </ul>
       </Card>
+      <SunCard weather={weather} />
       <CreamCard skin={skin} weather={weather} />
       <p className="text-[12px] text-mute">
         피부 질환이 의심되는 증상(심한 염증, 오래가는 발진)은 피부과 진료를
