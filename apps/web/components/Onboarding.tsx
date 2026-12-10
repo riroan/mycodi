@@ -1,10 +1,10 @@
 "use client";
 import { useState } from "react";
-import { TPO_LABEL, type Tpo } from "@mycodi/engine";
+import { GOAL_LABEL, TPO_LABEL, type Goal, type Tpo } from "@mycodi/engine";
 import { AppGlyph } from "./AppGlyph";
 import { Garment } from "./Garment";
-import { Button, Chip } from "./ui";
-import { useCloset, useOnboarded, useOutfits, useProfile } from "@/lib/data";
+import { Button, Chip, Seg, inputCls } from "./ui";
+import { useCloset, useOnboarded, useOutfits, useProfile, useWorkoutProfile } from "@/lib/data";
 
 const COLD = [
   { v: -2, label: "더위를 많이 타요", hint: "남들보다 한 겹 덜" },
@@ -41,6 +41,7 @@ function Option({ on, title, hint, onClick }: { on: boolean; title: string; hint
 export function Onboarding() {
   const [done, setDone, ready] = useOnboarded();
   const [p, setP] = useProfile();
+  const [wp, setWp] = useWorkoutProfile();
   const [, setCloset] = useCloset();
   const [, setOutfits] = useOutfits();
   const [step, setStep] = useState(0);
@@ -84,7 +85,7 @@ export function Onboarding() {
       <p className="mt-3 text-[15px] leading-relaxed text-mute">날씨와 일정에 맞는 코디를 내 옷장에서 골라 드려요. 피부·헤어·운동 루틴까지 한곳에서 관리해요.</p>
     </div>,
     <div key="1" className="flex-1">
-      <p className="text-[13px] font-semibold text-ac">1 / 3</p>
+      <p className="text-[13px] font-semibold text-ac">1 / 4</p>
       <h2 className="mt-1 text-[26px] font-bold leading-tight">더위와 추위, 어느 쪽이에요?</h2>
       <p className="mt-2 text-[14px] text-mute">같은 기온이라도 체감은 사람마다 달라요. 옷 두께를 고를 때 반영해요.</p>
       <div className="mt-6 space-y-2">
@@ -94,7 +95,7 @@ export function Onboarding() {
       </div>
     </div>,
     <div key="2" className="flex-1">
-      <p className="text-[13px] font-semibold text-ac">2 / 3</p>
+      <p className="text-[13px] font-semibold text-ac">2 / 4</p>
       <h2 className="mt-1 text-[26px] font-bold leading-tight">평소 어디에 입고 가요?</h2>
       <p className="mt-2 text-[14px] text-mute">출근 복장 기준에 맞춰 격식을 맞춰요.</p>
       <div className="mt-6 space-y-2">
@@ -111,8 +112,53 @@ export function Onboarding() {
         ))}
       </div>
     </div>,
+    <div key="g" className="flex-1">
+      <p className="text-[13px] font-semibold text-ac">3 / 4</p>
+      <h2 className="mt-1 text-[26px] font-bold leading-tight">몸 관리 목표는요?</h2>
+      <p className="mt-2 text-[14px] text-mute">운동 계획과 몸무게 변화 속도를 이 목표에 맞춰 봐 드려요.</p>
+      <div className="mt-6 space-y-2">
+        {(Object.keys(GOAL_LABEL) as Goal[]).map((g) => (
+          <Option
+            key={g}
+            on={wp.goal === g}
+            title={GOAL_LABEL[g]}
+            hint={g === "muscle" ? "무게를 조금씩 올리는 근력 위주" : g === "fatloss" ? "근력 + 마무리 유산소" : "가볍게 꾸준히, 인터벌 포함"}
+            onClick={() => setWp({ ...wp, goal: g })}
+          />
+        ))}
+      </div>
+      <p className="mb-2 mt-6 text-[13px] text-mute">일주일에 운동할 수 있는 날</p>
+      <Seg value={wp.daysPerWeek} options={[2, 3, 4, 5].map((n) => ({ v: n, label: `${n}일` }))} onChange={(daysPerWeek) => setWp({ ...wp, daysPerWeek })} />
+      <div className="mt-6 grid grid-cols-2 gap-2">
+        <label className="block">
+          <span className="mb-1 block text-[13px] text-mute">키 (cm, 선택)</span>
+          <input
+            inputMode="numeric"
+            className={inputCls}
+            value={p.height ?? ""}
+            onChange={(e) => {
+              const n = Number(e.target.value.replace(/[^0-9]/g, ""));
+              setP({ ...p, height: n > 0 ? n : undefined });
+            }}
+          />
+        </label>
+        <label className="block">
+          <span className="mb-1 block text-[13px] text-mute">몸무게 (kg, 선택)</span>
+          <input
+            inputMode="numeric"
+            className={inputCls}
+            value={p.weight ?? ""}
+            onChange={(e) => {
+              const n = Number(e.target.value.replace(/[^0-9]/g, ""));
+              setP({ ...p, weight: n > 0 ? n : undefined });
+            }}
+          />
+        </label>
+      </div>
+      <p className="mt-2 text-[12px] text-mute">사이즈 추천과 BMI 계산에만 쓰고, 이 기기 밖으로 나가지 않아요.</p>
+    </div>,
     <div key="3" className="flex-1">
-      <p className="text-[13px] font-semibold text-ac">3 / 3</p>
+      <p className="text-[13px] font-semibold text-ac">4 / 4</p>
       <h2 className="mt-1 text-[26px] font-bold leading-tight">옷장은 어떻게 시작할까요?</h2>
       <p className="mt-2 text-[14px] text-mute">예시 옷 17벌과 기본 코디 8개로 먼저 둘러보고, 내 옷을 등록하면서 하나씩 지워도 돼요.</p>
       <div className="mt-6 space-y-2">
@@ -147,7 +193,7 @@ export function Onboarding() {
               <span key={i} className={`h-1.5 rounded-full transition-all ${i === step ? "w-6 bg-ink" : i < step ? "w-1.5 bg-ink" : "w-1.5 bg-line"}`} />
             ))}
           </div>
-          {step < 3 && (
+          {step < 4 && (
             <button className="min-h-11 px-1 text-[14px] text-mute" onClick={() => setDone(true)}>
               건너뛰기
             </button>
@@ -156,7 +202,7 @@ export function Onboarding() {
         <div key={step} className="page-in flex flex-1 flex-col overflow-y-auto py-4">
           {steps[step]}
         </div>
-        {step < 3 && (
+        {step < 4 && (
           <div className="flex gap-2 pb-4 pt-2">
             {step > 0 && (
               <Button variant="ghost" className="w-24" onClick={() => setStep(step - 1)}>
