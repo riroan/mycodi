@@ -232,3 +232,26 @@ export function similarQuery(item: Pick<Item, "sub" | "colors" | "name">): strin
   const color = item.colors[0] ? COLORS[item.colors[0]].label : "";
   return `${color} ${kind}`.trim();
 }
+
+/**
+ * 이 상품과 함께 사면 좋은 다른 종류의 상품.
+ * 옷장 + 이 상품에 더했을 때 조합이 가장 많이 늘어나는 것을 카테고리별로 하나씩.
+ */
+export function pairWith(product: CatalogProduct, closet: Item[], profile: Profile, limit = 3): BudgetPick[] {
+  const base = [...closet, productToItem(product, "pair:self", "")];
+  const owned = (p: CatalogProduct) => base.some((i) => i.sub === p.sub && i.colors[0] === p.colors[0]);
+  const best = new Map<Category, BudgetPick & { score: number }>();
+  for (const p of CATALOG) {
+    if (p.category === product.category || owned(p)) continue;
+    if (Math.abs(p.formality - product.formality) > 1 || Math.abs(p.warmth - product.warmth) > 2) continue;
+    const imp = impactOf(productToItem(p, "pair:" + p.id, ""), base, profile);
+    const score = imp.combosAdded + imp.unblocks * 60;
+    if (score <= 0) continue;
+    const cur = best.get(p.category);
+    if (!cur || score > cur.score) best.set(p.category, { product: p, ...imp, score });
+  }
+  return [...best.values()]
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
+    .map(({ product, combosAdded, unblocks }) => ({ product, combosAdded, unblocks }));
+}

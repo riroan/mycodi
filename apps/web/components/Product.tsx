@@ -1,12 +1,12 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
-import { TPO_LABEL, impactOf, outfitItems, productToItem, tryOn } from "@mycodi/engine";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { TPO_LABEL, impactOf, outfitItems, pairWith, productToItem, tryOn } from "@mycodi/engine";
 import { Garment } from "./Garment";
 import { OutfitBoard, itemToPiece } from "./OutfitBoard";
 import { useToast } from "./Toast";
 import { Button } from "./ui";
 import { useCloset, useProfile, useWishProducts } from "@/lib/data";
-import type { Product, SearchResult } from "@/lib/shop-types";
+import { catalogToProduct, type Product, type SearchResult } from "@/lib/shop-types";
 import { todayStr, uid } from "@/lib/store";
 
 export const won = (n: number) => `${n.toLocaleString()}원`;
@@ -66,15 +66,21 @@ export function ProductCard({ p, onOpen, wished }: { p: Product; onOpen: () => v
 }
 
 /** 상품 상세: 내 옷장에 입혀 보기, 찜, 옷장에 넣기 */
-export function ProductDetail({ p, mock, onAdded, narrow }: { p: Product; mock?: boolean; onAdded?: () => void; narrow?: boolean }) {
+export function ProductDetail({ p, mock, onAdded, narrow, onOpenOther }: { p: Product; mock?: boolean; onAdded?: () => void; narrow?: boolean; onOpenOther?: (p: Product) => void }) {
   const [closet, setCloset] = useCloset();
   const [profile] = useProfile();
   const [wish, setWish] = useWishProducts();
   const toast = useToast();
+  const root = useRef<HTMLDivElement>(null);
+  // 다른 상품으로 넘어가면 시트 맨 위로
+  useEffect(() => {
+    root.current?.closest(".overflow-y-auto")?.scrollTo({ top: 0 });
+  }, [p.id]);
   const wished = wish.some((w) => w.id === p.id);
   const item = useMemo(() => (p.catalog ? productToItem(p.catalog, "try:" + p.id, todayStr()) : undefined), [p]);
   const fits = useMemo(() => (item ? tryOn(item, closet, profile) : []), [item, closet, profile]);
   const impact = useMemo(() => (item ? impactOf(item, closet, profile) : undefined), [item, closet, profile]);
+  const pairs = useMemo(() => (p.catalog && onOpenOther ? pairWith(p.catalog, closet, profile).map((x) => ({ ...x, p: catalogToProduct(x.product) })) : []), [p, closet, profile, onOpenOther]);
   const owned = closet.some((i) => i.source?.url === p.url && i.name === item?.name);
 
   function toggleWish() {
@@ -92,7 +98,7 @@ export function ProductDetail({ p, mock, onAdded, narrow }: { p: Product; mock?:
   }
 
   return (
-    <div className={`grid grid-cols-1 gap-5 ${narrow ? "" : "lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-7"}`}>
+    <div ref={root} className={`grid grid-cols-1 gap-5 ${narrow ? "" : "lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-7"}`}>
       <div className={narrow ? "" : "lg:sticky lg:top-0 lg:self-start"}>
         <ProductImage p={p} className={`mx-auto aspect-[4/5] w-full max-w-[200px] ${narrow ? "" : "lg:max-w-none"}`} />
         {mock && <p className="mt-2 text-center text-[12px] text-mute">예시 상품이에요. 무신사 연결 전까지 보여 주는 가상 데이터입니다.</p>}
@@ -149,6 +155,20 @@ export function ProductDetail({ p, mock, onAdded, narrow }: { p: Product; mock?:
         )}
         {item && fits.length === 0 && <p className="rounded-2xl bg-panel p-3 text-[13px] text-mute">지금 옷장에는 이 옷과 맞는 조합이 없어요. 함께 입을 옷이 더 필요해요.</p>}
 
+        {pairs.length > 0 && (
+          <section>
+            <h4 className="mb-2 font-bold">같이 사면 좋은 상품</h4>
+            <ul className="grid grid-cols-3 gap-2.5">
+              {pairs.map((x) => (
+                <li key={x.p.id} className="min-w-0">
+                  <ProductCard p={x.p} onOpen={() => onOpenOther?.(x.p)} />
+                  <p className="text-[11px] font-semibold text-ac tabular-nums">같이 사면 +{x.combosAdded} 더</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         <div className="space-y-2">
           <div className="flex gap-2">
             <a href={p.url} target="_blank" rel="noreferrer" className="flex min-h-12 flex-1 items-center justify-center rounded-2xl bg-ink text-[15px] font-semibold text-bg">
@@ -194,7 +214,7 @@ export function ShopPanel({ query, title, category, onBack, narrow }: { query: s
         {sel ? "목록으로" : "돌아가기"}
       </button>
       {sel ? (
-        <ProductDetail key={sel.id} p={sel} mock={res?.mode === "mock"} onAdded={onBack} narrow={narrow} />
+        <ProductDetail key={sel.id} p={sel} mock={res?.mode === "mock"} onAdded={onBack} narrow={narrow} onOpenOther={setSel} />
       ) : (
         <>
           <h3 className="text-[18px] font-bold">{title}</h3>

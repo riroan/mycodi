@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CATALOG, DEFAULT_PROFILE, impactOf, productToItem, sampleCloset, searchCatalog, tryOn, budgetPlan, finalPrice, similarQuery } from "./index";
+import { CATALOG, DEFAULT_PROFILE, impactOf, productToItem, sampleCloset, searchCatalog, tryOn, budgetPlan, finalPrice, similarQuery, pairWith } from "./index";
 
 describe("catalog", () => {
   it("예시 상품은 id가 겹치지 않고 할인가는 정가보다 싸다", () => {
@@ -52,5 +52,15 @@ describe("catalog", () => {
       expect(r.length, item.name).toBeGreaterThan(0);
       expect(r[0]!.category).toBe(item.category);
     }
+  });
+  it("suggests items of other categories to buy together", () => {
+    const coat = CATALOG.find((p) => p.sub === "coat")!;
+    const t = performance.now();
+    const r = pairWith(coat, sampleCloset(), DEFAULT_PROFILE);
+    const ms = performance.now() - t;
+    expect(r.length).toBeGreaterThan(0);
+    expect(r.every((x) => x.product.category !== "outer")).toBe(true);
+    expect(new Set(r.map((x) => x.product.category)).size).toBe(r.length);
+    console.log("pairWith", Math.round(ms), "ms", r.map((x) => x.product.name));
   });
 });

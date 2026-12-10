@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { budgetPlan, findGaps, type BudgetPick, type Category, type Gap, type Item, type Profile } from "@mycodi/engine";
+import { budgetPlan, findGaps, impactOf, productToItem, type BudgetPick, type Category, type Gap, type Item, type Profile } from "@mycodi/engine";
 import { Garment } from "@/components/Garment";
 import { ProductCard, ProductDetail, discountOf, won } from "@/components/Product";
 import { Button, Card, Chip, Empty, Page, Seg, Sheet, inputCls } from "@/components/ui";
@@ -292,6 +292,13 @@ export default function ShopPage() {
   const gaps = useMemo(() => (ready ? findGaps(closet, profile, 6) : []), [closet, profile, ready]);
   const wishIds = useMemo(() => new Set(wish.map((w) => w.id)), [wish]);
   const wishTotal = wish.reduce((s, p) => s + (p.salePrice ?? p.price ?? 0), 0);
+  // 찜한 상품을 내 옷장과의 궁합(늘어나는 조합 수) 순으로
+  const wishRanked = useMemo(() => {
+    if (tab !== "wish" || !ready) return wish.map((p) => ({ p, add: undefined as number | undefined }));
+    return wish
+      .map((p) => ({ p, add: p.catalog ? impactOf(productToItem(p.catalog, "w:" + p.id, ""), closet, profile).combosAdded : undefined }))
+      .sort((a, b) => (b.add ?? -1) - (a.add ?? -1));
+  }, [wish, closet, profile, tab, ready]);
 
   function markOwned(g: Gap) {
     const e = g.essential;
@@ -351,12 +358,17 @@ export default function ShopPage() {
                 <p className="text-[13px] text-mute">찜한 {wish.length}개 모두 사면</p>
                 <p className="text-[22px] font-bold tabular-nums">{won(wishTotal)}</p>
               </div>
-              <p className="max-w-[12rem] text-right text-[12px] text-mute">상품을 눌러 내 옷장과 맞춰 보고, 산 옷은 바로 옷장에 넣을 수 있어요.</p>
+              <p className="max-w-[12rem] text-right text-[12px] text-mute">내 옷장과 잘 맞는 순서예요. 산 옷은 상품을 눌러 바로 옷장에 넣을 수 있어요.</p>
             </Card>
             <ul className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-              {wish.map((p) => (
+              {wishRanked.map(({ p, add }, i) => (
                 <li key={p.id} className="min-w-0">
                   <ProductCard p={p} wished onOpen={() => openP(p, !!p.catalog)} />
+                  {add !== undefined && (
+                    <p className="mt-0.5 text-[12px] font-semibold tabular-nums text-ac">
+                      {i === 0 && wishRanked.length > 1 ? "먼저 사기 좋아요 · " : ""}조합 +{add}
+                    </p>
+                  )}
                 </li>
               ))}
             </ul>
@@ -364,7 +376,7 @@ export default function ShopPage() {
         ))}
 
       <Sheet wide open={open !== null} onClose={() => setOpen(null)} title="상품 정보">
-        {open && <ProductDetail key={open.p.id} p={open.p} mock={open.mock} onAdded={() => setOpen(null)} />}
+        {open && <ProductDetail key={open.p.id} p={open.p} mock={open.mock} onAdded={() => setOpen(null)} onOpenOther={(p) => setOpen({ p, mock: true })} />}
       </Sheet>
     </Page>
   );
