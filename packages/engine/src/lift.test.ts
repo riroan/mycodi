@@ -67,3 +67,13 @@ describe("lift", () => {
     expect(liftStats(log, "2026-12-01", "2026-12-07")).toEqual({ days: 2, sets: 3, volume: 1225 });
   });
 });
+
+import { restFor } from "./lift";
+describe("restFor", () => {
+  it("목표와 종목에 따라", () => {
+    expect(restFor("스쿼트", "muscle")).toBe(120);
+    expect(restFor("덤벨 컬", "muscle")).toBe(90);
+    expect(restFor("푸시업", "fatloss")).toBe(60);
+    expect(restFor("플랭크", "muscle")).toBe(45);
+  });
+});

@@ -223,3 +223,12 @@ export function liftStats(log: LiftLog, from: string, to: string): { days: numbe
   }
   return { days, sets, volume: vol };
 }
+
+/** 세트 사이 권장 휴식 (초) — 큰 하체·복합 운동은 30초 더 */
+export function restFor(name: string, goal: "muscle" | "fatloss" | "fitness"): number {
+  const base = goal === "muscle" ? 90 : 60;
+  const kind = liftKind(name);
+  if (kind === "time") return 45;
+  const heavy = LOWER.some((k) => name.includes(k)) || name.includes("벤치") || name.includes("로우") || name.includes("오버헤드");
+  return heavy && kind === "weight" ? base + 30 : base;
+}

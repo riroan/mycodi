@@ -9,6 +9,7 @@ import {
   liftStats,
   nextTarget,
   prsOn,
+  restFor,
   mondayIndex,
   weeklyPlan,
   workoutKit,
@@ -21,6 +22,7 @@ import { CareNav } from "@/components/CareNav";
 import { Button, Card, Page, Seg, Sheet } from "@/components/ui";
 import { useCloset, useLiftLog, useWorkoutLog, useWorkoutProfile } from "@/lib/data";
 import { LiftSheet } from "@/components/LiftSheet";
+import { RestTimer, type Rest } from "@/components/RestTimer";
 import { useToast } from "@/components/Toast";
 import { todayStr } from "@/lib/store";
 
@@ -40,6 +42,7 @@ export default function WorkoutPage() {
   const [log, setLog] = useWorkoutLog();
   const [lifts, setLifts] = useLiftLog();
   const [lift, setLift] = useState<string | null>(null);
+  const [rest, setRest] = useState<Rest | null>(null);
   const toast = useToast();
   const [settings, setSettings] = useState(false);
   const [closet] = useCloset();
@@ -355,6 +358,7 @@ export default function WorkoutPage() {
           </Button>
         </div>
       </Sheet>
+      {lift === null && <RestTimer floating rest={rest} onChange={setRest} onOpen={() => rest?.name && setLift(rest.name)} />}
       <Sheet open={lift !== null} onClose={closeLift} title={lift ?? ""}>
         {lift && liftPlan && (
           <LiftSheet
@@ -365,6 +369,9 @@ export default function WorkoutPage() {
             log={lifts}
             setLog={setLifts}
             onPR={(t) => toast(t)}
+            rest={rest}
+            onRest={setRest}
+            restSec={restFor(lift, wp.goal)}
           />
         )}
       </Sheet>

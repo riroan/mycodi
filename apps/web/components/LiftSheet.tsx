@@ -12,6 +12,7 @@ import {
   type SetEntry,
 } from "@mycodi/engine";
 import { Button } from "@/components/ui";
+import { RestTimer, type Rest } from "@/components/RestTimer";
 
 const TONE: Record<string, { icon: string; cls: string }> = {
   up: { icon: "M12 19V5M5 12l7-7 7 7", cls: "bg-acbg text-ac" },
@@ -71,6 +72,9 @@ export function LiftSheet({
   log,
   setLog,
   onPR,
+  rest = null,
+  onRest,
+  restSec,
 }: {
   name: string;
   plan: { sets: number; reps: string };
@@ -78,6 +82,10 @@ export function LiftSheet({
   log: LiftLog;
   setLog: (fn: (l: LiftLog) => LiftLog) => void;
   onPR?: (text: string) => void;
+  rest?: Rest | null;
+  onRest?: (r: Rest | null) => void;
+  /** 세트를 기록하면 시작할 휴식 시간 (초) */
+  restSec?: number;
 }) {
   const kind = liftKind(name);
   const target = useMemo(() => nextTarget(log, name, plan, date), [log, name, plan, date]);
@@ -106,6 +114,7 @@ export function LiftSheet({
     const before = prsOn(log, date).some((p) => p.name === name);
     if (!before && onPR && prsOn(withSet(log), date).some((p) => p.name === name)) onPR(`${name} 최고 기록 경신!`);
     setLog(withSet);
+    if (onRest && restSec) onRest({ end: Date.now() + restSec * 1000, total: restSec, name });
   }
 
   function remove(i: number) {
@@ -136,6 +145,12 @@ export function LiftSheet({
           )}
         </div>
       </div>
+
+      {onRest && rest && (
+        <div className="mt-3">
+          <RestTimer rest={rest} onChange={onRest} />
+        </div>
+      )}
 
       <div className="mt-4 flex flex-col gap-3 sm:flex-row">
         {kind === "weight" && <Stepper label="무게" value={w} step={stepFor(name)} unit="kg" onChange={setW} />}
