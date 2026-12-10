@@ -8,6 +8,8 @@ export interface WorkoutProfile {
   daysPerWeek: number;
   place: Place;
   level: "beginner" | "intermediate";
+  /** 운동할 요일 (0=월). 개수가 daysPerWeek와 같을 때만 쓰고, 아니면 고르게 배치 */
+  weekdays?: number[];
   /** 계획 종목 → 바꿔서 할 종목 */
   swaps?: Record<string, string>;
 }
@@ -84,8 +86,10 @@ export function weeklyPlan(p: WorkoutProfile): Session[] {
   const reps = p.goal === "muscle" ? "8~12" : p.goal === "fatloss" ? "12~15" : "10";
   const cardio =
     p.goal === "fatloss" ? "마무리 유산소 25분 (빠르게 걷기·사이클, 대화 가능한 강도)" : p.goal === "fitness" ? "인터벌 10분 (30초 빠르게 / 60초 천천히)" : undefined;
+  const custom = p.weekdays && new Set(p.weekdays).size === days && p.weekdays.every((d) => d >= 0 && d <= 6) ? [...new Set(p.weekdays)].sort((a, b) => a - b) : undefined;
+  const slots = custom ?? DAYS[days]!;
   return blocks.map((b, i) => ({
-    weekday: DAYS[days]![i]!,
+    weekday: slots[i]!,
     title: TITLE[b],
     exercises: LIB[p.place][b].map((base) => {
       const name = p.swaps?.[base] ?? base;

@@ -128,3 +128,14 @@ describe("planWeek", () => {
     for (let i = 1; i < plan.length; i++) expect(plan[i]!.pick!.bottom.id).not.toBe(plan[i - 1]!.pick!.bottom.id);
   });
 });
+
+describe("weeklyPlan weekdays", () => {
+  it("uses chosen weekdays when the count matches", async () => {
+    const { weeklyPlan } = await import("./workout");
+    const base = { goal: "muscle" as const, daysPerWeek: 3, place: "gym" as const, level: "beginner" as const };
+    expect(weeklyPlan(base).map((s) => s.weekday)).toEqual([0, 2, 4]);
+    expect(weeklyPlan({ ...base, weekdays: [6, 1, 3] }).map((s) => s.weekday)).toEqual([1, 3, 6]);
+    // 개수가 안 맞으면 기본 배치
+    expect(weeklyPlan({ ...base, weekdays: [1, 3] }).map((s) => s.weekday)).toEqual([0, 2, 4]);
+  });
+});

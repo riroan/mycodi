@@ -362,8 +362,29 @@ export default function WorkoutPage() {
             <Seg
               value={wp.daysPerWeek}
               options={[2, 3, 4, 5, 6].map((n) => ({ v: n, label: `${n}일` }))}
-              onChange={(daysPerWeek) => setWp({ ...wp, daysPerWeek })}
+              onChange={(daysPerWeek) => setWp({ ...wp, daysPerWeek, weekdays: undefined })}
             />
+            <div className="mt-2 grid grid-cols-7 gap-1" role="group" aria-label="운동할 요일">
+              {WEEKDAY.map((w, i) => {
+                const on = plan.some((p) => p.weekday === i);
+                return (
+                  <button
+                    key={w}
+                    aria-pressed={on}
+                    onClick={() => {
+                      const cur = plan.map((p) => p.weekday);
+                      const next = on ? cur.filter((d) => d !== i) : [...cur, i];
+                      if (next.length < 2 || next.length > 6) return toast(next.length < 2 ? "최소 이틀은 골라 주세요" : "하루는 쉬는 날로 남겨 두세요");
+                      setWp({ ...wp, weekdays: next.sort((a, b) => a - b), daysPerWeek: next.length });
+                    }}
+                    className={`min-h-10 rounded-xl text-[14px] ${on ? "bg-ink font-semibold text-bg" : "bg-panel text-mute"}`}
+                  >
+                    {w}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="mt-1 text-[12px] text-mute">요일을 눌러 바꿀 수 있어요. 주 3일 이하면 전신 운동이라 하루씩 띄우는 게 회복에 좋아요.</p>
           </div>
           <Seg
             value={wp.place}
