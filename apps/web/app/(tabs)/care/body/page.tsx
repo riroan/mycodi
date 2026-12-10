@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import { GOAL_LABEL, bmiLabel, bodyTrend, type BodyEntry } from "@mycodi/engine";
+import { GOAL_LABEL, bmiLabel, bodyTrend, latestWeight, recompSummary, sampleComposition, type BodyEntry } from "@mycodi/engine";
 import { CareNav } from "@/components/CareNav";
 import { useToast } from "@/components/Toast";
 import { TrendChart } from "@/components/TrendChart";
@@ -11,8 +11,9 @@ import { Button, Card, Empty, Field, Page, Seg, inputCls } from "@/components/ui
 import { useBodyLog, useProfile, useWorkoutProfile } from "@/lib/data";
 import { addDays, todayStr } from "@/lib/store";
 
-type Metric = "weight" | "waist";
-const UNIT: Record<Metric, string> = { weight: "kg", waist: "cm" };
+type Metric = "weight" | "waist" | "muscle" | "fat";
+const UNIT: Record<Metric, string> = { weight: "kg", waist: "cm", muscle: "kg", fat: "%" };
+const NAME: Record<Metric, string> = { weight: "몸무게", waist: "허리둘레", muscle: "골격근량", fat: "체지방률" };
 const RANGES = [
   { v: 30, label: "30일" },
   { v: 90, label: "90일" },
@@ -37,11 +38,15 @@ export default function BodyPage() {
   const [metric, setMetric] = useState<Metric>("weight");
   const [range, setRange] = useState<30 | 90 | 0>(30);
   const [date, setDate] = useState(today);
-  const [draft, setDraft] = useState<{ weight: string; waist: string } | null>(null);
+  const [draft, setDraft] = useState<{ weight: string; waist: string; muscle: string; fat: string } | null>(null);
+  const [comp, setComp] = useState(false);
 
   // 입력칸: 고른 날짜의 기록을 보여 주고, 사용자가 고치면 draft로
   const cur = log[date] ?? {};
-  const form = draft ?? { weight: cur.weight?.toString() ?? "", waist: cur.waist?.toString() ?? "" };
+  const form = draft ?? { weight: cur.weight?.toString() ?? "", waist: cur.waist?.toString() ?? "", muscle: cur.muscle?.toString() ?? "", fat: cur.fat?.toString() ?? "" };
+  const showComp = comp || cur.muscle !== undefined || cur.fat !== undefined;
+  const hasComp = useMemo(() => Object.values(log).some((e) => e.muscle !== undefined || e.fat !== undefined), [log]);
+  const recomp = useMemo(() => recompSummary(log, today), [log, today]);
 
   const trend = useMemo(() => bodyTrend(log, metric, today, { goal: wp.goal, height: profile.height }), [log, metric, today, wp.goal, profile.height]);
   const shown = useMemo(() => (range ? trend.points.filter((p) => p.date > addDays(today, -range)) : trend.points), [trend, range, today]);
@@ -53,7 +58,11 @@ export default function BodyPage() {
     const e: BodyEntry = {};
     if (w > 20 && w < 300) e.weight = Math.round(w * 10) / 10;
     if (c > 40 && c < 200) e.waist = Math.round(c * 10) / 10;
-    if (!e.weight && !e.waist) return toast("몸무게나 허리둘레를 넣어 주세요");
+    const m = parseFloat(form.muscle);
+    const f = parseFloat(form.fat);
+    if (m > 10 && m < 80) e.muscle = Math.round(m * 10) / 10;
+    if (f > 2 && f < 60) e.fat = Math.round(f * 10) / 10;
+    if (!e.weight && !e.waist && !e.muscle && !e.fat) return toast("몸무게나 허리둘레를 넣어 주세요");
     const prev = log[date];
     setLog((l) => ({ ...l, [date]: e }));
     // 가장 최근 기록이면 내 정보의 몸무게도 맞춘다 (사이즈 추천에 쓰임)
@@ -83,6 +92,8 @@ export default function BodyPage() {
   }
 
   const latest = trend.latest;
+  // 체성분은 띄엄띄엄 재니 평균 대신 마지막 측정값
+  const comps = metric === "muscle" || metric === "fat";
   const tone = trend.verdict ? TONE[trend.verdict.tone] : undefined;
 
   return (
@@ -98,6 +109,33 @@ export default function BodyPage() {
               <input className={inputCls} inputMode="decimal" placeholder="82" value={form.waist} onChange={(e) => setDraft({ ...form, waist: e.target.value })} />
             </Field>
           </div>
+          {showComp ? (
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <Field label="골격근량 (kg)">
+                <input className={inputCls} inputMode="decimal" placeholder="33.5" value={form.muscle} onChange={(e) => setDraft({ ...form, muscle: e.target.value })} />
+              </Field>
+              <Field label="체지방률 (%)">
+                <input className={inputCls} inputMode="decimal" placeholder="18.2" value={form.fat} onChange={(e) => setDraft({ ...form, fat: e.target.value })} />
+              </Field>
+              <button
+                type="button"
+                className="col-span-2 min-h-10 rounded-xl border border-dashed border-line text-[13px] text-mute"
+                onClick={() => {
+                  const w = parseFloat(form.weight) || latestWeight(log, profile.weight);
+                  if (!w || !profile.height) return toast("몸무게와 내 정보의 키가 있어야 불러올 수 있어요");
+                  const c = sampleComposition(w, profile.height, date);
+                  setDraft({ ...form, weight: form.weight || String(w), muscle: String(c.muscle), fat: String(c.fat) });
+                  toast("예시 체성분을 채웠어요. 실제 측정값으로 고쳐 넣어도 돼요");
+                }}
+              >
+                체성분계에서 불러오기 (예시)
+              </button>
+            </div>
+          ) : (
+            <button type="button" className="mt-2 min-h-10 text-[13px] font-semibold text-ac" onClick={() => setComp(true)}>
+              + 골격근량·체지방률도 넣기
+            </button>
+          )}
           <div className="mt-2 flex items-end gap-2">
             <Field label="날짜">
               <input
@@ -119,13 +157,22 @@ export default function BodyPage() {
         </Card>
 
         <Card>
-          <Seg value={metric} onChange={setMetric} options={[{ v: "weight", label: "몸무게" }, { v: "waist", label: "허리" }]} />
+          <Seg
+            value={metric}
+            onChange={setMetric}
+            options={[
+              { v: "weight", label: "몸무게" },
+              { v: "waist", label: "허리" },
+              { v: "muscle", label: "골격근" },
+              { v: "fat", label: "체지방" },
+            ]}
+          />
           {latest ? (
             <div className="mt-4 grid grid-cols-3 gap-2">
               <div>
-                <p className="text-[12px] text-mute">최근 7일 평균</p>
+                <p className="text-[12px] text-mute">{comps ? "최근 측정" : "최근 7일 평균"}</p>
                 <p className="text-[26px] font-bold tabular-nums leading-tight">
-                  {latest.smooth}
+                  {comps ? latest.value : latest.smooth}
                   <span className="text-[14px] font-semibold text-mute">{UNIT[metric]}</span>
                 </p>
               </div>
@@ -153,12 +200,13 @@ export default function BodyPage() {
               </span>
             </p>
           )}
+          {(metric === "muscle" || metric === "fat") && recomp && <p className="mt-2 text-[13px]">{recomp}</p>}
           {metric === "weight" && !profile.height && latest && <p className="mt-2 text-[12px] text-mute">내 정보에 키를 넣으면 BMI도 보여 드려요.</p>}
         </Card>
 
         <Card className="lg:col-span-2">
           <div className="mb-3 flex items-center justify-between gap-2">
-            <h2 className="text-[17px] font-bold">{metric === "weight" ? "몸무게" : "허리둘레"} 추이</h2>
+            <h2 className="text-[17px] font-bold">{NAME[metric]} 추이</h2>
             <div className="flex gap-1 text-[13px]" role="group" aria-label="기간">
               {RANGES.map((r) => (
                 <button key={r.v} onClick={() => setRange(r.v)} aria-pressed={range === r.v} className={`min-h-8 rounded-full px-2.5 ${range === r.v ? "bg-ink font-semibold text-bg" : "text-mute hover:bg-panel"}`}>
@@ -168,9 +216,9 @@ export default function BodyPage() {
             </div>
           </div>
           {shown.length ? (
-            <TrendChart points={shown} unit={UNIT[metric]} label={metric === "weight" ? "몸무게" : "허리둘레"} />
+            <TrendChart points={shown} unit={UNIT[metric]} label={NAME[metric]} />
           ) : (
-            <Empty title="아직 기록이 없어요" body={`${range ? `최근 ${range}일 동안 ` : ""}${metric === "weight" ? "몸무게" : "허리둘레"} 기록이 없어요. 위에서 오늘 것부터 넣어 보세요.`} />
+            <Empty title="아직 기록이 없어요" body={`${range ? `최근 ${range}일 동안 ` : ""}${NAME[metric]} 기록이 없어요. 위에서 오늘 것부터 넣어 보세요.`} />
           )}
         </Card>
 
@@ -187,6 +235,7 @@ export default function BodyPage() {
                   <th className="py-2 font-normal">날짜</th>
                   <th className="py-2 text-right font-normal">몸무게</th>
                   <th className="py-2 text-right font-normal">허리</th>
+                  {hasComp && <th className="py-2 text-right font-normal">근육·지방</th>}
                   <th className="w-14"><span className="sr-only">지우기</span></th>
                 </tr>
               </thead>
@@ -207,6 +256,7 @@ export default function BodyPage() {
                     </td>
                     <td className="py-2 text-right tabular-nums">{e.weight ? `${e.weight}kg` : "—"}</td>
                     <td className="py-2 text-right tabular-nums">{e.waist ? `${e.waist}cm` : "—"}</td>
+                    {hasComp && <td className="py-2 text-right tabular-nums">{e.muscle !== undefined || e.fat !== undefined ? `${e.muscle ?? "—"}kg · ${e.fat ?? "—"}%` : "—"}</td>}
                     <td className="py-2 text-right">
                       <button className="min-h-9 px-1 text-[13px] text-mute" onClick={() => remove(d)}>
                         지우기

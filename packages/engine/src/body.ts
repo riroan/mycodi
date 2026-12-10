@@ -1,9 +1,13 @@
 import type { Goal } from "./workout";
 
-/** 하루 몸 기록. 몸무게(kg)와 허리둘레(cm)는 둘 중 하나만 있어도 된다. */
+/** 하루 몸 기록. 하나만 있어도 된다. */
 export interface BodyEntry {
   weight?: number;
   waist?: number;
+  /** 골격근량 kg (체성분계) */
+  muscle?: number;
+  /** 체지방률 % (체성분계) */
+  fat?: number;
 }
 
 export type BodyLog = Record<string, BodyEntry>;
@@ -62,6 +66,12 @@ export function bodyTrend(log: BodyLog, key: keyof BodyEntry, today: string, opt
     if (opts.height) out.bmi = round1(latest.value / (opts.height / 100) ** 2);
     if (out.weekChange !== undefined) out.weeklyPct = Math.round((out.weekChange / (prev7 ?? latest.value)) * 100 * 100) / 100;
     out.verdict = verdictFor(out, opts.goal);
+  } else if (key === "muscle" || key === "fat") {
+    // 체성분은 2~4주에 한 번 재는 경우가 많아 처음과 비교
+    const d = out.totalChange;
+    if (d === undefined) out.verdict = { tone: "info", text: "두 번째 측정부터 변화를 보여 드려요" };
+    else if (key === "muscle") out.verdict = d >= 0.3 ? { tone: "good", text: `처음보다 골격근 ${d}kg 늘었어요` } : d <= -0.3 ? { tone: "off", text: `처음보다 골격근 ${Math.abs(d)}kg 줄었어요. 단백질과 하체 운동을 챙겨요` } : { tone: "info", text: "골격근량은 그대로예요" };
+    else out.verdict = d <= -0.5 ? { tone: "good", text: `처음보다 체지방률 ${Math.abs(d)}%p 내려갔어요` } : d >= 0.5 ? { tone: "off", text: `처음보다 체지방률 ${d}%p 올라갔어요` } : { tone: "info", text: "체지방률은 그대로예요" };
   } else if (out.weekChange !== undefined) {
     out.verdict =
       out.weekChange <= -0.3
@@ -99,4 +109,38 @@ function verdictFor(tr: BodyTrend, goal?: Goal): BodyTrend["verdict"] {
 /** BMI 구간 (대한비만학회 기준) */
 export function bmiLabel(bmi: number): string {
   return bmi < 18.5 ? "저체중" : bmi < 23 ? "정상" : bmi < 25 ? "비만 전 단계" : bmi < 30 ? "1단계 비만" : "2단계 이상 비만";
+}
+
+function hashStr(s: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+
+/**
+ * 예시 체성분 측정값. 체성분계 연동(블루투스·인바디 앱) API가 없어 키·몸무게로 어림한다.
+ * 체지방률은 BMI 기반 추정식(성인 남성)에 측정마다 조금씩 흔들림을 준다.
+ */
+export function sampleComposition(weight: number, height: number, date: string, age = 30): { muscle: number; fat: number } {
+  const bmi = weight / (height / 100) ** 2;
+  const jitter = ((hashStr(date) % 11) - 5) / 10; // -0.5 ~ +0.5
+  const fat = Math.min(40, Math.max(6, 1.2 * bmi + 0.23 * age - 16.2 + jitter));
+  const lean = weight * (1 - fat / 100);
+  return { muscle: round1(lean * 0.56 + jitter / 5), fat: round1(fat) };
+}
+
+/** 몸무게 변화를 근육·지방으로 나눠 본 한 줄 (처음 체성분 기록과 비교) */
+export function recompSummary(log: BodyLog, today: string): string | undefined {
+  const rows = Object.entries(log)
+    .filter(([d, e]) => d <= today && e.weight && e.fat !== undefined && e.muscle !== undefined)
+    .sort((a, b) => a[0].localeCompare(b[0]));
+  if (rows.length < 2) return undefined;
+  const [, a] = rows[0]!;
+  const [, b] = rows.at(-1)!;
+  const fatKg = (e: BodyEntry) => (e.weight! * e.fat!) / 100;
+  const dm = round1(b.muscle! - a.muscle!);
+  const df = round1(fatKg(b) - fatKg(a));
+  const s = (n: number) => (n > 0 ? `+${n}` : `${n}`);
+  const tail = dm > 0 && df < 0 ? "근육은 늘고 지방은 빠지는 중이에요" : dm < 0 && df > 0 ? "근육은 줄고 지방이 늘었어요" : df < 0 ? "주로 지방이 빠졌어요" : dm > 0 ? "근육이 늘었어요" : "큰 변화는 없어요";
+  return `처음 측정보다 골격근 ${s(dm)}kg, 체지방 ${s(df)}kg · ${tail}`;
 }
