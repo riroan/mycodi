@@ -1,5 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
+import { FormGuideBox } from "./FormGuide";
 import {
   alternativesFor,
   fmtKg,
@@ -186,6 +187,8 @@ export function LiftSheet({
           )}
         </div>
       </div>
+
+      <FormGuideBox name={name} />
 
       {onRest && rest && (
         <div className="mt-3">
