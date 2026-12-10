@@ -1,11 +1,11 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { HAIR_STYLES, WEEKDAY, mondayIndex, nextCut, skinPlan, weeklyPlan, type Weather } from "@mycodi/engine";
+import { HAIR_STYLES, WEEKDAY, bodyTrend, mondayIndex, nextCut, skinPlan, weeklyPlan, type Weather } from "@mycodi/engine";
 import { CareNav } from "@/components/CareNav";
 import { HairArt } from "@/components/HairArt";
 import { Card, Page } from "@/components/ui";
-import { useHair, useSkinLog, useSkinProducts, useSkinType, useWearLog, useWorkoutLog, useWorkoutProfile } from "@/lib/data";
+import { useBodyLog, useHair, useProfile, useSkinLog, useSkinProducts, useSkinType, useWearLog, useWorkoutLog, useWorkoutProfile } from "@/lib/data";
 import { addDays, todayStr } from "@/lib/store";
 import { loadForecastOnce } from "@/lib/weather";
 
@@ -41,6 +41,19 @@ function Check({ on, label, sub, onClick, disabled }: { on: boolean; label: stri
   );
 }
 
+/** 작은 추이선 (축 없음). 값은 대시보드에서 숫자로 따로 보여 준다. */
+function Spark({ values }: { values: number[] }) {
+  const lo = Math.min(...values);
+  const hi = Math.max(...values);
+  const span = Math.max(hi - lo, 1);
+  const pts = values.map((v, i) => `${(i / (values.length - 1)) * 120},${4 + (1 - (v - lo) / span) * 40}`).join(" ");
+  return (
+    <svg viewBox="0 0 120 48" className="h-12 min-w-0 flex-1" preserveAspectRatio="none" aria-hidden>
+      <polyline points={pts} fill="none" stroke="var(--chart)" strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 function WeekDots({ days, isDone, today }: { days: string[]; isDone: (d: string) => boolean; today: string }) {
   return (
     <div className="flex justify-between gap-1">
@@ -63,6 +76,8 @@ export default function CareHome() {
   const [wp] = useWorkoutProfile();
   const [wlog, setWlog] = useWorkoutLog();
   const [wear] = useWearLog();
+  const [body] = useBodyLog();
+  const [me] = useProfile();
   const [weather, setWeather] = useState<Weather | undefined>();
 
   useEffect(() => {
@@ -78,6 +93,8 @@ export default function CareHome() {
   const session = sessions.find((s) => s.weekday === dow);
   const nextSession = sessions.find((s) => s.weekday > dow) ?? sessions[0];
 
+  const bt = useMemo(() => bodyTrend(body, "weight", today, { goal: wp.goal, height: me.height }), [body, today, wp.goal, me.height]);
+  const spark = bt.points.filter((p) => p.date > addDays(today, -30));
   const style = HAIR_STYLES.find((s) => s.key === hair.styleKey);
   const cut = style ? nextCut(hair.lastCutOn, style.cycleWeeks, today) : undefined;
 
@@ -194,6 +211,34 @@ export default function CareHome() {
               <p className="text-[12px] text-mute">고르면 다음 커트 시점을 알려 드려요</p>
             </Link>
           )}
+        </Card>
+
+        <Card>
+          <div className="mb-3 flex items-baseline justify-between">
+            <h2 className="text-[17px] font-bold">몸</h2>
+            <Link href="/care/body" className="text-[13px] text-mute">
+              {body[today] ? "기록 보기 →" : "오늘 기록하기 →"}
+            </Link>
+          </div>
+          {bt.latest ? (
+            <div className="flex items-end gap-4">
+              <div className="shrink-0">
+                <p className="text-[12px] text-mute">7일 평균</p>
+                <p className="text-[26px] font-bold tabular-nums leading-tight">
+                  {bt.latest.smooth}
+                  <span className="text-[14px] font-semibold text-mute">kg</span>
+                </p>
+                <p className="text-[13px] tabular-nums text-mute">{bt.weekChange !== undefined ? `지난주보다 ${bt.weekChange > 0 ? "+" : ""}${bt.weekChange}kg` : `${bt.points.length}일 기록`}</p>
+              </div>
+              {spark.length > 1 && <Spark values={spark.map((p) => p.smooth)} />}
+            </div>
+          ) : (
+            <Link href="/care/body" className="block rounded-2xl bg-panel px-3.5 py-3">
+              <p className="text-[15px] font-semibold">몸무게 기록 시작하기</p>
+              <p className="text-[12px] text-mute">운동 목표에 맞는 속도인지 알려 드려요</p>
+            </Link>
+          )}
+          {bt.verdict && bt.latest && <p className="mt-3 text-[13px]">{bt.verdict.text}</p>}
         </Card>
 
         <Card>

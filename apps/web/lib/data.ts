@@ -11,6 +11,7 @@ import {
   type SkinProduct,
   type SkinType,
   type WorkoutProfile,
+  type BodyLog,
 } from "@mycodi/engine";
 import { useCallback } from "react";
 import type { Product } from "./shop-types";
@@ -58,6 +59,7 @@ export const useOutfits = () => useStored<SavedOutfit[]>("outfits", () => seedOu
 export const useWearLog = () => useStored<Record<string, WearEntry>>("wearLog", {});
 export type SkinLog = Record<string, { am?: boolean; pm?: boolean }>;
 export const useSkinLog = () => useStored<SkinLog>("skinLog", {});
+export const useBodyLog = () => useStored<BodyLog>("bodyLog", {});
 export const useOnboarded = () => useStored<boolean>("onboarded", false);
 
 /** 착용 기록: 날짜별 로그와 아이템의 wornDates를 함께 갱신한다. */

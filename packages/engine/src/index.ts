@@ -11,3 +11,4 @@ export * from "./catalog";
 export * from "./beauty";
 export * from "./size";
 export * from "./spend";
+export * from "./body";

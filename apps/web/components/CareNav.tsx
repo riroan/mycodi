@@ -7,6 +7,7 @@ const ITEMS = [
   { href: "/care/skin", label: "피부" },
   { href: "/care/hair", label: "헤어" },
   { href: "/care/workout", label: "운동" },
+  { href: "/care/body", label: "몸" },
 ];
 
 /** 휴대폰에서 관리 탭 안의 피부·헤어·운동 전환. 데스크톱은 사이드바에 있어 숨긴다. */
