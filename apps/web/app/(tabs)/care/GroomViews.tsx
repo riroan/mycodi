@@ -31,6 +31,7 @@ import {
   searchSkincare,
 } from "@mycodi/engine";
 import { IngredientPanel } from "@/components/IngredientPanel";
+import { SalonCard } from "@/components/Salons";
 import { BeautyList, MockNote } from "@/components/Beauty";
 import { HairArt } from "@/components/HairArt";
 import { SkinCondition } from "@/components/SkinCondition";
@@ -526,13 +527,15 @@ export function Hair() {
 
       {chosen && (
         <Card className="lg:max-w-3xl">
-          <h3 className="text-[17px] font-bold">{chosen.name} 손질 제품</h3>
+          <h2 className="text-[17px] font-bold">{chosen.name} 손질 제품</h2>
           <p className="mb-3 text-[13px] text-mute">
             {hair.thickness === "thin" || hair.density === "low" ? "숱이 적은 편이라 볼륨 제품을 함께 넣었어요. " : ""}예시 상품이에요. 무신사 뷰티 연결 전까지 보여 주는 가상 데이터입니다.
           </p>
           <BeautyList products={hairProductsFor(chosen.key, hair.thickness === "thin" || hair.density === "low")} />
         </Card>
       )}
+
+      {chosen && <SalonCard style={chosen} />}
 
       <Card className="lg:max-w-3xl">
         <h2 className="mb-2 text-[17px] font-bold">내 얼굴과 모발</h2>

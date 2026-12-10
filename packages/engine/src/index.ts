@@ -42,3 +42,4 @@ export * from "./stock";
 export * from "./ingredients";
 export * from "./form";
 export * from "./foods";
+export * from "./salons";

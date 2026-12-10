@@ -186,3 +186,12 @@ export const useEvents = () => useStored<CareEvent[]>("events", []);
 /** 재입고 알림 건 상품·사이즈 */
 export const useRestockWatch = () => useStored<RestockWatch[]>("restockWatch", []);
 export const usePriceLog = () => useStored<Record<string, Record<string, number>>>("priceLog", {});
+/** 미용실 예약 (예시) */
+export interface HairBooking {
+  salonId: string;
+  salonName: string;
+  date: string;
+  time: string;
+  style: string;
+}
+export const useHairBooking = () => useStored<HairBooking | null>("hairBooking", null);
