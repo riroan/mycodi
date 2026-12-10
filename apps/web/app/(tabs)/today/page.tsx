@@ -355,8 +355,10 @@ export default function TodayPage() {
       )}
       {aiState === "off" && <p className="mt-3 text-[12px] text-mute">AI 스타일리스트는 서버에 ANTHROPIC_API_KEY를 넣으면 켜져요. 지금은 규칙 엔진 추천입니다.</p>}
 
-      <StartChecklist className="mt-4 lg:max-w-3xl" />
-      {plan && weather && <ScentCard temp={plan.temp} tpo={tpo} humidity={weather.humidity} className="mb-3 mt-4 lg:max-w-3xl" />}
+      <div className="mb-3 mt-4 grid grid-cols-1 gap-3 lg:grid-cols-2 lg:items-start lg:gap-5">
+        <StartChecklist />
+        {plan && weather && <ScentCard temp={plan.temp} tpo={tpo} humidity={weather.humidity} />}
+      </div>
 
       <Link href="/plan" className="lift mt-6 flex items-center gap-4 rounded-[24px] border border-line/70 bg-card p-4 lg:p-5">
         <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-acbg text-ac">

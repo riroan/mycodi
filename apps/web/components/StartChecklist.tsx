@@ -41,7 +41,7 @@ export function StartChecklist({ className = "" }: { className?: string }) {
       <div className="mb-2 h-1.5 overflow-hidden rounded-full bg-panel" aria-hidden>
         <div className="h-full rounded-full bg-ac" style={{ width: `${(n / steps.length) * 100}%` }} />
       </div>
-      <ul className="grid grid-cols-1 sm:grid-cols-2 sm:gap-x-4">
+      <ul className="grid grid-cols-1 sm:grid-cols-2 sm:gap-x-4 lg:grid-cols-1">
         {steps.map((s) => (
           <li key={s.label}>
             <Link href={s.href} className={`flex min-h-11 items-center gap-2.5 text-[14px] ${s.done ? "text-mute line-through" : ""}`}>
