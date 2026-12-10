@@ -2,6 +2,10 @@
 import { useMemo, useState } from "react";
 import {
   CUP_ML,
+  energyPlan,
+  latestFat,
+  mondayIndex,
+  weeklyPlan,
   PROTEIN_FOODS,
   fuelStats,
   fuelTargets,
@@ -16,6 +20,8 @@ import {
   useBodyLog,
   useFuelLog,
   useProfile,
+  useStepLog,
+  useWorkoutLog,
   useWorkoutProfile,
 } from "@/lib/data";
 import { todayStr } from "@/lib/store";
@@ -74,6 +80,11 @@ export function FuelCard({
   const weight = latestWeight(body, me.weight);
   const tg = useMemo(() => fuelTargets(weight, wp.goal), [weight, wp.goal]);
   const stats = useMemo(() => fuelStats(log, today, tg), [log, today, tg]);
+  const [steps] = useStepLog();
+  const [wlog] = useWorkoutLog();
+  const lifting = !!wlog.done[today] || weeklyPlan(wp).some((s) => s.weekday === mondayIndex(new Date().getDay()));
+  const fat = latestFat(body);
+  const en = energyPlan({ weight, height: me.height, fat, steps: steps[today], workout: lifting, goal: wp.goal });
   const day = log[today] ?? {};
   const protein = proteinOf(day);
   const water = day.water ?? 0;
@@ -302,6 +313,25 @@ export function FuelCard({
             </button>
           </div>
         </div>
+      </div>
+
+      <div className="mt-4 border-t border-line pt-3">
+        <div className="flex items-baseline justify-between gap-2">
+          <span className="text-[14px] font-semibold">오늘 칼로리</span>
+          <span className="text-[14px] tabular-nums">
+            목표 <b>{en.target.toLocaleString("ko-KR")}</b>
+            <span className="text-mute">kcal</span>
+          </span>
+        </div>
+        <p className="mt-1 text-[12px] text-mute tabular-nums">
+          쓰는 양 약 {en.burn.toLocaleString("ko-KR")} = 기초대사 {en.bmr.toLocaleString("ko-KR")} + 생활 {(en.base - en.bmr).toLocaleString("ko-KR")}
+          {en.stepKcal > 0 && ` + 걸음 ${en.stepKcal.toLocaleString("ko-KR")}`}
+          {en.workoutKcal > 0 && ` + 운동 ${en.workoutKcal}`}
+          {en.adjust !== 0 && ` · ${en.adjust > 0 ? "근육 늘리기 +" : "감량 "}${en.adjust}`}
+        </p>
+        <p className="mt-0.5 text-[11px] text-mute">
+          {en.basis === "fat" ? `체지방률 ${fat}% 기준` : en.basis === "body" ? "키·몸무게 기준 (체지방률을 넣으면 더 정확)" : "키·몸무게를 넣으면 내 몸에 맞춰요"} · 30세 남성 기준 어림값
+        </p>
       </div>
 
       {stats.logged >= 2 && (
