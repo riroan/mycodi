@@ -57,3 +57,5 @@ export * from "./sales";
 export * from "./budget";
 export * from "./creams";
 export * from "./caffeine";
+export * from "./stains";
+export * from "./glasses";

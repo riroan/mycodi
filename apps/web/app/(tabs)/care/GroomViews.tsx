@@ -38,6 +38,7 @@ import { HairArt } from "@/components/HairArt";
 import { SkinCondition } from "@/components/SkinCondition";
 import { useToast } from "@/components/Toast";
 import { Button, Card, Field, Seg, Sheet, inputCls } from "@/components/ui";
+import { GlassesCard } from "@/components/GlassesCard";
 import { useHair, useProfile, useSkinProducts, useSkinType } from "@/lib/data";
 import { todayStr, uid } from "@/lib/store";
 import { loadForecastOnce } from "@/lib/weather";
@@ -630,6 +631,7 @@ export function Hair() {
       <div className="pt-3">
         <BeardCard />
       </div>
+      <GlassesCard className="lg:max-w-3xl" />
     </div>
   );
 }
