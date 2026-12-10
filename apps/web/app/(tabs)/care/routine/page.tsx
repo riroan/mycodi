@@ -5,6 +5,7 @@ import {
   DEFAULT_CYCLES,
   cycleList,
   cycleStatus,
+  cyclesIcs,
   type CycleGroup,
 } from "@mycodi/engine";
 import { CareNav } from "@/components/CareNav";
@@ -15,6 +16,7 @@ import { EventCard } from "@/components/EventCard";
 import { Button, Card, Page, Sheet, inputCls } from "@/components/ui";
 import { useCycles } from "@/lib/data";
 import { todayStr } from "@/lib/store";
+import { downloadIcs } from "@/lib/calendar";
 
 export default function RoutinePage() {
   const { log, raw, set: setLog, mark, unmark } = useCycles();
@@ -65,6 +67,17 @@ export default function RoutinePage() {
                   <CycleRow key={s.def.key} s={s} onDone={() => done(s.def.key, s.def.label)} onOpen={() => setEdit(s.def.key)} />
                 ))}
               </ul>
+            )}
+            {list.some((s) => s.last) && (
+              <button
+                onClick={() => {
+                  downloadIcs(cyclesIcs(log, today), "mycodi-care.ics");
+                  toast("캘린더 파일을 만들었어요. 열면 다음 예정일이 들어가요");
+                }}
+                className="mt-2 min-h-9 text-[13px] font-semibold text-ac"
+              >
+                다음 예정일 캘린더에 넣기
+              </button>
             )}
           </Card>
 

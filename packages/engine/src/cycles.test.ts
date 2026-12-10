@@ -25,3 +25,14 @@ describe("cycles", () => {
     expect(cyclesDue(log, "2026-12-10")).toEqual([]);
   });
 });
+
+import { cyclesIcs } from "./cycles";
+describe("cycles ics", () => {
+  it("next due dates for tracked items", () => {
+    const ics = cyclesIcs({ haircut: { done: ["2026-11-20"] }, nails: { done: ["2026-11-01"] } }, "2026-12-10");
+    expect(ics).toContain("SUMMARY:이발 할 때예요");
+    expect(ics).toContain("DTSTART:20261218T200000"); // 11/20 + 28
+    expect(ics).toContain("DTSTART:20261211T200000"); // 손톱 지남 → 내일
+    expect(ics).not.toContain("눈썹");
+  });
+});

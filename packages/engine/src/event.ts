@@ -1,3 +1,4 @@
+import { icsCalendar } from "./ics";
 import type { Tpo } from "./types";
 
 /** 중요한 날 — 면접·소개팅·결혼식 하객·사진 촬영. 날짜를 거꾸로 세서 그루밍·옷 준비를 나눠 준다. */
@@ -100,42 +101,20 @@ export function eventName(e: CareEvent): string {
   return e.title?.trim() || EVENT_INFO[e.kind].label;
 }
 
-function icsEscape(s: string): string {
-  return s.replace(/\\/g, "\\\\").replace(/;/g, "\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
-}
-
-/**
- * 캘린더(.ics) — 아직 안 한 준비 단계를 그날 저녁 8시 10분짜리 일정으로, 알림 포함.
- * 웹앱은 푸시가 어려우니 휴대폰 캘린더 알림으로 대신한다.
- */
+/** 아직 안 한 준비 단계를 캘린더 일정으로 (전날 단계는 저녁, 당일 단계는 아침 7시) */
 export function eventIcs(plan: EventPlan, hour = 20): string {
   const name = eventName(plan.event);
-  const stamp = "20260101T000000Z";
-  const hh = String(hour).padStart(2, "0");
-  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//mycodi//event prep//KO", "CALSCALE:GREGORIAN"];
-  const push = (uid: string, date: string, start: string, end: string, summary: string, desc: string) =>
-    lines.push(
-      "BEGIN:VEVENT",
-      `UID:${uid}@mycodi`,
-      `DTSTAMP:${stamp}`,
-      `DTSTART:${date.replace(/-/g, "")}T${start}`,
-      `DTEND:${date.replace(/-/g, "")}T${end}`,
-      `SUMMARY:${icsEscape(summary)}`,
-      `DESCRIPTION:${icsEscape(desc)}`,
-      "BEGIN:VALARM",
-      "ACTION:DISPLAY",
-      `DESCRIPTION:${icsEscape(summary)}`,
-      "TRIGGER:PT0M",
-      "END:VALARM",
-      "END:VEVENT",
-    );
-  for (const t of plan.tasks) {
-    if (t.state === "done") continue;
-    // 당일 할 일은 아침 7시에
-    const at = t.before === 0 ? "070000" : `${hh}0000`;
-    const end = t.before === 0 ? "071000" : `${hh}1000`;
-    push(`${plan.event.id}-${t.key}`, t.on, at, end, `${name} 준비: ${t.label}`, t.why);
-  }
-  lines.push("END:VCALENDAR");
-  return lines.join("\r\n");
+  return icsCalendar(
+    "event",
+    plan.tasks
+      .filter((t) => t.state !== "done")
+      .map((t) => ({
+        uid: `${plan.event.id}-${t.key}`,
+        date: t.on,
+        start: t.before === 0 ? "07:00" : `${String(hour).padStart(2, "0")}:00`,
+        minutes: 10,
+        summary: `${name} 준비: ${t.label}`,
+        description: t.why,
+      })),
+  );
 }

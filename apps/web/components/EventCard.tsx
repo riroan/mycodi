@@ -14,6 +14,7 @@ import { Button, Card, Sheet, inputCls } from "@/components/ui";
 import { useToast } from "@/components/Toast";
 import { useCycles, useEvents } from "@/lib/data";
 import { todayStr, uid } from "@/lib/store";
+import { downloadIcs } from "@/lib/calendar";
 
 const KINDS = Object.keys(EVENT_INFO) as EventKind[];
 const CYCLE_OF: Record<string, string> = {
@@ -75,17 +76,7 @@ export function EventCard({ className = "" }: { className?: string }) {
     });
   };
   const toCalendar = (p: EventPlan) => {
-    const blob = new Blob([eventIcs(p)], {
-      type: "text/calendar;charset=utf-8",
-    });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `mycodi-${p.event.date}.ics`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    downloadIcs(eventIcs(p), `mycodi-${p.event.date}.ics`);
     toast("캘린더 파일을 만들었어요. 열면 준비 알림이 들어가요");
   };
   const save = () => {

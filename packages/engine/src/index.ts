@@ -34,3 +34,4 @@ export * from "./tone";
 export * from "./fit";
 export * from "./event";
 export * from "./month";
+export * from "./ics";

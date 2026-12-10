@@ -19,6 +19,7 @@ import {
   type Goal,
 } from "@mycodi/engine";
 import { ItemThumb } from "@/components/ItemThumb";
+import { downloadIcs } from "@/lib/calendar";
 import { ProductCard, ProductDetail } from "@/components/Product";
 import { catalogToProduct, type Product } from "@/lib/shop-types";
 import { CareNav } from "@/components/CareNav";
@@ -117,13 +118,7 @@ export default function WorkoutPage() {
 
   const [calTime, setCalTime] = useState("19:00");
   function exportCal() {
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([workoutIcs(plan, calTime, today)], { type: "text/calendar;charset=utf-8" }));
-    a.download = "mycodi-workout.ics";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    downloadIcs(workoutIcs(plan, calTime, today), "mycodi-workout.ics");
     toast("캘린더 파일을 만들었어요. 열면 운동 요일이 들어가요");
   }
 

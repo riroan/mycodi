@@ -1,3 +1,4 @@
+import { icsCalendar } from "./ics";
 /**
  * 관리 주기 — 이발, 손톱, 눈썹처럼 며칠에 한 번씩 돌아오는 일
  */
@@ -110,4 +111,23 @@ export function markCycle(log: CycleLog, key: string, date: string): CycleLog {
   const e = log[key] ?? { done: [] };
   if (e.done.includes(date)) return log;
   return { ...log, [key]: { ...e, done: [...e.done, date].sort().slice(-24) } };
+}
+
+
+/** 기록이 있는 관리 항목의 다음 예정일을 캘린더 일정으로 (지난 건 내일로) */
+export function cyclesIcs(log: CycleLog, today: string, time = "20:00"): string {
+  const add = (d: string, n: number) => new Date(parse(d) + n * DAY).toISOString().slice(0, 10);
+  return icsCalendar(
+    "cycles",
+    cycleList(log, today)
+      .filter((s) => s.last && s.left !== undefined)
+      .map((s) => ({
+        uid: `cycle-${s.def.key}-${add(s.last!, s.every)}`,
+        date: s.left! > 0 ? add(today, s.left!) : add(today, 1),
+        start: time,
+        minutes: 10,
+        summary: `${s.def.label} 할 때예요`,
+        description: s.def.tip,
+      })),
+  );
 }
