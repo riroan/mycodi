@@ -1,4 +1,7 @@
 import type { LiftLog } from "./lift";
+import { eunNeun } from "./josa";
+
+export { eunNeun };
 
 export type Muscle = "chest" | "back" | "shoulders" | "arms" | "legs" | "core";
 
@@ -67,12 +70,6 @@ export function recovery(log: LiftLog, today: string): MuscleRecovery[] {
     const status: RecoveryStatus = daysAgo === undefined || daysAgo >= 3 ? "ready" : daysAgo === 2 ? "almost" : "sore";
     return { muscle, last: l, daysAgo, status, weekSets: sets.get(muscle) ?? 0 };
   });
-}
-
-/** 받침 있으면 '은', 없으면 '는' */
-export function eunNeun(word: string): string {
-  const c = word.charCodeAt(word.length - 1) - 0xac00;
-  return c >= 0 && c < 11172 && c % 28 !== 0 ? "은" : "는";
 }
 
 /** 한 줄 요약: 오늘 하기 좋은 부위 / 쉬게 둘 부위 */

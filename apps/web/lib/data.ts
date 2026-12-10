@@ -1,5 +1,6 @@
 "use client";
 import {
+  DEFAULT_PREP,
   DEFAULT_PROFILE,
   HAIR_STYLES,
   markCycle,
@@ -20,6 +21,7 @@ import {
   type SkinDay,
   type FuelLog,
   type UserGoal,
+  type MorningPrep,
   buildPrefs,
 } from "@mycodi/engine";
 import { useCallback, useMemo } from "react";
@@ -74,6 +76,11 @@ export const useBodyLog = () => useStored<BodyLog>("bodyLog", {});
 export const useLiftLog = () => useStored<LiftLog>("liftLog", {});
 export const useCycleLog = () => useStored<CycleLog>("cycles", {});
 export const useSleepLog = () => useStored<SleepLog>("sleepLog", {});
+export const useMorningPrep = () => useStored<MorningPrep>("morningPrep", DEFAULT_PREP);
+/** 오늘 화면에 아침 준비를 띄울지 */
+export const useMorningOn = () => useStored<boolean>("morningOn", false);
+/** 날짜 → 끝낸 단계 id */
+export const usePrepLog = () => useStored<Record<string, string[]>>("prepLog", {});
 export const useGoals = () => useStored<UserGoal[]>("goals", []);
 export const useFuelLog = () => useStored<FuelLog>("fuelLog", {});
 /** 날짜 → 그날 마친 스트레칭 루틴 키 */

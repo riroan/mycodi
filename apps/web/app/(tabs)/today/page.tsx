@@ -25,6 +25,7 @@ import { Button, Card, Chip, Field, Page, SectionTitle, Sheet, inputCls } from "
 import { useCloset, useManualWeather, useOutfits, usePrefs, useProfile, useWear } from "@/lib/data";
 import { RateOutfit } from "@/components/RateOutfit";
 import { ScentCard } from "@/components/ScentCard";
+import { MorningCard, useMorningWindow } from "@/components/Morning";
 import { addDays, todayStr, uid } from "@/lib/store";
 import { loadForecastOnce, type Forecast } from "@/lib/weather";
 
@@ -99,6 +100,7 @@ export default function TodayPage() {
   const todayItems = (todayEntry?.itemIds ?? []).map((id) => byId.get(id)).filter((x): x is Item => !!x);
   const yesterday = addDays(today, -1);
   const [keepY, setKeepY] = useState(false);
+  const morning = useMorningWindow();
   const yItems = (log[yesterday]?.itemIds ?? []).map((id) => byId.get(id)).filter((x): x is Item => !!x);
 
   async function askAi() {
@@ -220,6 +222,7 @@ export default function TodayPage() {
       </section>
 
       <TodayCare onWorkout={() => setTpo("workout")} />
+      {morning && <MorningCard compact className="mb-4 lg:max-w-3xl" />}
 
       <div className="no-scrollbar -mx-4 mb-5 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:px-0">
         {TPOS.map((t) => (
