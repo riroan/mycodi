@@ -7,6 +7,7 @@ import { catalogToProduct, type Product } from "@/lib/shop-types";
 import { OutfitBoard, itemToPiece } from "@/components/OutfitBoard";
 import { useToast } from "@/components/Toast";
 import { WeatherArt } from "@/components/WeatherArt";
+import { CalendarImport, eventsFrom } from "@/components/CalendarImport";
 import { Button, Card, Empty, Page, Sheet } from "@/components/ui";
 import { useCloset, useOutfits, usePrefs, useProfile, useEvents, useWear, useWorkoutProfile } from "@/lib/data";
 import { todayStr, uid, useStored } from "@/lib/store";
@@ -31,7 +32,9 @@ export default function PlanPage() {
   const toast = useToast();
   const [wp] = useWorkoutProfile();
   const sessions = useMemo(() => new Map(weeklyPlan(wp).map((s) => [s.weekday, s.title])), [wp]);
-  const [events] = useEvents();
+  const [events, setEvents] = useEvents();
+  const [calOpen, setCalOpen] = useState(false);
+  const [calNote, setCalNote] = useStored<Record<string, string>>("weekCalNote", {});
   const eventOn = useMemo(() => new Map(events.map((e) => [e.date, e])), [events]);
   const [tpoOverride, setTpoOverride] = useStored<Record<string, Tpo>>("weekTpo", {});
   const [skip, setSkip] = useState<Record<string, number>>({});
@@ -89,9 +92,16 @@ export default function PlanPage() {
         </p>
       }
       right={
-        <Link href="/trip" className="flex min-h-11 items-center rounded-full bg-panel px-3.5 text-sm">
-          여행 짐 싸기
-        </Link>
+        <div className="flex gap-2">
+          <button onClick={() => setCalOpen(true)} className="flex min-h-11 items-center rounded-full bg-panel px-3.5 text-sm">
+            <span className="sm:hidden">일정</span>
+            <span className="hidden sm:inline">일정 가져오기</span>
+          </button>
+          <Link href="/trip" className="flex min-h-11 items-center rounded-full bg-panel px-3.5 text-sm">
+            <span className="sm:hidden">여행</span>
+            <span className="hidden sm:inline">여행 짐 싸기</span>
+          </Link>
+        </div>
       }
     >
       {err && !fc ? (
@@ -149,6 +159,12 @@ export default function PlanPage() {
                     </div>
                   </div>
 
+                  {calNote[d.date] && (
+                    <p className="mb-2 flex min-h-9 items-center gap-2 rounded-xl bg-panel px-3 text-[13px]">
+                      <span aria-hidden className="text-mute">▤</span>
+                      <span className="min-w-0 flex-1 truncate">{calNote[d.date]}</span>
+                    </p>
+                  )}
                   {eventOn.has(d.date) && (
                     <Link href="/care/routine" className="mb-2 flex min-h-9 items-center gap-2 rounded-xl bg-acbg px-3 text-[13px] font-semibold">
                       <span aria-hidden>{EVENT_INFO[eventOn.get(d.date)!.kind].icon}</span>
@@ -236,6 +252,27 @@ export default function PlanPage() {
       )}
       <Sheet wide open={product !== null} onClose={() => setProduct(null)} title="상품 정보">
         {product && <ProductDetail key={product.id} p={product} mock onAdded={() => setProduct(null)} onOpenOther={setProduct} />}
+      </Sheet>
+      <Sheet open={calOpen} onClose={() => setCalOpen(false)} title="일정 가져오기">
+        <CalendarImport
+          onApply={(g, add) => {
+            const prevT = tpoOverride;
+            const prevN = calNote;
+            const prevE = events;
+            setTpoOverride((t) => ({ ...t, ...Object.fromEntries(g.map((x) => [x.entry.date, x.tpo])) }));
+            setCalNote((n) => ({ ...n, ...Object.fromEntries(g.map((x) => [x.entry.date, x.entry.time ? `${x.entry.title} ${x.entry.time}` : x.entry.title])) }));
+            if (add) setEvents((e) => [...e, ...eventsFrom(g, e)]);
+            setCalOpen(false);
+            toast(`${g.length}일 일정을 반영했어요`, {
+              label: "되돌리기",
+              run: () => {
+                setTpoOverride(prevT);
+                setCalNote(prevN);
+                setEvents(prevE);
+              },
+            });
+          }}
+        />
       </Sheet>
     </Page>
   );
