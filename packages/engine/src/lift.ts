@@ -268,3 +268,25 @@ export function liftOverview(log: LiftLog): LiftOverview[] {
     })
     .sort((a, b) => b.last.date.localeCompare(a.last.date) || b.sessions - a.sessions);
 }
+
+/** 올림픽 바(20kg)를 쓰는 바벨 종목인지 */
+export function usesBarbell(name: string): boolean {
+  if (/덤벨|케이블|머신|트랩바|맨몸|레그프레스|스미스/.test(name)) return false;
+  return /바벨|벤치프레스|오버헤드 프레스|^스쿼트$|프론트 스쿼트|핵 스쿼트|데드리프트|랙 풀|힙 쓰러스트|T바/.test(name);
+}
+
+export const PLATES = [25, 20, 15, 10, 5, 2.5, 1.25];
+
+/** 총 무게를 맞추려면 한쪽에 끼울 원판. 딱 맞지 않으면 rest에 남는 무게 */
+export function platesFor(total: number, bar = 20, plates = PLATES): { side: number[]; rest: number } {
+  let per = Math.round(((total - bar) / 2) * 100) / 100;
+  if (per <= 0) return { side: [], rest: Math.max(0, total - bar) };
+  const side: number[] = [];
+  for (const p of plates) {
+    while (per >= p - 1e-9) {
+      side.push(p);
+      per = Math.round((per - p) * 100) / 100;
+    }
+  }
+  return { side, rest: per * 2 };
+}

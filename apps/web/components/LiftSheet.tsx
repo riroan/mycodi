@@ -7,8 +7,10 @@ import {
   liftHistory,
   liftKind,
   nextTarget,
+  platesFor,
   prsOn,
   stepFor,
+  usesBarbell,
   type LiftLog,
   type SetEntry,
 } from "@mycodi/engine";
@@ -21,6 +23,37 @@ const TONE: Record<string, { icon: string; cls: string }> = {
   down: { icon: "M12 5v14M5 12l7 7 7-7", cls: "bg-panel text-warn" },
   start: { icon: "M12 5v14M5 12h14", cls: "bg-panel text-ink" },
 };
+
+const PLATE_H: Record<number, number> = { 25: 44, 20: 44, 15: 38, 10: 32, 5: 24, 2.5: 18, 1.25: 14 };
+
+/** 바(20kg) 한쪽에 끼울 원판 그림 */
+function Plates({ total }: { total: number }) {
+  const { side, rest } = platesFor(total);
+  return (
+    <div className="mt-3 flex items-center gap-3 rounded-2xl bg-panel px-3.5 py-2.5">
+      <div className="flex h-11 shrink-0 items-center" aria-hidden>
+        <span className="h-2 w-6 rounded-l-full bg-mute/60" />
+        <span className="h-3 w-1.5 rounded-sm bg-mute/80" />
+        {side.map((p, i) => (
+          <span key={i} className="ml-0.5 w-2.5 rounded-[3px] bg-ink" style={{ height: PLATE_H[p] ?? 14, opacity: p >= 20 ? 1 : p >= 10 ? 0.8 : 0.6 }} />
+        ))}
+        <span className="h-2 w-4 rounded-r-full bg-mute/60" />
+      </div>
+      <p className="min-w-0 text-[13px] leading-snug tabular-nums">
+        {side.length ? (
+          <>
+            <span className="text-mute">한쪽 </span>
+            <b>{side.map(fmtKg).join(" + ")}kg</b>
+            <span className="text-mute"> · 바 20kg 포함</span>
+          </>
+        ) : (
+          <span className="text-mute">빈 바 20kg</span>
+        )}
+        {rest > 0 && <span className="block text-[12px] text-mute">{fmtKg(rest)}kg는 원판으로 못 맞춰요</span>}
+      </p>
+    </div>
+  );
+}
 
 function Stepper({
   label,
@@ -163,6 +196,7 @@ export function LiftSheet({
         {kind === "weight" && <Stepper label="무게" value={w} step={stepFor(name)} unit="kg" onChange={setW} />}
         <Stepper label={kind === "time" ? "시간" : "반복"} value={r} step={kind === "time" ? 5 : 1} unit={unit} onChange={(v) => setR(Math.round(v))} />
       </div>
+      {kind === "weight" && usesBarbell(name) && <Plates total={w} />}
       <Button variant="accent" className="mt-3 w-full" onClick={add}>
         {sets.length + 1}세트 기록
       </Button>

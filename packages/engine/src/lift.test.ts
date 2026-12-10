@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { liftKind, liftStats, nextTarget, parseReps, prsOn, stepFor, type LiftLog } from "./lift";
+import { liftKind, liftStats, nextTarget, parseReps, platesFor, prsOn, stepFor, usesBarbell, type LiftLog } from "./lift";
 
 const plan = { sets: 3, reps: "8~12" };
 
@@ -99,5 +99,22 @@ describe("liftOverview", () => {
     expect(o[0]!.sessions).toBe(2);
     expect(o[0]!.gain).toBe(6.7);
     expect(o[1]!.best).toBe(15);
+  });
+});
+
+describe("platesFor", () => {
+  it("splits per side", () => {
+    expect(platesFor(100)).toEqual({ side: [25, 15], rest: 0 });
+    expect(platesFor(62.5)).toEqual({ side: [20, 1.25], rest: 0 });
+    expect(platesFor(20)).toEqual({ side: [], rest: 0 });
+    expect(platesFor(61)).toEqual({ side: [20], rest: 1 });
+  });
+  it("detects barbell lifts", () => {
+    expect(usesBarbell("벤치프레스")).toBe(true);
+    expect(usesBarbell("스쿼트")).toBe(true);
+    expect(usesBarbell("바벨 로우")).toBe(true);
+    expect(usesBarbell("고블릿 스쿼트")).toBe(false);
+    expect(usesBarbell("덤벨 로우")).toBe(false);
+    expect(usesBarbell("레그프레스")).toBe(false);
   });
 });
