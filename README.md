@@ -70,6 +70,7 @@ pnpm install
 cp apps/web/.env.example apps/web/.env.local   # 필요한 값만 채우기
 pnpm dev                                       # http://localhost:3000
 pnpm test                                      # 엔진 테스트
+pnpm --filter @mycodi/web smoke                 # 빌드·실행 중인 앱의 16개 화면을 모바일·데스크톱 × 라이트·다크로 열어 오류·가로 넘침 확인
 ```
 
 환경 변수는 모두 선택입니다. 비워 두면 해당 기능만 꺼지고 나머지는 동작합니다.
