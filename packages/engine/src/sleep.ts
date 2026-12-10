@@ -99,3 +99,15 @@ export function sleepStats(log: SleepLog, today: string, days = 7, target = SLEE
 
   return { nights, count, avg, avgBed: fmtHM(mb), avgWake: fmtHM(mean(wakes)), bedSpread, debt, verdict };
 }
+
+/** 잠드는 데 걸리는 시간 (분) */
+export const SLEEP_LATENCY = 15;
+
+/**
+ * 일어날 시각에서 거꾸로 누울 시각. 잠드는 시간까지 더한다.
+ * min: 이보다 덜 자면 다음 날 티가 나는 선 (6시간)
+ */
+export function bedtimeFor(wake: string, target = SLEEP_TARGET): { bed: string; latest: string; target: number } {
+  const w = toMin(wake);
+  return { bed: fmtHM(w - target - SLEEP_LATENCY), latest: fmtHM(w - 360 - SLEEP_LATENCY), target };
+}

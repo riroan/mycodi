@@ -29,3 +29,11 @@ describe("sleep", () => {
     expect(sleepStats(messy, "2026-12-10").verdict?.text).toContain("들쭉날쭉");
   });
 });
+
+describe("bedtimeFor", () => {
+  it("counts back target + latency", async () => {
+    const { bedtimeFor } = await import("./sleep");
+    expect(bedtimeFor("07:35")).toEqual({ bed: "23:50", latest: "01:20", target: 450 });
+    expect(bedtimeFor("06:00", 480)).toMatchObject({ bed: "21:45" });
+  });
+});

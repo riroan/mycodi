@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useMemo } from "react";
-import { cycleList, cycleText, mondayIndex, productSupply, weeklyPlan } from "@mycodi/engine";
-import { useCycles, useSkinProducts, useSleepLog, useWorkoutLog, useWorkoutProfile } from "@/lib/data";
+import { bedtimeFor, cycleList, cycleText, fmtMin, mondayIndex, prepSchedule, productSupply, weeklyPlan } from "@mycodi/engine";
+import { useCycles, useMorningOn, useMorningPrep, useSkinProducts, useSleepLog, useWorkoutLog, useWorkoutProfile } from "@/lib/data";
 import { todayStr } from "@/lib/store";
 
 const pill = "flex min-h-10 shrink-0 items-center gap-2 rounded-full border border-line bg-card px-3.5 text-[13px] transition hover:bg-panel";
@@ -14,7 +14,12 @@ export function TodayCare({ onWorkout }: { onWorkout?: () => void }) {
   const { log } = useCycles();
   const [sleep] = useSleepLog();
   const [products] = useSkinProducts();
+  const [prep] = useMorningPrep();
+  const [morningOn] = useMorningOn();
   const today = todayStr();
+  // 저녁 8시 이후엔 내일 아침 준비 기준 취침 시각
+  const wake = morningOn && new Date().getHours() >= 20 ? fmtMin(prepSchedule(prep).wake) : undefined;
+  const bed = wake ? bedtimeFor(wake).bed : undefined;
   const session = useMemo(() => weeklyPlan(wp).find((s) => s.weekday === mondayIndex(new Date().getDay())), [wp]);
   const due = useMemo(() => cycleList(log, today).filter((c) => c.state === "overdue" || c.state === "due").slice(0, 3), [log, today]);
   const sleepMissing = Object.keys(sleep).length > 0 && !sleep[today];
@@ -23,7 +28,7 @@ export function TodayCare({ onWorkout }: { onWorkout?: () => void }) {
     .map((p) => ({ p, s: productSupply(p, today) }))
     .filter((x) => x.s && x.s.state !== "ok")
     .slice(0, 2);
-  if (!workoutTodo && !due.length && !sleepMissing && !low.length) return null;
+  if (!workoutTodo && !due.length && !sleepMissing && !low.length && !bed) return null;
 
   return (
     <div className="no-scrollbar -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:flex-wrap lg:px-0" aria-label="오늘 챙길 것">
@@ -51,6 +56,14 @@ export function TodayCare({ onWorkout }: { onWorkout?: () => void }) {
           </span>
         </Link>
       ))}
+      {bed && (
+        <Link href="/care/sleep" className={pill}>
+          <span className="h-2 w-2 rounded-full bg-ac" aria-hidden />
+          <span>
+            <b className="font-semibold tabular-nums">{bed}</b> 취침 · 내일 {wake} 기상
+          </span>
+        </Link>
+      )}
       {sleepMissing && (
         <Link href="/care/sleep" className={pill}>
           <span className="h-2 w-2 rounded-full bg-mute" aria-hidden />

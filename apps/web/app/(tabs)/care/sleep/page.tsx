@@ -1,11 +1,12 @@
 "use client";
 import { useMemo, useState } from "react";
-import { fmtDuration, sleepMinutes, sleepStats, type SleepEntry } from "@mycodi/engine";
+import { bedtimeFor, fmtDuration, fmtMin, prepSchedule, sleepMinutes, sleepStats, type SleepEntry } from "@mycodi/engine";
+import Link from "next/link";
 import { CareNav } from "@/components/CareNav";
 import { SleepChart } from "@/components/SleepChart";
 import { useToast } from "@/components/Toast";
 import { Button, Card, Page, inputCls } from "@/components/ui";
-import { useSleepLog } from "@/lib/data";
+import { useMorningOn, useMorningPrep, useSleepLog } from "@/lib/data";
 import { addDays, todayStr } from "@/lib/store";
 
 const FEEL = [
@@ -38,6 +39,11 @@ export default function SleepPage() {
   const e: SleepEntry = { ...base, ...draft };
   const [range, setRange] = useState<14 | 30>(14);
   const week = useMemo(() => sleepStats(log, today, 7), [log, today]);
+  const [prep] = useMorningPrep();
+  const [morningOn] = useMorningOn();
+  // 일어날 시각: 아침 준비를 켜 뒀으면 그 시각, 아니면 최근 평균 기상
+  const wakeAt = morningOn ? fmtMin(prepSchedule(prep).wake) : week.avgWake;
+  const tonight = wakeAt ? bedtimeFor(wakeAt) : undefined;
   const prev = useMemo(() => sleepStats(log, addDays(today, -7), 7), [log, today]);
   const exists = !!log[date];
 
@@ -154,6 +160,26 @@ export default function SleepPage() {
               </svg>
               <span>{week.verdict.text}</span>
             </p>
+          )}
+          {tonight && (
+            <div className="mt-3 border-t border-line pt-3">
+              <p className="text-[14px]">
+                오늘 밤은 <b className="font-semibold tabular-nums">{tonight.bed}</b>쯤 누우세요
+              </p>
+              <p className="mt-0.5 text-[12px] text-mute">
+                {morningOn ? (
+                  <>
+                    <Link href="/care/routine" className="underline underline-offset-2">
+                      아침 준비
+                    </Link>{" "}
+                    기상 {wakeAt}
+                  </>
+                ) : (
+                  `최근 평균 기상 ${wakeAt}`
+                )}{" "}
+                기준 · 잠드는 15분 포함 7시간 30분. 늦어도 {tonight.latest} 전엔 눕기
+              </p>
+            </div>
           )}
         </Card>
 
