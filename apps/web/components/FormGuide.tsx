@@ -3,8 +3,8 @@ import { useState } from "react";
 import { formGuide } from "@mycodi/engine";
 
 /** 접었다 펴는 자세 가이드 */
-export function FormGuideBox({ name }: { name: string }) {
-  const [open, setOpen] = useState(false);
+export function FormGuideBox({ name, defaultOpen = false }: { name: string; defaultOpen?: boolean }) {
+  const [open, setOpen] = useState(defaultOpen);
   const g = formGuide(name);
   return (
     <div className="mt-3 rounded-2xl border border-line">

@@ -29,6 +29,7 @@ import { StretchCard } from "@/components/Stretch";
 import { RecoveryCard } from "@/components/RecoveryCard";
 import { useCloset, useLiftLog, useWorkoutLog, useWorkoutProfile } from "@/lib/data";
 import { LiftSheet } from "@/components/LiftSheet";
+import { FormGuideBox } from "@/components/FormGuide";
 import { RestTimer, type Rest } from "@/components/RestTimer";
 import { Spark } from "@/components/Spark";
 import { useToast } from "@/components/Toast";
@@ -94,6 +95,8 @@ export default function WorkoutPage() {
   const [log, setLog] = useWorkoutLog();
   const [lifts, setLifts] = useLiftLog();
   const [lift, setLift] = useState<string | null>(null);
+  // 앞으로 할 날 종목은 기록 대신 자세 미리 보기
+  const [guide, setGuide] = useState<string | null>(null);
   const [rest, setRest] = useState<Rest | null>(null);
   /** 종목별 기록에서 연 종목 (오늘 날짜로 기록) */
   const [hist, setHist] = useState<string | null>(null);
@@ -231,8 +234,7 @@ export default function WorkoutPage() {
                   return (
                     <li key={e.name}>
                       <button
-                        onClick={() => setLift(e.name)}
-                        disabled={future}
+                        onClick={() => (future ? setGuide(e.name) : setLift(e.name))}
                         className="-mx-2 flex w-[calc(100%+16px)] items-center gap-3 rounded-xl px-2 py-2.5 text-left transition hover:bg-panel disabled:hover:bg-transparent"
                       >
                         <span
@@ -474,6 +476,15 @@ export default function WorkoutPage() {
           />
         )}
       </Sheet>
+      <Sheet open={guide !== null} onClose={() => setGuide(null)} title={guide ?? ""}>
+        {guide && (
+          <>
+            <p className="text-[13px] text-mute">아직 할 날이 아니라 기록은 그날 할 수 있어요. 자세를 미리 봐 두세요.</p>
+            <FormGuideBox name={guide} defaultOpen />
+          </>
+        )}
+      </Sheet>
+
       <Sheet wide open={product !== null} onClose={() => setProduct(null)} title="상품 정보">
         {product && <ProductDetail key={product.id} p={product} mock onAdded={() => setProduct(null)} onOpenOther={setProduct} />}
       </Sheet>
