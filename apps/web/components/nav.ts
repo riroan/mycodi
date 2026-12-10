@@ -6,6 +6,8 @@ export interface NavItem {
   match?: string;
   /** 하위 경로는 활성으로 보지 않음 */
   exact?: boolean;
+  /** 이 경로들에서도 활성 (탭바에 없는 화면) */
+  also?: string[];
 }
 
 export const ICONS = {
@@ -27,10 +29,10 @@ export const ICONS = {
 };
 
 export const TABS: NavItem[] = [
-  { href: "/today", label: "오늘", icon: ICONS.today },
+  { href: "/today", label: "오늘", icon: ICONS.today, also: ["/history", "/me"] },
   { href: "/closet", label: "옷장", icon: ICONS.closet },
-  { href: "/looks", label: "코디", icon: ICONS.looks },
-  { href: "/care", label: "관리", icon: ICONS.care },
+  { href: "/looks", label: "코디", icon: ICONS.looks, also: ["/plan", "/trip"] },
+  { href: "/care", label: "관리", icon: ICONS.care, also: ["/report"] },
   { href: "/shop", label: "쇼핑", icon: ICONS.shop },
 ];
 
@@ -40,7 +42,7 @@ export const SIDEBAR: { title: string; items: NavItem[] }[] = [
     items: [
       { href: "/today", label: "오늘의 코디", icon: ICONS.today },
       { href: "/closet", label: "옷장", icon: ICONS.closet },
-      { href: "/plan", label: "이번 주 코디", icon: ICONS.plan },
+      { href: "/plan", label: "이번 주 코디", icon: ICONS.plan, also: ["/trip"] },
       { href: "/looks", label: "코디·룩북", icon: ICONS.looks },
       { href: "/shop", label: "쇼핑", icon: ICONS.shop },
     ],
@@ -69,5 +71,6 @@ export const SIDEBAR: { title: string; items: NavItem[] }[] = [
 
 export function isActive(path: string, item: NavItem): boolean {
   const m = item.match ?? item.href;
+  if (item.also?.some((a) => path === a || path.startsWith(a + "/"))) return true;
   return path === m || (!item.exact && path.startsWith(m + "/"));
 }
