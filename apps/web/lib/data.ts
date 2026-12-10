@@ -79,6 +79,8 @@ export const useWearLog = () => useStored<Record<string, WearEntry>>("wearLog", 
 export type SkinLog = Record<string, SkinDay>;
 export const useSkinLog = () => useStored<SkinLog>("skinLog", {});
 export const useBodyLog = () => useStored<BodyLog>("bodyLog", {});
+/** 오늘 화면에서 끈 알림 종류 */
+export const useTodayAlertsOff = () => useStored<string[]>("todayAlertsOff", []);
 export const useOrders = () => useStored<Order[]>("orders", []);
 export const useStepLog = () => useStored<StepLog>("stepLog", {});
 export const useLiftLog = () => useStored<LiftLog>("liftLog", {});

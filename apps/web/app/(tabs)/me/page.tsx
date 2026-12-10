@@ -11,7 +11,7 @@ import {
   Seg,
   inputCls,
 } from "@/components/ui";
-import { useCloset, useProfile } from "@/lib/data";
+import { useCloset, useProfile, useTodayAlertsOff } from "@/lib/data";
 import { ToneCard } from "@/components/ToneCard";
 import { FitCard } from "@/components/FitCard";
 import { exportAll, importAll, todayStr } from "@/lib/store";
@@ -152,6 +152,8 @@ export default function MePage() {
         </Card>
 
         <ToneCard />
+
+        <AlertsCard />
         <FitCard />
 
         <Card>
@@ -217,5 +219,37 @@ export default function MePage() {
         )}
       </div>
     </Page>
+  );
+}
+
+const ALERTS: [string, string][] = [
+  ["workout", "운동하는 날"],
+  ["protein", "운동 후 단백질"],
+  ["event", "중요한 날 준비"],
+  ["cycles", "관리 주기 (이발·손톱…)"],
+  ["skin", "스킨케어 다 쓸 때"],
+  ["sleep", "취침 시각·수면 기록"],
+  ["laundry", "빨래 바구니"],
+  ["salon", "미용실 예약"],
+  ["order", "택배·반품 마감"],
+  ["restock", "재입고"],
+  ["price", "찜 가격 내림"],
+];
+
+/** 오늘 화면 위쪽 알림 중 볼 것만 고르기 */
+function AlertsCard() {
+  const [off, setOff] = useTodayAlertsOff();
+  return (
+    <Card>
+      <h2 className="font-bold">오늘 화면 알림</h2>
+      <p className="mb-3 mt-0.5 text-[13px] text-mute">오늘 화면 위쪽에 띄울 것만 켜 두세요.</p>
+      <div className="flex flex-wrap gap-2">
+        {ALERTS.map(([k, label]) => (
+          <Chip key={k} on={!off.includes(k)} onClick={() => setOff((o) => (o.includes(k) ? o.filter((x) => x !== k) : [...o, k]))}>
+            {label}
+          </Chip>
+        ))}
+      </div>
+    </Card>
   );
 }

@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { EVENT_INFO, bedtimeFor, eventName, upcomingEvents, fuelTargets, latestWeight, proteinOf, cycleList, cycleText, fmtMin, mondayIndex, prepSchedule, productSupply, restocked, orderAlerts, weeklyPlan } from "@mycodi/engine";
-import { useBodyLog, useCloset, useCycles, useEvents, useFuelLog, usePriceLog, useWishProducts, useRestockWatch, useHairBooking, useOrders, useProfile, useMorningOn, useMorningPrep, useSkinProducts, useSleepLog, useWorkoutLog, useWorkoutProfile } from "@/lib/data";
+import { useBodyLog, useCloset, useCycles, useEvents, useFuelLog, usePriceLog, useWishProducts, useRestockWatch, useHairBooking, useOrders, useProfile, useMorningOn, useTodayAlertsOff, useMorningPrep, useSkinProducts, useSleepLog, useWorkoutLog, useWorkoutProfile } from "@/lib/data";
 import { todayStr } from "@/lib/store";
 import { insightFor, priceDrop } from "@/lib/price";
 
@@ -21,7 +21,7 @@ export function TodayCare({ onWorkout }: { onWorkout?: () => void }) {
   const [fuel] = useFuelLog();
   const [closet] = useCloset();
   // 바구니가 차면 빨래 돌릴 때
-  const basket = closet.filter((i) => i.inLaundry && !i.stored).length;
+  const basketRaw = closet.filter((i) => i.inLaundry && !i.stored).length;
   const [body] = useBodyLog();
   const [me] = useProfile();
   const [morningOn] = useMorningOn();
@@ -30,31 +30,45 @@ export function TodayCare({ onWorkout }: { onWorkout?: () => void }) {
   // 찜한 상품 중 최근 최저가이거나 찜한 뒤 내린 것
   const [wish] = useWishProducts();
   const [priceLog] = usePriceLog();
-  const drops = useMemo(() => wish.filter((p) => priceDrop(insightFor(p, today, priceLog))).length, [wish, today, priceLog]);
+  const dropsRaw = useMemo(() => wish.filter((p) => priceDrop(insightFor(p, today, priceLog))).length, [wish, today, priceLog]);
   // 재입고 알림 건 사이즈가 다시 들어왔으면
   const [watch] = useRestockWatch();
-  const back = useMemo(() => restocked(watch, today), [watch, today]);
+  const backRaw = useMemo(() => restocked(watch, today), [watch, today]);
   const [orders] = useOrders();
-  const parcel = useMemo(() => orderAlerts(orders, today), [orders, today]);
+  const parcelRaw = useMemo(() => orderAlerts(orders, today), [orders, today]);
   // 오늘·내일 미용실 예약
   const [booking] = useHairBooking();
-  const cut = booking && (booking.date === today || booking.date === addDay(today)) ? booking : null;
+  const cutRaw = booking && (booking.date === today || booking.date === addDay(today)) ? booking : null;
   // 일주일 안에 다가온 중요한 날 + 오늘 할 준비
-  const ev = useMemo(() => upcomingEvents(events, today).find((p) => p.dLeft <= 7 && (p.now.length > 0 || p.dLeft <= 1)), [events, today]);
+  const evRaw = useMemo(() => upcomingEvents(events, today).find((p) => p.dLeft <= 7 && (p.now.length > 0 || p.dLeft <= 1)), [events, today]);
   // 저녁 8시 이후엔 내일 아침 준비 기준 취침 시각
   const wake = morningOn && new Date().getHours() >= 20 ? fmtMin(prepSchedule(prep).wake) : undefined;
-  const bed = wake ? bedtimeFor(wake).bed : undefined;
+  const bedRaw = wake ? bedtimeFor(wake).bed : undefined;
   const session = useMemo(() => weeklyPlan(wp).find((s) => s.weekday === mondayIndex(new Date().getDay())), [wp]);
-  const due = useMemo(() => cycleList(log, today).filter((c) => c.state === "overdue" || c.state === "due").slice(0, 3), [log, today]);
+  const dueRaw = useMemo(() => cycleList(log, today).filter((c) => c.state === "overdue" || c.state === "due").slice(0, 3), [log, today]);
   // 운동한 날 단백질이 모자라면
   const pTarget = fuelTargets(latestWeight(body, me.weight), wp.goal).protein;
-  const pLeft = wlog.done[today] ? pTarget - proteinOf(fuel[today]) : 0;
-  const sleepMissing = Object.keys(sleep).length > 0 && !sleep[today];
-  const workoutTodo = session && !wlog.done[today];
-  const low = products
+  const pLeftRaw = wlog.done[today] ? pTarget - proteinOf(fuel[today]) : 0;
+  const sleepMissingRaw = Object.keys(sleep).length > 0 && !sleep[today];
+  const workoutTodoRaw = session && !wlog.done[today];
+  const lowRaw = products
     .map((p) => ({ p, s: productSupply(p, today) }))
     .filter((x) => x.s && x.s.state !== "ok")
     .slice(0, 2);
+  const [alertsOff] = useTodayAlertsOff();
+  const on = (k: string) => !alertsOff.includes(k);
+  const drops = on("price") ? dropsRaw : 0;
+  const back = on("restock") ? backRaw : [];
+  const parcel = on("order") ? parcelRaw : [];
+  const cut = on("salon") ? cutRaw : null;
+  const ev = on("event") ? evRaw : undefined;
+  const bed = on("sleep") ? bedRaw : undefined;
+  const due = on("cycles") ? dueRaw : [];
+  const pLeft = on("protein") ? pLeftRaw : 0;
+  const sleepMissing = on("sleep") ? sleepMissingRaw : false;
+  const workoutTodo = on("workout") ? workoutTodoRaw : false;
+  const low = on("skin") ? lowRaw : [];
+  const basket = on("laundry") ? basketRaw : 0;
   if (!ev && !cut && !parcel.length && !drops && !back.length && !workoutTodo && !due.length && !sleepMissing && !low.length && !bed && pLeft <= 0 && basket < 6) return null;
 
   return (
