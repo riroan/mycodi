@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import type { Item, LaundryList } from "@mycodi/engine";
+import { WASH_GROUP, washLoads, type Item, type LaundryList } from "@mycodi/engine";
 import { ItemThumb } from "@/components/ItemThumb";
 import { Button } from "@/components/ui";
 
@@ -57,16 +57,26 @@ export function LaundryPanel({ list, onBasket, onWashed }: { list: LaundryList; 
       </section>
       <section>
         <h3 className="font-bold">빨래 바구니</h3>
-        <p className="mb-2.5 text-[13px] text-mute">다 빨았으면 한 번에 돌려놓으세요. 입은 횟수를 다시 세요.</p>
+        <p className="mb-2.5 text-[13px] text-mute">같이 돌려도 되는 것끼리 묶었어요. 다 빨았으면 한 번에 돌려놓으세요.</p>
         {list.basket.length === 0 ? (
           <p className="rounded-2xl bg-panel p-3 text-[13px] text-mute">비어 있어요.</p>
         ) : (
           <>
-            <ul className="flex flex-wrap gap-2">
-              {list.basket.map((i) => (
-                <li key={i.id} className="w-16">
-                  <ItemThumb item={i} className="aspect-square" />
-                  <p className="mt-0.5 truncate text-[11px] text-mute">{i.name}</p>
+            <ul className="space-y-3">
+              {washLoads(list.basket).map((l) => (
+                <li key={l.group} className="rounded-2xl border border-line p-3">
+                  <p className="text-[14px] font-semibold">
+                    {WASH_GROUP[l.group].label} <span className="font-normal text-mute tabular-nums">{l.items.length}벌</span>
+                  </p>
+                  <p className="mb-2 text-[12px] text-mute">{WASH_GROUP[l.group].how}</p>
+                  <ul className="flex flex-wrap gap-2">
+                    {l.items.map((i: Item) => (
+                      <li key={i.id} className="w-14">
+                        <ItemThumb item={i} className="aspect-square" />
+                        <p className="mt-0.5 truncate text-[11px] text-mute">{i.name}</p>
+                      </li>
+                    ))}
+                  </ul>
                 </li>
               ))}
             </ul>

@@ -57,3 +57,19 @@ describe("laundry", () => {
     expect(r.some((o) => o.top.id === top0.id)).toBe(false);
   });
 });
+
+describe("wash loads", () => {
+  it("groups basket items", async () => {
+    const { washGroup, washLoads } = await import("./laundry");
+    expect(washGroup(mk({ sub: "tshirt", colors: ["white"] }))).toBe("white");
+    expect(washGroup(mk({ sub: "tshirt", colors: ["navy"] }))).toBe("dark");
+    expect(washGroup(mk({ sub: "knit" }))).toBe("wool");
+    expect(washGroup(mk({ sub: "shirt", material: "울 혼방" }))).toBe("wool");
+    expect(washGroup(mk({ category: "bottom", sub: "jeans" }))).toBe("denim");
+    expect(washGroup(mk({ category: "outer", sub: "padding" }))).toBe("dry");
+    expect(washGroup(mk({ category: "bottom", sub: "jogger" }))).toBe("sport");
+    expect(washGroup(mk({ category: "shoes", sub: "sneakers" }))).toBeUndefined();
+    const l = washLoads([mk({ id: "a", sub: "knit" }), mk({ id: "b", colors: ["white"] }), mk({ id: "c", colors: ["ivory"] })]);
+    expect(l.map((x) => [x.group, x.items.length])).toEqual([["white", 2], ["wool", 1]]);
+  });
+});

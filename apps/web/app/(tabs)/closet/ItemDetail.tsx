@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { COLORS, LOOKS, MOOD_LABEL, TONE_INFO, laundryState, toneFit, matchLook, similarQuery, type Item } from "@mycodi/engine";
+import { COLORS, LOOKS, MOOD_LABEL, TONE_INFO, WASH_GROUP, laundryState, toneFit, washGroup, matchLook, similarQuery, type Item } from "@mycodi/engine";
 import { ShopPanel } from "@/components/Product";
 import { ItemThumb } from "@/components/ItemThumb";
 import { OutfitBoard, itemToPiece } from "@/components/OutfitBoard";
@@ -30,6 +30,7 @@ export function ItemDetail({
   onLaundry?: (item: Item, washed: boolean) => void;
 }) {
   const wash = laundryState(item, todayStr());
+  const wg = washGroup(item);
   const [closet] = useCloset();
   const [profile] = useProfile();
   const fit = profile.tone && item.colors[0] && (item.category === "top" || item.category === "outer") ? toneFit(item.colors[0], profile.tone) : 0;
@@ -111,6 +112,7 @@ export function ItemDetail({
                 <span className="text-mute"> · {wash.limit === 1 ? "한 번 입으면 빨기" : `${wash.limit}번마다 빨기`}</span>
               </>
             )}
+                      {wg && <span className="mt-0.5 block text-[12px] text-mute">{WASH_GROUP[wg].label} · {WASH_GROUP[wg].how}</span>}
           </p>
           <button onClick={() => onLaundry(item, !!item.inLaundry)} className="min-h-9 shrink-0 text-[13px] font-semibold text-ac">
             {item.inLaundry ? "빨래 끝" : "바구니에 넣기"}
