@@ -1,0 +1,182 @@
+import { COLORS, family } from "./color";
+import type { Category, ColorKey, Formality, Item, Warmth } from "./types";
+
+/**
+ * 무신사 MCP가 연결되기 전까지 쓰는 예시 상품 목록.
+ * 브랜드·상품은 모두 지어낸 것이고 가격도 실제와 무관하다. 화면에는 "예시 상품"으로 표시한다.
+ */
+export interface CatalogProduct {
+  id: string;
+  brand: string;
+  name: string;
+  /** 정가 */
+  price: number;
+  /** 할인가 (없으면 정가) */
+  salePrice?: number;
+  category: Category;
+  sub: string;
+  colors: ColorKey[];
+  warmth: Warmth;
+  formality: Formality;
+  rating: number;
+  reviews: number;
+  /** 소재·핏 한 줄 */
+  detail: string;
+  tags?: string[];
+}
+
+const BRANDS = ["어반노트", "모노웍스", "데일리폼", "브릭하우스", "코튼랩", "히든트랙", "노멀유닛", "그레이스케일", "웨더코드", "슬로우가먼트"];
+
+interface Spec {
+  category: Category;
+  sub: string;
+  name: string;
+  colors: ColorKey[];
+  warmth: Warmth;
+  formality: Formality;
+  price: [number, number];
+  details: string[];
+  tags?: string[];
+}
+
+const SPECS: Spec[] = [
+  { category: "outer", sub: "coat", name: "울 블렌드 싱글 코트", colors: ["camel", "charcoal", "black", "navy"], warmth: 4, formality: 4, price: [159000, 289000], details: ["울 60% · 무릎 위 기장 · 세미 오버핏", "울 70% · 노치드 라펠 · 레귤러핏"] },
+  { category: "outer", sub: "trench", name: "트렌치 코트", colors: ["beige", "khaki", "black"], warmth: 3, formality: 4, price: [139000, 219000], details: ["코튼 개버딘 · 더블 브레스트 · 벨트 포함"] },
+  { category: "outer", sub: "padding", name: "숏 다운 패딩", colors: ["black", "navy", "ivory", "olive"], warmth: 5, formality: 2, price: [149000, 259000], details: ["덕다운 80/20 · 허리 기장 · 스탠드 칼라", "구스다운 90/10 · 후드 탈부착"] },
+  { category: "outer", sub: "blouson", name: "MA-1 블루종", colors: ["olive", "black", "navy"], warmth: 3, formality: 2, price: [79000, 139000], details: ["나일론 트윌 · 중면 패딩 · 리브 밑단"] },
+  { category: "outer", sub: "blazer", name: "싱글 블레이저", colors: ["navy", "charcoal", "beige"], warmth: 3, formality: 4, price: [119000, 199000], details: ["폴리 레이온 · 투 버튼 · 언컨 구조"] },
+  { category: "outer", sub: "jacket", name: "데님 트러커 재킷", colors: ["denim", "indigo", "black"], warmth: 2, formality: 2, price: [69000, 119000], details: ["12oz 데님 · 박시핏 · 원워시"] },
+  { category: "outer", sub: "cardigan", name: "울 니트 가디건", colors: ["charcoal", "navy", "beige", "olive"], warmth: 3, formality: 3, price: [59000, 109000], details: ["램스울 혼방 · 5버튼 · 레귤러핏"] },
+  { category: "outer", sub: "fleece", name: "보아 플리스 재킷", colors: ["ivory", "black", "beige"], warmth: 4, formality: 2, price: [59000, 99000], details: ["폴리 보아 · 풀집업 · 하이넥"] },
+
+  { category: "top", sub: "tshirt", name: "헤비웨이트 반팔 티셔츠", colors: ["white", "black", "grey", "navy", "ivory"], warmth: 1, formality: 2, price: [19000, 39000], details: ["코튼 100% 260g · 넥 립 1.5cm", "코튼 100% 220g · 세미 오버핏"] },
+  { category: "top", sub: "shirt", name: "옥스포드 셔츠", colors: ["white", "skyblue", "ivory"], warmth: 2, formality: 3, price: [39000, 69000], details: ["코튼 옥스포드 · 버튼다운 칼라", "코튼 브로드 · 레귤러 칼라"] },
+  { category: "top", sub: "polo", name: "피케 폴로 셔츠", colors: ["navy", "white", "black", "green"], warmth: 1, formality: 3, price: [39000, 59000], details: ["코튼 피케 · 2버튼 · 레귤러핏"] },
+  { category: "top", sub: "knit", name: "램스울 크루넥 니트", colors: ["grey", "navy", "ivory", "charcoal", "burgundy"], warmth: 3, formality: 3, price: [49000, 89000], details: ["램스울 100% · 크루넥 · 레귤러핏", "울 50% · 케이블 조직"] },
+  { category: "top", sub: "sweatshirt", name: "기모 맨투맨", colors: ["ivory", "grey", "navy", "black"], warmth: 3, formality: 2, price: [39000, 69000], details: ["코튼 기모 · 오버핏 · 사이드 립"] },
+  { category: "top", sub: "hoodie", name: "스웨트 후드 티셔츠", colors: ["grey", "black", "ivory"], warmth: 3, formality: 1, price: [49000, 79000], details: ["코튼 기모 · 이중 후드 · 캥거루 포켓"] },
+
+  { category: "bottom", sub: "slacks", name: "원턱 와이드 슬랙스", colors: ["black", "grey", "charcoal", "beige"], warmth: 3, formality: 4, price: [39000, 79000], details: ["폴리 레이온 · 원턱 · 세미와이드", "울 혼방 · 투턱 · 테이퍼드"] },
+  { category: "bottom", sub: "chino", name: "치노 팬츠", colors: ["beige", "khaki", "navy", "black"], warmth: 2, formality: 3, price: [39000, 69000], details: ["코튼 트윌 · 스트레이트핏"] },
+  { category: "bottom", sub: "jeans", name: "스트레이트 데님 팬츠", colors: ["denim", "indigo", "black"], warmth: 3, formality: 2, price: [49000, 99000], details: ["13oz 데님 · 스트레이트 · 원워시", "12oz 데님 · 세미와이드 · 미드워시"] },
+  { category: "bottom", sub: "cargo", name: "나일론 카고 팬츠", colors: ["olive", "black", "beige"], warmth: 2, formality: 1, price: [49000, 89000], details: ["나일론 · 밴딩 · 스트링 밑단"] },
+  { category: "bottom", sub: "shorts", name: "버뮤다 팬츠", colors: ["navy", "beige", "black"], warmth: 1, formality: 2, price: [29000, 49000], details: ["코튼 린넨 · 무릎 위 5cm"] },
+  { category: "bottom", sub: "jogger", name: "트레이닝 조거", colors: ["charcoal", "black", "grey"], warmth: 2, formality: 1, price: [29000, 59000], details: ["폴리 스판 · 기능성 · 지퍼 포켓"], tags: ["sport"] },
+
+  { category: "shoes", sub: "sneakers", name: "레더 스니커즈", colors: ["white", "black"], warmth: 2, formality: 2, price: [59000, 129000], details: ["소가죽 · 컵솔 · 쿠션 인솔"] },
+  { category: "shoes", sub: "loafers", name: "페니 로퍼", colors: ["brown", "black"], warmth: 2, formality: 4, price: [89000, 169000], details: ["소가죽 · 고무 아웃솔 · 3cm 굽"] },
+  { category: "shoes", sub: "derby", name: "플레인 더비 슈즈", colors: ["black", "brown"], warmth: 2, formality: 4, price: [89000, 179000], details: ["폴리시드 레더 · 4아일렛"] },
+  { category: "shoes", sub: "boots", name: "첼시 부츠", colors: ["brown", "black"], warmth: 3, formality: 3, price: [109000, 199000], details: ["스웨이드 · 사이드 고어 · 러그솔"], tags: ["rain-bad"] },
+  { category: "shoes", sub: "running", name: "데일리 러닝화", colors: ["grey", "black", "white"], warmth: 2, formality: 1, price: [79000, 149000], details: ["메쉬 갑피 · 경량 쿠셔닝"], tags: ["sport"] },
+];
+
+function hash(s: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+
+function build(): CatalogProduct[] {
+  const out: CatalogProduct[] = [];
+  for (const s of SPECS) {
+    s.colors.forEach((color, ci) => {
+      const id = `mock-${s.sub}-${color}`;
+      const h = hash(id);
+      const [lo, hi] = s.price;
+      const price = Math.round((lo + ((h % 1000) / 1000) * (hi - lo)) / 1000) * 1000;
+      const discount = h % 3 === 0 ? [10, 15, 20, 25, 30][h % 5]! : 0;
+      out.push({
+        id,
+        brand: BRANDS[(h >>> 3) % BRANDS.length]!,
+        name: `${s.name} ${COLORS[color].label}`,
+        price,
+        salePrice: discount ? Math.round((price * (100 - discount)) / 100 / 100) * 100 : undefined,
+        category: s.category,
+        sub: s.sub,
+        colors: [color],
+        warmth: s.warmth,
+        formality: s.formality,
+        rating: Math.round((4.3 + ((h >>> 5) % 7) / 10) * 10) / 10,
+        reviews: 80 + ((h >>> 7) % 4900),
+        detail: s.details[ci % s.details.length]!,
+        tags: s.tags,
+      });
+    });
+  }
+  return out;
+}
+
+export const CATALOG: CatalogProduct[] = build();
+
+const SUB_WORDS: Record<string, string[]> = {
+  coat: ["코트"],
+  trench: ["트렌치"],
+  padding: ["패딩", "다운"],
+  blouson: ["블루종", "ma-1", "항공"],
+  blazer: ["블레이저", "재킷", "셋업"],
+  jacket: ["트러커", "데님 재킷", "재킷"],
+  cardigan: ["가디건"],
+  fleece: ["플리스", "보아"],
+  tshirt: ["티셔츠", "반팔", "티"],
+  shirt: ["셔츠", "옥스포드"],
+  polo: ["폴로", "피케"],
+  knit: ["니트", "스웨터"],
+  sweatshirt: ["맨투맨", "스웻"],
+  hoodie: ["후드"],
+  slacks: ["슬랙스"],
+  chino: ["치노", "면바지"],
+  jeans: ["데님 팬츠", "청바지", "진"],
+  cargo: ["카고"],
+  shorts: ["반바지", "버뮤다", "쇼츠"],
+  jogger: ["조거", "트레이닝"],
+  sneakers: ["스니커즈", "운동화"],
+  loafers: ["로퍼"],
+  derby: ["더비", "구두"],
+  boots: ["부츠", "첼시"],
+  running: ["러닝화", "러닝"],
+};
+
+/**
+ * 검색어로 예시 상품을 찾는다. 종류·색 단어가 맞을수록 위로.
+ * 같은 계열 색(예: 차콜↔그레이)도 약하게 쳐 준다.
+ */
+export function searchCatalog(query: string, opts: { category?: Category; limit?: number } = {}): CatalogProduct[] {
+  const q = query.toLowerCase().replace(/남성|남자|맨즈/g, " ");
+  const subs = Object.entries(SUB_WORDS)
+    .filter(([, ws]) => ws.some((w) => q.includes(w)))
+    .map(([k]) => k);
+  const colors = (Object.keys(COLORS) as ColorKey[]).filter((c) => q.includes(COLORS[c].label.toLowerCase()) || (c === "denim" && q.includes("청")));
+  const words = q.split(/\s+/).filter((w) => w.length >= 2);
+  // 종류를 말했으면 그 종류의 카테고리 안에서만 찾는다 (블랙 코트 → 블랙 슬랙스 X)
+  const cats = new Set(CATALOG.filter((p) => subs.includes(p.sub)).map((p) => p.category));
+  const scored = CATALOG.filter((p) => (!opts.category || p.category === opts.category) && (cats.size === 0 || cats.has(p.category)))
+    .map((p) => {
+      let s = 0;
+      if (subs.includes(p.sub)) s += 3;
+      const c = p.colors[0]!;
+      if (colors.includes(c)) s += 2;
+      else if (colors.some((x) => family(x) === family(c))) s += 0.5;
+      const text = `${p.brand} ${p.name} ${p.detail}`.toLowerCase();
+      for (const w of words) if (text.includes(w)) s += 0.6;
+      return { p, s };
+    })
+    .filter((x) => x.s > 0 || (!query.trim() && opts.category))
+    .sort((a, b) => b.s - a.s || b.p.reviews - a.p.reviews);
+  return scored.slice(0, opts.limit ?? 12).map((x) => x.p);
+}
+
+export function productToItem(p: CatalogProduct, id: string, createdAt: string): Item {
+  return {
+    id,
+    name: p.name.replace(new RegExp(`\\s${COLORS[p.colors[0]!].label}$`), ""),
+    category: p.category,
+    sub: p.sub,
+    colors: p.colors,
+    warmth: p.warmth,
+    formality: p.formality,
+    tags: p.tags,
+    wornDates: [],
+    createdAt,
+    source: { price: p.salePrice ?? p.price, mall: "musinsa" },
+  };
+}

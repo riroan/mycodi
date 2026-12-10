@@ -7,3 +7,4 @@ export * from "./groom";
 export * from "./workout";
 export * from "./sample";
 export * from "./looks";
+export * from "./catalog";

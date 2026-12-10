@@ -13,6 +13,7 @@ import {
   type WorkoutProfile,
 } from "@mycodi/engine";
 import { useCallback } from "react";
+import type { Product } from "./shop-types";
 import { todayStr, useStored } from "./store";
 
 export interface Me extends Profile {
@@ -41,6 +42,8 @@ export const useWorkoutProfile = () => useStored<WorkoutProfile>("workout", { go
 export const useWorkoutLog = () => useStored<WorkoutLog>("workoutLog", { done: {} });
 export const useManualWeather = () => useStored<ManualWeather>("manualWeather", { enabled: false, tMin: 3, tMax: 11, rainProb: 10 });
 export const useWishlist = () => useStored<string[]>("wishlist", []);
+/** 찜한 상품 (상품 정보를 통째로 저장해 오프라인에서도 보이게) */
+export const useWishProducts = () => useStored<Product[]>("wishProducts", []);
 
 export interface WearEntry {
   itemIds: string[];

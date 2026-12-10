@@ -1,6 +1,6 @@
 import { family } from "./color";
 import { rankOutfits } from "./outfit";
-import type { Category, ColorKey, Formality, Item, Profile, Tpo, Warmth } from "./types";
+import type { Category, ColorKey, Formality, Item, OutfitPick, Profile, Tpo, Warmth } from "./types";
 
 export interface Essential {
   key: string;
@@ -94,4 +94,36 @@ export function findGaps(closet: Item[], profile: Profile, limit = 6): Gap[] {
   }
   gaps.sort((a, b) => b.unblocks - a.unblocks || b.combosAdded - a.combosAdded);
   return gaps.slice(0, limit);
+}
+
+/** 옷 하나를 더했을 때 늘어나는 좋은 조합 수와, 새로 코디가 가능해지는 날씨·자리 수. */
+export function impactOf(item: Item, closet: Item[], profile: Profile): { combosAdded: number; unblocks: number } {
+  const tpos: Tpo[] = profile.mainTpos.filter((t) => t !== "workout");
+  if (tpos.length === 0) tpos.push("casual");
+  const base = countGood(closet, tpos, profile);
+  const next = countGood([...closet, item], tpos, profile);
+  return {
+    combosAdded: Math.max(0, next.total - base.total),
+    unblocks: next.perScenario.filter((n, i) => n > 0 && base.perScenario[i] === 0).length,
+  };
+}
+
+/** 가상으로 입혀 보기: 이 옷이 들어간 가장 좋은 조합. 두께·격식에 맞는 날씨와 자리를 골라 계산한다. */
+export function tryOn(item: Item, closet: Item[], profile: Profile, limit = 2): { pick: OutfitPick; temp: number; tpo: Tpo }[] {
+  const tempByWarmth: Record<number, number> = { 1: 27, 2: 19, 3: 12, 4: 6, 5: 0 };
+  const temp = tempByWarmth[item.warmth] ?? 15;
+  const tpos: Tpo[] = item.formality >= 4 ? ["work", "formal", "date"] : item.formality <= 1 ? ["casual", "workout"] : ["casual", "date", "work"];
+  const out: { pick: OutfitPick; temp: number; tpo: Tpo }[] = [];
+  const pool = [...closet.filter((i) => i.id !== item.id), item];
+  for (const tpo of tpos) {
+    const ranked = rankOutfits(pool, { weather: { tMin: temp - 3, tMax: temp + 3, rainProb: 10 }, tpo, today: "2000-01-01" }, { ...profile, coldSensitivity: 0 });
+    for (const o of ranked) {
+      if (![o.outer, o.top, o.bottom, o.shoes].some((x) => x?.id === item.id)) continue;
+      if (out.some((x) => x.pick.top.id === o.top.id && x.pick.bottom.id === o.bottom.id && x.pick.outer?.id === o.outer?.id)) continue;
+      out.push({ pick: o, temp, tpo });
+      break;
+    }
+    if (out.length >= limit) break;
+  }
+  return out;
 }

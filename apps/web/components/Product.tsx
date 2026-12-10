@@ -1,0 +1,227 @@
+"use client";
+import { useEffect, useMemo, useState } from "react";
+import { TPO_LABEL, impactOf, outfitItems, productToItem, tryOn } from "@mycodi/engine";
+import { Garment } from "./Garment";
+import { OutfitBoard, itemToPiece } from "./OutfitBoard";
+import { useToast } from "./Toast";
+import { Button } from "./ui";
+import { useCloset, useProfile, useWishProducts } from "@/lib/data";
+import type { Product, SearchResult } from "@/lib/shop-types";
+import { todayStr, uid } from "@/lib/store";
+
+export const won = (n: number) => `${n.toLocaleString()}원`;
+
+export function discountOf(p: Product): number {
+  return p.price && p.salePrice ? Math.round((1 - p.salePrice / p.price) * 100) : 0;
+}
+
+export function ProductImage({ p, className = "" }: { p: Product; className?: string }) {
+  return (
+    <div className={`relative overflow-hidden rounded-2xl bg-panel ${className}`}>
+      {p.image ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={p.image} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+      ) : p.catalog ? (
+        <Garment category={p.catalog.category} sub={p.catalog.sub} colors={p.catalog.colors} className="absolute inset-0 h-full w-full p-[14%]" />
+      ) : null}
+    </div>
+  );
+}
+
+export function Price({ p, big }: { p: Product; big?: boolean }) {
+  const d = discountOf(p);
+  const final = p.salePrice ?? p.price;
+  if (!final) return null;
+  return (
+    <p className={`flex items-baseline gap-1.5 tabular-nums ${big ? "text-[22px]" : "text-[14px]"}`}>
+      {d > 0 && <span className="font-bold text-[#e5484d]">{d}%</span>}
+      <span className="font-bold">{won(final)}</span>
+      {d > 0 && big && <span className="text-[14px] text-mute line-through">{won(p.price!)}</span>}
+    </p>
+  );
+}
+
+/** 상품 목록 한 칸 */
+export function ProductCard({ p, onOpen, wished }: { p: Product; onOpen: () => void; wished?: boolean }) {
+  return (
+    <button onClick={onOpen} className="lift block w-full min-w-0 text-left">
+      <div className="relative">
+        <ProductImage p={p} className="aspect-[4/5]" />
+        {wished && (
+          <span className="absolute right-2 top-2 grid size-7 place-items-center rounded-full bg-bg/90 text-[13px] text-[#e5484d]" aria-label="찜함">
+            ♥
+          </span>
+        )}
+      </div>
+      {p.brand && <p className="mt-1.5 truncate text-[12px] font-semibold">{p.brand}</p>}
+      <p className="line-clamp-2 text-[13px] leading-snug">{p.name}</p>
+      <Price p={p} />
+      {p.rating && (
+        <p className="text-[11px] text-mute tabular-nums">
+          ★ {p.rating.toFixed(1)} · 후기 {p.reviews?.toLocaleString()}
+        </p>
+      )}
+    </button>
+  );
+}
+
+/** 상품 상세: 내 옷장에 입혀 보기, 찜, 옷장에 넣기 */
+export function ProductDetail({ p, mock, onAdded }: { p: Product; mock?: boolean; onAdded?: () => void }) {
+  const [closet, setCloset] = useCloset();
+  const [profile] = useProfile();
+  const [wish, setWish] = useWishProducts();
+  const toast = useToast();
+  const wished = wish.some((w) => w.id === p.id);
+  const item = useMemo(() => (p.catalog ? productToItem(p.catalog, "try:" + p.id, todayStr()) : undefined), [p]);
+  const fits = useMemo(() => (item ? tryOn(item, closet, profile) : []), [item, closet, profile]);
+  const impact = useMemo(() => (item ? impactOf(item, closet, profile) : undefined), [item, closet, profile]);
+  const owned = closet.some((i) => i.source?.url === p.url && i.name === item?.name);
+
+  function toggleWish() {
+    setWish((w) => (wished ? w.filter((x) => x.id !== p.id) : [p, ...w]));
+    toast(wished ? "찜을 해제했어요" : "찜했어요");
+  }
+
+  function addToCloset() {
+    if (!p.catalog) return;
+    const it = { ...productToItem(p.catalog, uid(), new Date().toISOString()), source: { price: p.salePrice ?? p.price, mall: "musinsa", url: p.url } };
+    setCloset((c) => [it, ...c]);
+    setWish((w) => w.filter((x) => x.id !== p.id));
+    toast("옷장에 넣었어요", { label: "되돌리기", run: () => setCloset((c) => c.filter((i) => i.id !== it.id)) });
+    onAdded?.();
+  }
+
+  return (
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-7">
+      <div className="lg:sticky lg:top-0 lg:self-start">
+        <ProductImage p={p} className="mx-auto aspect-[4/5] w-full max-w-[200px] lg:max-w-none" />
+        {mock && <p className="mt-2 text-center text-[12px] text-mute">예시 상품이에요. 무신사 연결 전까지 보여 주는 가상 데이터입니다.</p>}
+      </div>
+
+      <div className="min-w-0 space-y-5">
+        <div>
+          {p.brand && <p className="text-[14px] font-semibold">{p.brand}</p>}
+          <h3 className="text-[20px] font-bold leading-snug">{p.name}</h3>
+          <div className="mt-1.5">
+            <Price p={p} big />
+          </div>
+          {p.rating && (
+            <p className="mt-1 text-[13px] text-mute tabular-nums">
+              ★ {p.rating.toFixed(1)} · 후기 {p.reviews?.toLocaleString()}개
+            </p>
+          )}
+          {p.catalog?.detail && <p className="mt-2 rounded-xl bg-panel px-3 py-2 text-[13px]">{p.catalog.detail}</p>}
+        </div>
+
+        {impact && (
+          <div className={`grid gap-2 ${impact.unblocks > 0 ? "grid-cols-2" : "grid-cols-1"}`}>
+            <div className="rounded-2xl border border-line p-3">
+              <p className="text-[12px] text-mute">내 옷장에 더하면</p>
+              <p className="text-[20px] font-bold tabular-nums text-ac">+{impact.combosAdded}</p>
+              <p className="text-[12px] text-mute">새 조합</p>
+            </div>
+            {impact.unblocks > 0 && <div className="rounded-2xl border border-line p-3">
+              <p className="text-[12px] text-mute">새로 입을 수 있는</p>
+              <p className="text-[20px] font-bold tabular-nums">{impact.unblocks}</p>
+              <p className="text-[12px] text-mute">날씨·자리</p>
+            </div>}
+          </div>
+        )}
+
+        {fits.length > 0 && (
+          <section>
+            <h4 className="mb-2 font-bold">내 옷장과 입어 보면</h4>
+            <ul className="grid grid-cols-2 gap-2.5">
+              {fits.map((f, i) => {
+                const items = outfitItems(f.pick);
+                return (
+                  <li key={i}>
+                    <OutfitBoard pieces={items.map((x) => ({ ...itemToPiece(x), key: x.id }))} className="aspect-square" />
+                    <p className="mt-1 text-[12px] text-mute">
+                      {TPO_LABEL[f.tpo]} · {f.temp}° 안팎
+                    </p>
+                    <p className="truncate text-[12px]">{items.filter((x) => x.id !== item!.id).map((x) => x.name).join(" · ")}</p>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
+        {item && fits.length === 0 && <p className="rounded-2xl bg-panel p-3 text-[13px] text-mute">지금 옷장에는 이 옷과 맞는 조합이 없어요. 함께 입을 옷이 더 필요해요.</p>}
+
+        <div className="space-y-2">
+          <div className="flex gap-2">
+            <a href={p.url} target="_blank" rel="noreferrer" className="flex min-h-12 flex-1 items-center justify-center rounded-2xl bg-ink text-[15px] font-semibold text-bg">
+              무신사에서 보기
+            </a>
+            <Button variant="ghost" onClick={toggleWish} aria-pressed={wished} className={wished ? "text-[#e5484d]" : ""}>
+              {wished ? "♥ 찜함" : "♡ 찜"}
+            </Button>
+          </div>
+          {p.catalog && (
+            <Button variant="ghost" className="w-full" onClick={addToCloset} disabled={owned}>
+              {owned ? "이미 옷장에 있어요" : "샀어요, 옷장에 넣기"}
+            </Button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** 시트 안에서 검색어 하나로 상품을 고르고 상세까지 보는 패널 */
+export function ShopPanel({ query, title, onBack }: { query: string; title: string; onBack: () => void }) {
+  const [res, setRes] = useState<SearchResult | null>(null);
+  const [sel, setSel] = useState<Product | null>(null);
+  const [wish] = useWishProducts();
+  useEffect(() => {
+    let live = true;
+    fetch(`/api/musinsa/search?q=${encodeURIComponent(query)}`)
+      .then((r) => r.json())
+      .then((r: SearchResult) => live && setRes(r))
+      .catch(() => live && setRes({ mode: "link", query, searchUrl: `https://www.musinsa.com/search/goods?keyword=${encodeURIComponent(query)}`, products: [], error: "연결 실패" }));
+    return () => {
+      live = false;
+    };
+  }, [query]);
+
+  return (
+    <div>
+      <button onClick={() => (sel ? setSel(null) : onBack())} className="mb-3 flex min-h-10 items-center gap-1 text-[14px] font-semibold text-mute">
+        <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <path d="m15 6-6 6 6 6" />
+        </svg>
+        {sel ? "목록으로" : "돌아가기"}
+      </button>
+      {sel ? (
+        <ProductDetail key={sel.id} p={sel} mock={res?.mode === "mock"} onAdded={onBack} />
+      ) : (
+        <>
+          <h3 className="text-[18px] font-bold">{title}</h3>
+          <p className="mb-3 text-[13px] text-mute">
+            {res?.mode === "mock" ? "예시 상품 · " : ""}검색어: {query}
+          </p>
+          {!res ? (
+            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {Array.from({ length: 6 }, (_, i) => (
+                <li key={i} className="aspect-[4/5] animate-pulse rounded-2xl bg-panel" />
+              ))}
+            </ul>
+          ) : res.products.length ? (
+            <ul className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3">
+              {res.products.slice(0, 9).map((p) => (
+                <li key={p.id} className="min-w-0">
+                  <ProductCard p={p} wished={wish.some((w) => w.id === p.id)} onOpen={() => setSel(p)} />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <a href={res.searchUrl} target="_blank" rel="noreferrer" className="flex min-h-12 items-center justify-center rounded-2xl bg-ink text-[15px] font-semibold text-bg">
+              무신사에서 검색
+            </a>
+          )}
+        </>
+      )}
+    </div>
+  );
+}

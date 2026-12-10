@@ -1,25 +1,10 @@
 import "server-only";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import { searchCatalog, type Category } from "@mycodi/engine";
 
-export interface Product {
-  id: string;
-  name: string;
-  brand?: string;
-  price?: number;
-  image?: string;
-  url: string;
-}
-
-export interface SearchResult {
-  mode: "mcp" | "link";
-  query: string;
-  /** 무신사 검색 결과 페이지 */
-  searchUrl: string;
-  products: Product[];
-  tool?: string;
-  error?: string;
-}
+export type { Product, SearchResult } from "./shop-types";
+import type { Product, SearchResult } from "./shop-types";
 
 export function musinsaSearchUrl(query: string): string {
   return `https://www.musinsa.com/search/goods?keyword=${encodeURIComponent(query)}`;
@@ -27,6 +12,27 @@ export function musinsaSearchUrl(query: string): string {
 
 export function mcpConfigured(): boolean {
   return !!process.env.MUSINSA_MCP_URL;
+}
+
+/** MCP가 없을 때 예시 상품으로 대신한다. MUSINSA_MOCK=off 면 링크만. */
+export function mockEnabled(): boolean {
+  return !mcpConfigured() && process.env.MUSINSA_MOCK !== "off";
+}
+
+function mockSearch(query: string, category?: Category): SearchResult {
+  const products: Product[] = searchCatalog(query, { category, limit: 12 }).map((p) => ({
+    id: p.id,
+    name: p.name,
+    brand: p.brand,
+    price: p.price,
+    salePrice: p.salePrice,
+    rating: p.rating,
+    reviews: p.reviews,
+    // 예시 상품이라 실제 상품 페이지가 없어 무신사 검색 결과로 보낸다.
+    url: musinsaSearchUrl(p.name.replace(/\s\S+$/, "")),
+    catalog: p,
+  }));
+  return { mode: "mock", query, searchUrl: musinsaSearchUrl(query), products };
 }
 
 async function connect(): Promise<Client> {
@@ -120,8 +126,9 @@ function queryArgName(schema: { properties?: Record<string, { type?: string }>; 
   return req ?? Object.keys(props).find((k) => props[k]?.type === "string") ?? "query";
 }
 
-export async function searchMusinsa(query: string): Promise<SearchResult> {
+export async function searchMusinsa(query: string, category?: Category): Promise<SearchResult> {
   const searchUrl = musinsaSearchUrl(query);
+  if (mockEnabled()) return mockSearch(query, category);
   if (!mcpConfigured()) return { mode: "link", query, searchUrl, products: [] };
   let client: Client | undefined;
   try {

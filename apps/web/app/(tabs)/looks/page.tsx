@@ -12,6 +12,7 @@ import {
   type SavedOutfit,
 } from "@mycodi/engine";
 import { ItemThumb } from "@/components/ItemThumb";
+import { ShopPanel } from "@/components/Product";
 import {
   OutfitBoard,
   itemToPiece,
@@ -38,10 +39,6 @@ const CAT_LABEL: Record<Category, string> = {
   bottom: "하의",
   shoes: "신발",
 };
-
-function musinsa(q: string) {
-  return `https://www.musinsa.com/search/goods?keyword=${encodeURIComponent(q)}`;
-}
 
 function lookPieces(m: LookMatch): BoardPiece[] {
   return m.pieces.map((p, i) =>
@@ -242,6 +239,7 @@ export default function LooksPage() {
   const [onlyOwned, setOnlyOwned] = useState(false);
   const [open, setOpen] = useState<SavedOutfit | null>(null);
   const [openLook, setOpenLook] = useState<LookMatch | null>(null);
+  const [shopFor, setShopFor] = useState<{ query: string; name: string } | null>(null);
   const [building, setBuilding] = useState<SavedOutfit | "new" | null>(null);
   const [renaming, setRenaming] = useState(false);
   const today = todayStr();
@@ -509,10 +507,12 @@ export default function LooksPage() {
       {/* 룩북 상세 */}
       <Sheet
         open={!!openLook}
-        onClose={() => setOpenLook(null)}
+        onClose={() => (setOpenLook(null), setShopFor(null))}
         title={openLook?.look.title ?? ""}
+        wide={!!shopFor}
       >
-        {openLook && (
+        {openLook && shopFor && <ShopPanel query={shopFor.query} title={shopFor.name} onBack={() => setShopFor(null)} />}
+        {openLook && !shopFor && (
           <div className="space-y-4">
             <OutfitBoard pieces={lookPieces(openLook)} />
             <p className="text-[15px]">{openLook.look.summary}</p>
@@ -533,14 +533,12 @@ export default function LooksPage() {
                     </p>
                   </div>
                   {!p.item && (
-                    <a
-                      href={musinsa(p.piece.query)}
-                      target="_blank"
-                      rel="noreferrer"
+                    <button
+                      onClick={() => setShopFor({ query: p.piece.query, name: p.piece.name })}
                       className="flex min-h-10 shrink-0 items-center rounded-xl bg-panel px-3 text-[13px] font-semibold"
                     >
-                      무신사
-                    </a>
+                      상품 보기
+                    </button>
                   )}
                 </li>
               ))}
