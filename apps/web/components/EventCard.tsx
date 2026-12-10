@@ -4,6 +4,7 @@ import {
   EVENT_INFO,
   TPO_LABEL,
   addDaysStr,
+  eventIcs,
   eventName,
   upcomingEvents,
   type EventKind,
@@ -72,6 +73,20 @@ export function EventCard({ className = "" }: { className?: string }) {
       label: "되돌리기",
       run: () => setEvents(prev),
     });
+  };
+  const toCalendar = (p: EventPlan) => {
+    const blob = new Blob([eventIcs(p)], {
+      type: "text/calendar;charset=utf-8",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `mycodi-${p.event.date}.ics`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast("캘린더 파일을 만들었어요. 열면 준비 알림이 들어가요");
   };
   const save = () => {
     if (date < today) return toast("오늘이나 그 뒤 날짜를 골라 주세요");
@@ -194,12 +209,20 @@ export function EventCard({ className = "" }: { className?: string }) {
                         </li>
                       ))}
                     </ul>
-                    <button
-                      onClick={() => remove(p)}
-                      className="mt-2 min-h-9 text-[13px] text-mute"
-                    >
-                      일정 지우기
-                    </button>
+                    <div className="mt-2 flex items-center justify-between gap-2">
+                      <button
+                        onClick={() => toCalendar(p)}
+                        className="min-h-9 rounded-full bg-card px-3.5 text-[13px] font-semibold"
+                      >
+                        캘린더 알림 넣기
+                      </button>
+                      <button
+                        onClick={() => remove(p)}
+                        className="min-h-9 text-[13px] text-mute"
+                      >
+                        일정 지우기
+                      </button>
+                    </div>
                   </div>
                 )}
               </li>
