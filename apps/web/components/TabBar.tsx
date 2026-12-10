@@ -9,20 +9,21 @@ export function TabBar() {
   const path = usePathname();
   return (
     <nav className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg/85 backdrop-blur-xl lg:hidden" aria-label="주 메뉴">
-      <ul className="mx-auto flex max-w-xl justify-around px-2 pt-1.5">
+      <ul className="mx-auto flex max-w-xl justify-around px-2 py-1">
         {TABS.map((t) => {
           const on = isActive(path, t);
           return (
             <li key={t.href}>
               <Link
                 href={t.href}
-                className={`flex min-h-12 min-w-14 flex-col items-center gap-0.5 px-2 text-[11px] transition-colors ${on ? "font-semibold text-ink" : "text-mute"}`}
+                title={t.label}
+                className={`flex min-h-12 min-w-14 items-center justify-center px-2 transition-colors ${on ? "text-ink" : "text-mute"}`}
                 aria-current={on ? "page" : undefined}
               >
-                <span className={`grid h-7 w-12 place-items-center rounded-full transition-colors ${on ? "bg-acbg text-ac" : ""}`}>
-                  <Icon d={t.icon} className="h-[22px] w-[22px]" strokeWidth={on ? 2 : 1.6} />
+                <span className={`grid h-9 w-14 place-items-center rounded-full transition-colors ${on ? "bg-acbg text-ac" : ""}`}>
+                  <Icon d={t.icon} className="h-6 w-6" strokeWidth={on ? 2 : 1.6} />
                 </span>
-                {t.label}
+                <span className="sr-only">{t.label}</span>
               </Link>
             </li>
           );
