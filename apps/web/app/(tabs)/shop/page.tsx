@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { STEP_LABEL, TPO_LABEL, beautyFor, beautyToSkinProduct, budgetPlan, skinPlan, type Step, findGaps, impactOf, outfitItems, previewWith, productToItem, type BudgetPick, type Category, TONE_INFO, toneFit, type Gap, type Item, type Profile } from "@mycodi/engine";
+import { CATALOG, STEP_LABEL, TPO_LABEL, beautyFor, beautyToSkinProduct, budgetPlan, skinPlan, type Step, findGaps, impactOf, outfitItems, previewWith, productToItem, type BudgetPick, type Category, TONE_INFO, toneFit, type Gap, type Item, type Profile } from "@mycodi/engine";
 import { Garment } from "@/components/Garment";
 import { OutfitBoard, itemToPiece } from "@/components/OutfitBoard";
 import { ProductCard, ProductDetail, discountOf, won } from "@/components/Product";
@@ -386,6 +386,10 @@ export default function ShopPage() {
   useEffect(() => {
     const t = new URLSearchParams(window.location.search).get("tab");
     if (t === "wish" || t === "browse") setTab(t);
+    // 오늘 화면의 재입고 알림에서 들어오면 그 상품을 바로 연다
+    const id = new URLSearchParams(window.location.search).get("p");
+    const c = id ? CATALOG.find((x) => x.id === id) : undefined;
+    if (c) setOpen({ p: catalogToProduct(c), mock: true });
   }, []);
   const [priceLog] = usePriceLog();
   const today = todayStr();

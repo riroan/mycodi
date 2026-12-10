@@ -38,3 +38,4 @@ export * from "./ics";
 export * from "./mock";
 export * from "./price";
 export * from "./review";
+export * from "./stock";

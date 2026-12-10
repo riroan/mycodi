@@ -21,6 +21,7 @@ import {
   type SkinDay,
   type FuelLog,
   type UserGoal,
+  type RestockWatch,
   type CareEvent,
   type MorningPrep,
   buildPrefs,
@@ -182,4 +183,6 @@ export function useCycles() {
   return { log, raw, set: setRaw, mark, unmark, ready };
 }
 export const useEvents = () => useStored<CareEvent[]>("events", []);
+/** 재입고 알림 건 상품·사이즈 */
+export const useRestockWatch = () => useStored<RestockWatch[]>("restockWatch", []);
 export const usePriceLog = () => useStored<Record<string, Record<string, number>>>("priceLog", {});

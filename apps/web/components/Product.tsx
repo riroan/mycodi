@@ -1,13 +1,13 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { TPO_LABEL, impactOf, outfitItems, pairWith, priceInsight, productToItem, recommendSize, recordPrice, similarOwned, tryOn } from "@mycodi/engine";
+import { TPO_LABEL, impactOf, outfitItems, pairWith, priceInsight, productToItem, recommendSize, recordPrice, sampleStock, similarOwned, stockLabel, tryOn } from "@mycodi/engine";
 import { ItemThumb } from "./ItemThumb";
 import { Garment } from "./Garment";
 import { OutfitBoard, itemToPiece } from "./OutfitBoard";
 import { useToast } from "./Toast";
 import { Button } from "./ui";
-import { useCloset, usePriceLog, useProfile, useRecentProducts, useWishProducts } from "@/lib/data";
+import { useCloset, usePriceLog, useProfile, useRecentProducts, useRestockWatch, useWishProducts } from "@/lib/data";
 import { historyFor, nowPrice } from "@/lib/price";
 import { PriceChart } from "@/components/PriceChart";
 import { SizeReviews } from "@/components/SizeReviews";
@@ -109,6 +109,19 @@ export function ProductDetail({ p, mock, onAdded, narrow, onOpenOther }: { p: Pr
   const canPair = !!onOpenOther;
   const pairs = useMemo(() => (p.catalog && canPair ? pairWith(p.catalog, closet, profile).map((x) => ({ ...x, p: catalogToProduct(x.product) })) : []), [p, closet, profile, canPair]);
   const size = useMemo(() => (p.catalog ? recommendSize(p.catalog, profile) : undefined), [p, profile]);
+  const [watch, setWatch] = useRestockWatch();
+  const [picked, setPicked] = useState<string>();
+  // 알림 건 사이즈가 있으면 그 사이즈부터 보여 준다
+  const watchedSize = watch.find((w) => w.productId === p.id)?.size;
+  const chosenDefault = watchedSize ?? (size?.pick || undefined);
+  const chosen = picked ?? chosenDefault;
+  const stock = chosen ? sampleStock(p.id, chosen, today) : undefined;
+  const watching = !!chosen && watch.some((w) => w.productId === p.id && w.size === chosen);
+  function toggleWatch() {
+    if (!chosen) return;
+    setWatch((ws) => (watching ? ws.filter((w) => !(w.productId === p.id && w.size === chosen)) : [...ws, { productId: p.id, size: chosen, since: today, name: p.name }]));
+    toast(watching ? "재입고 알림을 껐어요" : `${chosen} 사이즈가 들어오면 오늘 화면에 알려 드릴게요`);
+  }
   const owned = closet.some((i) => i.source?.url === p.url && i.name === item?.name);
 
   function toggleWish() {
@@ -156,22 +169,50 @@ export function ProductDetail({ p, mock, onAdded, narrow, onOpenOther }: { p: Pr
             </h4>
             {size ? (
               <>
-                <div className="flex gap-1.5" role="list" aria-label="사이즈">
-                  {size.sizes.map((x) => (
-                    <span
-                      key={x}
-                      role="listitem"
-                      aria-current={x === size.pick ? "true" : undefined}
-                      className={`grid min-h-10 flex-1 place-items-center rounded-xl text-[14px] tabular-nums ${x === size.pick ? "bg-ac font-bold text-bg" : "bg-panel text-mute"}`}
-                    >
-                      {x}
-                    </span>
-                  ))}
+                <div className="flex gap-1.5" role="radiogroup" aria-label="사이즈">
+                  {size.sizes.map((x) => {
+                    const st = stockLabel(sampleStock(p.id, x, today));
+                    const on = x === chosen;
+                    return (
+                      <button
+                        key={x}
+                        type="button"
+                        role="radio"
+                        aria-checked={on}
+                        onClick={() => setPicked(x)}
+                        className={`flex min-h-12 flex-1 flex-col items-center justify-center rounded-xl text-[14px] tabular-nums ${on ? "bg-ac font-bold text-onac" : "bg-panel text-ink"}`}
+                      >
+                        <span className={st === "품절" && !on ? "text-mute line-through" : ""}>{x}</span>
+                        {st && <span className={`text-[11px] font-normal ${on ? "" : st === "품절" ? "text-mute" : "text-sale"}`}>{st}</span>}
+                      </button>
+                    );
+                  })}
                 </div>
                 <p className="mt-1.5 text-[13px] text-mute">
                   {size.pick && <b className="text-ink">{size.pick} 추천. </b>}
                   {size.note}
                 </p>
+                {watching && stock && stock.left > 0 && (
+                  <div className="mt-2 flex items-center gap-3 rounded-2xl bg-acbg p-3">
+                    <p className="min-w-0 flex-1 text-[13px] text-ac">
+                      <b>{chosen}</b> 재입고됐어요{stockLabel(stock) ? ` · ${stockLabel(stock)}` : ""}
+                    </p>
+                    <Button variant="ghost" className="shrink-0" onClick={toggleWatch}>
+                      알림 끄기
+                    </Button>
+                  </div>
+                )}
+                {chosen && stock && stock.left === 0 && (
+                  <div className="mt-2 flex items-center gap-3 rounded-2xl bg-panel p-3">
+                    <p className="min-w-0 flex-1 text-[13px]">
+                      <b>{chosen}</b> 품절 · {Number(stock.restockOn!.slice(5, 7))}월 {Number(stock.restockOn!.slice(8))}일 재입고 예정
+                      <span className="block text-[12px] text-mute">예시 재고예요</span>
+                    </p>
+                    <Button variant={watching ? "ghost" : "primary"} className="shrink-0" aria-pressed={watching} onClick={toggleWatch}>
+                      {watching ? "알림 받는 중" : "재입고 알림"}
+                    </Button>
+                  </div>
+                )}
               </>
             ) : (
               <p className="rounded-2xl bg-panel p-3 text-[13px] text-mute">
