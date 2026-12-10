@@ -5,7 +5,9 @@ import {
   MOOD_LABEL,
   TPO_LABEL,
   completeCost,
+  latestWeight,
   matchLook,
+  similarSaves,
   type Category,
   type Item,
   type LookMatch,
@@ -30,7 +32,7 @@ import {
   Sheet,
   inputCls,
 } from "@/components/ui";
-import { useCloset, useOutfits, useWear } from "@/lib/data";
+import { useBodyLog, useCloset, useOutfits, useProfile, useWear } from "@/lib/data";
 import { todayStr, uid } from "@/lib/store";
 
 const CAT_ORDER: Category[] = ["outer", "top", "bottom", "shoes"];
@@ -238,6 +240,11 @@ export default function LooksPage() {
   const [tab, setTab] = useState<"mine" | "book">("mine");
   const [mood, setMood] = useState<Mood | "all">("all");
   const [onlyOwned, setOnlyOwned] = useState(false);
+  const [bySimilar, setBySimilar] = useState(false);
+  const [profile] = useProfile();
+  const [body] = useBodyLog();
+  const myH = profile.height;
+  const myW = latestWeight(body, profile.weight);
   const [open, setOpen] = useState<SavedOutfit | null>(null);
   const [openLook, setOpenLook] = useState<LookMatch | null>(null);
   const [shopFor, setShopFor] = useState<{ query: string; name: string } | null>(null);
@@ -263,8 +270,9 @@ export default function LooksPage() {
       LOOKS.filter((l) => mood === "all" || l.mood === mood)
         .map((l) => matchLook(l, closet))
         .filter((m) => !onlyOwned || m.owned === m.total)
-        .sort((a, b) => b.owned / b.total - a.owned / a.total),
-    [closet, mood, onlyOwned],
+        .map((m) => ({ ...m, similar: myH && myW ? similarSaves(m.look.id, myH, myW) : undefined }))
+        .sort((a, b) => (bySimilar ? (b.similar ?? 0) - (a.similar ?? 0) : 0) || b.owned / b.total - a.owned / a.total),
+    [closet, mood, onlyOwned, bySimilar, myH, myW],
   );
   const costs = useMemo(() => new Map(book.map((m) => [m.look.id, completeCost(m)?.total])), [book]);
 
@@ -377,6 +385,11 @@ export default function LooksPage() {
             <Chip on={onlyOwned} onClick={() => setOnlyOwned((v) => !v)}>
               옷장으로 완성
             </Chip>
+            {myH && myW && (
+              <Chip on={bySimilar} onClick={() => setBySimilar((v) => !v)}>
+                비슷한 체형 인기순
+              </Chip>
+            )}
           </div>
           {book.length === 0 && (
             <p className="py-12 text-center text-mute">
@@ -409,6 +422,11 @@ export default function LooksPage() {
                       {m.look.temp[1]}° ·{" "}
                       {m.look.tpos.map((t) => TPO_LABEL[t]).join("·")}
                     </p>
+                    {bySimilar && m.similar !== undefined && (
+                      <p className="mt-1 text-[13px] text-mute tabular-nums">
+                        {m.similar > 0 ? `${myH}cm·${myW}kg 안팎 ${m.similar}명이 저장 (예시)` : "비슷한 체형 저장 아직 없음 (예시)"}
+                      </p>
+                    )}
                     {m.owned < m.total && costs.get(m.look.id) && (
                       <p className="mt-1 text-[13px] font-semibold text-ac tabular-nums">
                         {costs.get(m.look.id)!.toLocaleString()}원이면 완성
