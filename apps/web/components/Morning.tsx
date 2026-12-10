@@ -79,6 +79,7 @@ export function MorningCard({ compact = false, className = "" }: { compact?: boo
   const [prep, , ready] = useMorningPrep();
   const [log, setLog] = usePrepLog();
   const [editing, setEditing] = useState(false);
+  const [expand, setExpand] = useState(false);
   const now = useNowMin();
   const today = todayStr();
   const done = log[today] ?? [];
@@ -93,7 +94,9 @@ export function MorningCard({ compact = false, className = "" }: { compact?: boo
     });
   if (!ready) return null;
   const live = st.state !== "before" && st.state !== "over";
-  const rows = compact ? s.rows.filter((r) => !done.includes(r.step.id)).slice(0, 3) : s.rows;
+  // 준비 시간이 지나면 시간표는 접어 둔다
+  const folded = !compact && st.state === "over" && !expand;
+  const rows = compact ? s.rows.filter((r) => !done.includes(r.step.id)).slice(0, 3) : folded ? [] : s.rows;
 
   return (
     <Card className={className}>
@@ -131,6 +134,11 @@ export function MorningCard({ compact = false, className = "" }: { compact?: boo
             );
           })}
         </ol>
+      )}
+      {!compact && st.state === "over" && (
+        <button onClick={() => setExpand((v) => !v)} aria-expanded={expand} className="-mt-1 min-h-9 text-[13px] font-semibold text-ac">
+          {expand ? "시간표 접기" : `시간표 보기 · ${s.rows.length}단계`}
+        </button>
       )}
       {compact && done.length > 0 && (
         <p className="mt-2 text-[12px] text-mute tabular-nums">
