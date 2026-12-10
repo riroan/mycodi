@@ -1,5 +1,8 @@
 "use client";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+
+/** 열려 있는 시트 수 (겹쳐 열려도 스크롤 잠금을 올바르게 풀기 위해) */
+let openSheets = 0;
 import { createPortal } from "react-dom";
 
 export function Page({
@@ -159,16 +162,45 @@ export function Sheet({
   children: React.ReactNode;
   wide?: boolean;
 }) {
+  const panel = useRef<HTMLDivElement>(null);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const prev = document.activeElement as HTMLElement | null;
+    // 열리면 시트 안으로 포커스, 닫히면 원래 자리로
+    requestAnimationFrame(() => {
+      if (panel.current && !panel.current.contains(document.activeElement)) panel.current.focus({ preventScroll: true });
+    });
+    const onKey = (e: KeyboardEvent) => {
+      // 가장 위에 있는 시트만 반응
+      const sheets = document.querySelectorAll("[data-sheet]");
+      if (sheets[sheets.length - 1] !== panel.current) return;
+      if (e.key === "Escape") closeRef.current();
+      if (e.key === "Tab" && panel.current) {
+        const f = panel.current.querySelectorAll<HTMLElement>('button:not([disabled]), [href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])');
+        if (!f.length) return;
+        const first = f[0]!;
+        const last = f[f.length - 1]!;
+        if (e.shiftKey && (document.activeElement === first || document.activeElement === panel.current)) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
     window.addEventListener("keydown", onKey);
+    openSheets++;
     document.body.style.overflow = "hidden";
     return () => {
       window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
+      openSheets = Math.max(0, openSheets - 1);
+      if (!openSheets) document.body.style.overflow = "";
+      prev?.focus?.({ preventScroll: true });
     };
-  }, [open, onClose]);
+  }, [open]);
   if (!open || typeof document === "undefined") return null;
   return createPortal(
     <div
@@ -179,7 +211,10 @@ export function Sheet({
       aria-label={title}
     >
       <div
-        className={`sheet-in pb-safe max-h-[90dvh] w-full max-w-xl overflow-y-auto rounded-t-[28px] bg-bg px-4 pt-3 ${wide ? "lg:max-w-4xl" : "lg:max-w-lg"} lg:rounded-[28px] lg:px-6 lg:pb-6 lg:pt-5`}
+        ref={panel}
+        data-sheet=""
+        tabIndex={-1}
+        className={`sheet-in pb-safe max-h-[90dvh] outline-none w-full max-w-xl overflow-y-auto rounded-t-[28px] bg-bg px-4 pt-3 ${wide ? "lg:max-w-4xl" : "lg:max-w-lg"} lg:rounded-[28px] lg:px-6 lg:pb-6 lg:pt-5`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-line lg:hidden" />
