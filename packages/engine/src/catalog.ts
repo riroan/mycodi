@@ -1,5 +1,6 @@
 import { COLORS, family } from "./color";
 import { impactOf } from "./gap";
+import { rankOutfits, type Conditions } from "./outfit";
 import type { Category, ColorKey, Formality, Item, Profile, Warmth } from "./types";
 
 /**
@@ -254,4 +255,23 @@ export function pairWith(product: CatalogProduct, closet: Item[], profile: Profi
     .sort((a, b) => b.score - a.score)
     .slice(0, limit)
     .map(({ product, combosAdded, unblocks }) => ({ product, combosAdded, unblocks }));
+}
+
+/**
+ * 지금 조건(날씨·자리)에서 코디가 안 나올 때, 하나만 사면 코디가 나오는 상품.
+ * 사고 나서 나오는 코디 점수가 가장 높은 것을 카테고리마다 하나씩 (같으면 후기 많은 것).
+ */
+export function unblockFor(closet: Item[], cond: Conditions, profile: Profile, limit = 3): CatalogProduct[] {
+  if (rankOutfits(closet, cond, profile).length > 0) return [];
+  const best = new Map<Category, { p: CatalogProduct; score: number }>();
+  for (const p of CATALOG) {
+    const top = rankOutfits([...closet, productToItem(p, "fix:" + p.id, "")], cond, profile)[0];
+    if (!top) continue;
+    const cur = best.get(p.category);
+    if (!cur || top.score > cur.score + 1e-9 || (Math.abs(top.score - cur.score) < 1e-9 && p.reviews > cur.p.reviews)) best.set(p.category, { p, score: top.score });
+  }
+  return [...best.values()]
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
+    .map((x) => x.p);
 }

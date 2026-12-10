@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CATALOG, DEFAULT_PROFILE, impactOf, productToItem, sampleCloset, searchCatalog, tryOn, budgetPlan, finalPrice, similarQuery, pairWith } from "./index";
+import { CATALOG, DEFAULT_PROFILE, impactOf, productToItem, sampleCloset, searchCatalog, tryOn, budgetPlan, finalPrice, similarQuery, pairWith, unblockFor, rankOutfits } from "./index";
 
 describe("catalog", () => {
   it("예시 상품은 id가 겹치지 않고 할인가는 정가보다 싸다", () => {
@@ -62,5 +62,15 @@ describe("catalog", () => {
     expect(r.every((x) => x.product.category !== "outer")).toBe(true);
     expect(new Set(r.map((x) => x.product.category)).size).toBe(r.length);
     console.log("pairWith", Math.round(ms), "ms", r.map((x) => x.product.name));
+  });
+  it("finds a single purchase that makes a blocked day wearable", () => {
+    const closet = sampleCloset().filter((i) => i.warmth <= 2); // 겨울옷 없는 옷장
+    const cond = { weather: { tMin: -8, tMax: -1, rainProb: 0 }, tpo: "casual" as const, today: "2026-01-10" };
+    expect(rankOutfits(closet, cond, DEFAULT_PROFILE)).toHaveLength(0);
+    const fixes = unblockFor(closet, cond, DEFAULT_PROFILE);
+    expect(fixes.length).toBeGreaterThan(0);
+    expect(fixes[0]!.warmth).toBeGreaterThanOrEqual(4); // 한겨울엔 두꺼운 아우터가 먼저
+    for (const f of fixes) expect(rankOutfits([...closet, productToItem(f, "x", "")], cond, DEFAULT_PROFILE).length).toBeGreaterThan(0);
+    expect(unblockFor(sampleCloset(), { ...cond, weather: { tMin: 12, tMax: 20, rainProb: 0 } }, DEFAULT_PROFILE)).toHaveLength(0);
   });
 });

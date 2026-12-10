@@ -13,8 +13,11 @@ import {
   type OutfitPick,
   type Tpo,
   type Weather,
+  unblockFor,
 } from "@mycodi/engine";
 import { OutfitBoard, itemToPiece } from "@/components/OutfitBoard";
+import { ProductCard, ProductDetail } from "@/components/Product";
+import { catalogToProduct, type Product } from "@/lib/shop-types";
 import { useToast } from "@/components/Toast";
 import { WeatherArt } from "@/components/WeatherArt";
 import { Button, Card, Chip, Field, Page, SectionTitle, Sheet, inputCls } from "@/components/ui";
@@ -74,6 +77,8 @@ export default function TodayPage() {
   const weather: Weather | undefined = manual.enabled ? { tMin: manual.tMin, tMax: manual.tMax, rainProb: manual.rainProb } : fx?.today;
 
   const plan = useMemo(() => (weather && closetReady ? planToday(closet, { weather, tpo, today }, profile) : null), [weather, closet, closetReady, tpo, today, profile]);
+  const fixes = useMemo(() => (plan && plan.picks.length === 0 && weather ? unblockFor(closet, { weather, tpo, today }, profile).map(catalogToProduct) : []), [plan, closet, weather, tpo, today, profile]);
+  const [product, setProduct] = useState<Product | null>(null);
   const planKey = plan ? `${tpo}:${weather?.tMin}:${weather?.tMax}:${plan.candidates.map((c) => c.top.id + c.bottom.id).join()}` : "";
 
   const shown: { pick: OutfitPick; title: string; why?: string }[] = useMemo(() => {
@@ -237,6 +242,19 @@ export default function TodayPage() {
               <li key={m}>{m}</li>
             ))}
           </ul>
+          {fixes.length > 0 && (
+            <div className="mt-4">
+              <p className="mb-2 text-[14px] font-semibold">이 중 하나만 있으면 오늘 코디가 나와요</p>
+              <ul className="grid grid-cols-3 gap-2.5 lg:max-w-xl">
+                {fixes.map((p) => (
+                  <li key={p.id} className="min-w-0">
+                    <ProductCard p={p} onOpen={() => setProduct(p)} />
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-1.5 text-[11px] text-mute">예시 상품 · 무신사 연결 전 가상 데이터</p>
+            </div>
+          )}
           <div className="mt-3 flex gap-2">
             <Link href="/closet" className="flex min-h-11 items-center rounded-2xl bg-ink px-4 text-[15px] font-semibold text-bg">
               옷 등록하기
@@ -383,6 +401,9 @@ export default function TodayPage() {
             </Button>
           )}
         </div>
+      </Sheet>
+      <Sheet wide open={product !== null} onClose={() => setProduct(null)} title="상품 정보">
+        {product && <ProductDetail key={product.id} p={product} mock onAdded={() => setProduct(null)} onOpenOther={setProduct} />}
       </Sheet>
     </Page>
   );
