@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { COLORS, LOOKS, MOOD_LABEL, TONE_INFO, WASH_GROUP, laundryState, resaleEstimate, toneFit, washGroup, matchLook, similarQuery, type Item } from "@mycodi/engine";
+import { COLORS, LOOKS, fabricOf, MOOD_LABEL, TONE_INFO, WASH_GROUP, laundryState, resaleEstimate, toneFit, washGroup, matchLook, similarQuery, type Item } from "@mycodi/engine";
 import { ShopPanel } from "@/components/Product";
+import { StainGuide } from "@/components/StainGuide";
 import { ItemThumb } from "@/components/ItemThumb";
 import { OutfitBoard, itemToPiece } from "@/components/OutfitBoard";
 import { Button } from "@/components/ui";
@@ -37,6 +38,7 @@ export function ItemDetail({
   const [outfits] = useOutfits();
   const today = todayStr();
   const [shopping, setShopping] = useState(false);
+  const [stain, setStain] = useState(false);
   const byId = useMemo(() => new Map(closet.map((i) => [i.id, i])), [closet]);
 
   const n = item.wornDates.length;
@@ -54,6 +56,7 @@ export function ItemDetail({
     [closet, item.id],
   );
 
+  if (stain) return <StainGuide fabric={fabricOf(item)} itemName={item.name} onBack={() => setStain(false)} />;
   if (shopping) return <ShopPanel query={similarQuery(item)} category={item.category} title={`${item.name}와 비슷한 상품`} onBack={() => setShopping(false)} narrow />;
 
   return (
@@ -127,6 +130,13 @@ export function ItemDetail({
           </button>
         </div>
       )}
+
+      <button onClick={() => setStain(true)} className="flex min-h-11 w-full items-center justify-between rounded-2xl border border-line px-3.5 text-[13px] hover:bg-panel">
+        <span>
+          <b className="font-semibold">얼룩이 묻었나요?</b> <span className="text-mute">응급처치 보기</span>
+        </span>
+        <span aria-hidden className="text-mute">›</span>
+      </button>
 
       {saved.length > 0 && (
         <section>
