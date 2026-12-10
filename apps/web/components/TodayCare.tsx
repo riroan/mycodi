@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { bedtimeFor, fuelTargets, latestWeight, proteinOf, cycleList, cycleText, fmtMin, mondayIndex, prepSchedule, productSupply, weeklyPlan } from "@mycodi/engine";
-import { useBodyLog, useCycles, useFuelLog, useProfile, useMorningOn, useMorningPrep, useSkinProducts, useSleepLog, useWorkoutLog, useWorkoutProfile } from "@/lib/data";
+import { useBodyLog, useCloset, useCycles, useFuelLog, useProfile, useMorningOn, useMorningPrep, useSkinProducts, useSleepLog, useWorkoutLog, useWorkoutProfile } from "@/lib/data";
 import { todayStr } from "@/lib/store";
 
 const pill = "flex min-h-10 shrink-0 items-center gap-2 rounded-full border border-line bg-card px-3.5 text-[13px] transition hover:bg-panel";
@@ -16,6 +16,9 @@ export function TodayCare({ onWorkout }: { onWorkout?: () => void }) {
   const [products] = useSkinProducts();
   const [prep] = useMorningPrep();
   const [fuel] = useFuelLog();
+  const [closet] = useCloset();
+  // 바구니가 차면 빨래 돌릴 때
+  const basket = closet.filter((i) => i.inLaundry && !i.stored).length;
   const [body] = useBodyLog();
   const [me] = useProfile();
   const [morningOn] = useMorningOn();
@@ -34,7 +37,7 @@ export function TodayCare({ onWorkout }: { onWorkout?: () => void }) {
     .map((p) => ({ p, s: productSupply(p, today) }))
     .filter((x) => x.s && x.s.state !== "ok")
     .slice(0, 2);
-  if (!workoutTodo && !due.length && !sleepMissing && !low.length && !bed && pLeft <= 0) return null;
+  if (!workoutTodo && !due.length && !sleepMissing && !low.length && !bed && pLeft <= 0 && basket < 6) return null;
 
   return (
     <div className="no-scrollbar -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:flex-wrap lg:px-0" role="group" aria-label="오늘 챙길 것">
@@ -76,6 +79,12 @@ export function TodayCare({ onWorkout }: { onWorkout?: () => void }) {
           <span>
             <b className="font-semibold tabular-nums">{bed}</b> 취침 · 내일 {wake} 기상
           </span>
+        </Link>
+      )}
+      {basket >= 6 && (
+        <Link href="/closet?wash=1" className={pill}>
+          <span className="h-2 w-2 rounded-full bg-mute" aria-hidden />
+          빨래 돌릴 때 · 바구니 <b className="font-semibold tabular-nums">{basket}벌</b>
         </Link>
       )}
       {sleepMissing && (
