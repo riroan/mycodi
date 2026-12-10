@@ -1,0 +1,46 @@
+import { describe, expect, it } from "vitest";
+import { weekStart, weeklyReport, type ReportInput } from "./report";
+import type { Item } from "./types";
+
+const item = (id: string, wornDates: string[], extra: Partial<Item> = {}): Item => ({
+  id, name: id, category: "top", sub: "tshirt", colors: ["white"], warmth: 2, formality: 1, wornDates, createdAt: "2026-01-01", ...extra,
+} as Item);
+
+describe("weeklyReport", () => {
+  it("월요일 기준 주 시작", () => {
+    expect(weekStart("2026-12-10")).toBe("2026-12-07");
+    expect(weekStart("2026-12-07")).toBe("2026-12-07");
+    expect(weekStart("2026-12-13")).toBe("2026-12-07");
+  });
+
+  it("지난 날만 세고 점수를 낸다", () => {
+    const input: ReportInput = {
+      wear: { "2026-12-07": { itemIds: ["a"] }, "2026-12-08": { itemIds: ["a", "b"] } },
+      skin: { "2026-12-07": { am: true, pm: true }, "2026-12-08": { am: true }, "2026-12-11": { am: true } },
+      workoutDone: { "2026-12-07": "상체" },
+      workoutTarget: 4,
+      lifts: { "2026-12-01": { 벤치프레스: [{ w: 60, r: 10 }] }, "2026-12-07": { 벤치프레스: [{ w: 65, r: 10 }] }, "2026-12-09": { 스쿼트: [{ w: 80, r: 10 }] } },
+      body: { "2026-12-01": { weight: 77 }, "2026-12-08": { weight: 76 }, "2026-12-09": { weight: 75.6 } },
+      closet: [item("a", ["2026-11-20", "2026-12-07", "2026-12-08"]), item("b", ["2026-12-08"], { createdAt: "2026-12-08", source: { price: 39000 } })],
+    };
+    const r = weeklyReport(input, "2026-12-07", "2026-12-09");
+    expect(r.elapsed).toBe(3);
+    expect(r.days[4]!.future).toBe(true);
+    expect(r.skin).toEqual({ am: 2, pm: 1, pct: 50 });
+    expect(r.workout.done).toBe(2);
+    expect(r.workout.prs.map((p) => p.name)).toEqual(["벤치프레스"]);
+    expect(r.outfit.most?.item.id).toBe("a");
+    expect(r.outfit.firstWorn.map((i) => i.id)).toEqual(["b"]);
+    expect(r.body).toMatchObject({ avg: 75.8, prevAvg: 77, change: -1.2 });
+    expect(r.spend.total).toBe(39000);
+    expect(r.score).toBeGreaterThan(50);
+    expect(r.score).toBeLessThanOrEqual(100);
+    expect(r.highlights).toContain("벤치프레스 최고 기록");
+  });
+
+  it("빈 기록", () => {
+    const r = weeklyReport({ wear: {}, skin: {}, workoutDone: {}, workoutTarget: 3, lifts: {}, body: {}, closet: [] }, "2026-12-07", "2026-12-10");
+    expect(r.score).toBe(0);
+    expect(r.highlights).toEqual([]);
+  });
+});

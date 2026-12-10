@@ -1,0 +1,135 @@
+import type { BodyLog } from "./body";
+import { liftStats, prsOn, type LiftLog, type LiftPR } from "./lift";
+import type { Item } from "./types";
+
+/** 주간 자기관리 리포트 — 착용·피부·운동·몸·소비 기록을 한 주 단위로 모은다 */
+
+export interface ReportInput {
+  wear: Record<string, { itemIds: string[] }>;
+  skin: Record<string, { am?: boolean; pm?: boolean }>;
+  workoutDone: Record<string, string>;
+  /** 주당 목표 운동 횟수 */
+  workoutTarget: number;
+  lifts: LiftLog;
+  body: BodyLog;
+  closet: Item[];
+}
+
+export interface ReportDay {
+  date: string;
+  /** 오늘 이후라 아직 오지 않은 날 */
+  future: boolean;
+  wore: boolean;
+  am: boolean;
+  pm: boolean;
+  workout?: string;
+  sets: number;
+  weight?: number;
+}
+
+export interface WeeklyReport {
+  start: string;
+  end: string;
+  days: ReportDay[];
+  /** 지난(포함 오늘) 날 수 */
+  elapsed: number;
+  outfit: { days: number; items: number; most?: { item: Item; n: number }; firstWorn: Item[] };
+  skin: { am: number; pm: number; pct: number };
+  workout: { done: number; target: number; sets: number; volume: number; prs: LiftPR[] };
+  body: { avg?: number; prevAvg?: number; change?: number; entries: number };
+  spend: { total: number; items: Item[] };
+  /** 0~100, 지난 날 기준 */
+  score: number;
+  parts: { key: string; label: string; got: number; max: number }[];
+  highlights: string[];
+}
+
+export function addDays(date: string, n: number): string {
+  const d = new Date(date + "T00:00:00");
+  d.setDate(d.getDate() + n);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+/** 그 날짜가 속한 주의 월요일 */
+export function weekStart(date: string): string {
+  const d = new Date(date + "T00:00:00");
+  return addDays(date, -((d.getDay() + 6) % 7));
+}
+
+const avg = (xs: number[]) => (xs.length ? Math.round((xs.reduce((a, b) => a + b, 0) / xs.length) * 10) / 10 : undefined);
+
+export function weeklyReport(input: ReportInput, start: string, today: string): WeeklyReport {
+  const dates = Array.from({ length: 7 }, (_, i) => addDays(start, i));
+  const end = dates[6]!;
+  const days: ReportDay[] = dates.map((date) => ({
+    date,
+    future: date > today,
+    wore: (input.wear[date]?.itemIds.length ?? 0) > 0,
+    am: !!input.skin[date]?.am,
+    pm: !!input.skin[date]?.pm,
+    workout: input.workoutDone[date],
+    sets: Object.values(input.lifts[date] ?? {}).reduce((a, s) => a + s.length, 0),
+    weight: input.body[date]?.weight,
+  }));
+  const past = days.filter((d) => !d.future);
+  const elapsed = past.length;
+
+  // 코디
+  const counts = new Map<string, number>();
+  for (const d of past) for (const id of input.wear[d.date]?.itemIds ?? []) counts.set(id, (counts.get(id) ?? 0) + 1);
+  const byId = new Map(input.closet.map((i) => [i.id, i]));
+  const mostE = [...counts.entries()].filter(([id]) => byId.has(id)).sort((a, b) => b[1] - a[1])[0];
+  const firstWorn = input.closet.filter((i) => {
+    const first = [...i.wornDates].sort()[0];
+    return first !== undefined && first >= start && first <= end && first <= today;
+  });
+  const outfit = {
+    days: past.filter((d) => d.wore).length,
+    items: counts.size,
+    most: mostE && mostE[1] > 1 ? { item: byId.get(mostE[0])!, n: mostE[1] } : undefined,
+    firstWorn,
+  };
+
+  // 피부
+  const am = past.filter((d) => d.am).length;
+  const pm = past.filter((d) => d.pm).length;
+  const skin = { am, pm, pct: elapsed ? Math.round(((am + pm) / (elapsed * 2)) * 100) : 0 };
+
+  // 운동 (세트만 기록하고 완료를 안 눌렀어도 운동한 날로 본다)
+  const ls = liftStats(input.lifts, start, today < end ? today : end);
+  const doneDays = past.filter((d) => d.workout || d.sets > 0).length;
+  const prs: LiftPR[] = [];
+  for (const d of past) for (const p of prsOn(input.lifts, d.date)) if (!prs.some((x) => x.name === p.name)) prs.push(p);
+  const workout = { done: doneDays, target: input.workoutTarget, sets: ls.sets, volume: ls.volume, prs };
+
+  // 몸
+  const wk = past.map((d) => d.weight).filter((w): w is number => w !== undefined);
+  const prevW = Array.from({ length: 7 }, (_, i) => input.body[addDays(start, i - 7)]?.weight).filter((w): w is number => w !== undefined);
+  const a = avg(wk);
+  const pa = avg(prevW);
+  const body = { avg: a, prevAvg: pa, change: a !== undefined && pa !== undefined ? Math.round((a - pa) * 10) / 10 : undefined, entries: wk.length };
+
+  // 소비 (이번 주에 옷장에 넣은 옷 중 가격을 아는 것)
+  const bought = input.closet.filter((i) => i.createdAt.slice(0, 10) >= start && i.createdAt.slice(0, 10) <= end && (i.source?.price ?? 0) > 0);
+  const spend = { total: bought.reduce((s, i) => s + i.source!.price!, 0), items: bought };
+
+  // 점수: 지난 날 기준으로 비례 — 주 초반에도 공정하게
+  const frac = elapsed / 7;
+  const wTarget = Math.max(1, Math.round(input.workoutTarget * frac)) || 1;
+  const parts = [
+    { key: "workout", label: "운동", got: Math.min(1, doneDays / wTarget) * 35, max: 35 },
+    { key: "skin", label: "피부", got: (skin.pct / 100) * 25, max: 25 },
+    { key: "outfit", label: "코디 기록", got: elapsed ? (outfit.days / elapsed) * 20 : 0, max: 20 },
+    { key: "body", label: "몸 기록", got: Math.min(1, wk.length / Math.max(1, Math.ceil(3 * frac))) * 20, max: 20 },
+  ].map((p) => ({ ...p, got: Math.round(p.got) }));
+  const score = elapsed ? Math.min(100, parts.reduce((s, p) => s + p.got, 0)) : 0;
+
+  const highlights: string[] = [];
+  for (const p of prs.slice(0, 3)) highlights.push(`${p.name} 최고 기록`);
+  if (doneDays >= input.workoutTarget) highlights.push(`운동 목표 ${input.workoutTarget}회 달성`);
+  if (elapsed >= 3 && am === elapsed && pm === elapsed) highlights.push("스킨케어 아침·저녁 하루도 안 빠짐");
+  if (body.change !== undefined && body.change !== 0) highlights.push(`평균 몸무게 ${body.change > 0 ? "+" : ""}${body.change}kg`);
+  if (firstWorn.length) highlights.push(`새 옷 ${firstWorn.length}벌 첫 착용`);
+
+  return { start, end, days, elapsed, outfit, skin, workout, body, spend, score, parts, highlights };
+}

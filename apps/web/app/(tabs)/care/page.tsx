@@ -136,6 +136,15 @@ export default function CareHome() {
             </p>
             {skinStreak > 1 && <p className="mt-0.5 text-[13px] text-ac">스킨케어 {skinStreak}일 연속</p>}
           </div>
+          <Link
+            href="/report"
+            className="ml-auto flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-panel px-3.5 text-[13px] font-medium transition hover:bg-line/60"
+          >
+            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden>
+              <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+            </svg>
+            <span className="hidden sm:inline">주간 </span>리포트
+          </Link>
         </Card>
 
         <Card>

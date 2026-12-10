@@ -120,6 +120,11 @@ export default function HistoryPage() {
   return (
     <Page
       title="착용 기록"
+      right={
+        <Link href="/report" className="flex min-h-11 items-center rounded-full bg-panel px-3.5 text-sm">
+          주간 리포트
+        </Link>
+      }
       sub={
         <p className="text-[14px] text-mute">
           입은 옷을 남기면 자주 입는 옷과 잠자는 옷이 보여요.

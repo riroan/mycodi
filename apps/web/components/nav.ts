@@ -56,6 +56,7 @@ export const SIDEBAR: { title: string; items: NavItem[] }[] = [
   {
     title: "기록",
     items: [
+      { href: "/report", label: "주간 리포트", icon: ICONS.report },
       { href: "/history", label: "착용 기록", icon: ICONS.history },
       { href: "/me", label: "내 정보", icon: ICONS.me },
     ],
