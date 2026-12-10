@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { HAIR_STYLES, WEEKDAY, bodyTrend, cycleList, mondayIndex, nextCut, skinPlan, weeklyPlan, type Weather } from "@mycodi/engine";
 import { CareNav } from "@/components/CareNav";
+import { Spark } from "@/components/Spark";
 import { CycleRow } from "@/components/CycleRow";
 import { useToast } from "@/components/Toast";
 import { HairArt } from "@/components/HairArt";
@@ -44,18 +45,6 @@ function Check({ on, label, sub, onClick, disabled }: { on: boolean; label: stri
 }
 
 /** 작은 추이선 (축 없음). 값은 대시보드에서 숫자로 따로 보여 준다. */
-function Spark({ values }: { values: number[] }) {
-  const lo = Math.min(...values);
-  const hi = Math.max(...values);
-  const span = Math.max(hi - lo, 1);
-  const pts = values.map((v, i) => `${(i / (values.length - 1)) * 120},${4 + (1 - (v - lo) / span) * 40}`).join(" ");
-  return (
-    <svg viewBox="0 0 120 48" className="h-12 min-w-0 flex-1" preserveAspectRatio="none" aria-hidden>
-      <polyline points={pts} fill="none" stroke="var(--chart)" strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />
-    </svg>
-  );
-}
-
 function WeekDots({ days, isDone, today }: { days: string[]; isDone: (d: string) => boolean; today: string }) {
   return (
     <div className="flex justify-between gap-1">

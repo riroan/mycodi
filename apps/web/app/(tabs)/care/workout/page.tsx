@@ -6,7 +6,9 @@ import {
   fmtKg,
   formatSets,
   liftKind,
+  liftOverview,
   liftStats,
+  type LiftLog,
   nextTarget,
   prsOn,
   restFor,
@@ -23,6 +25,7 @@ import { Button, Card, Page, Seg, Sheet } from "@/components/ui";
 import { useCloset, useLiftLog, useWorkoutLog, useWorkoutProfile } from "@/lib/data";
 import { LiftSheet } from "@/components/LiftSheet";
 import { RestTimer, type Rest } from "@/components/RestTimer";
+import { Spark } from "@/components/Spark";
 import { useToast } from "@/components/Toast";
 import { todayStr } from "@/lib/store";
 
@@ -37,12 +40,58 @@ function thisWeek(now = new Date()): string[] {
   });
 }
 
+function LiftHistoryCard({ lifts, onOpen, className = "" }: { lifts: LiftLog; onOpen: (name: string) => void; className?: string }) {
+  const rows = useMemo(() => liftOverview(lifts), [lifts]);
+  if (rows.length === 0) return null;
+  return (
+    <Card className={className}>
+      <div className="mb-1 flex items-baseline justify-between gap-2">
+        <h3 className="text-[17px] font-bold">종목별 기록</h3>
+        <span className="text-[12px] text-mute">{rows.length}종목</span>
+      </div>
+      <ul className="divide-y divide-line">
+        {rows.slice(0, 8).map((r) => (
+          <li key={r.name}>
+            <button onClick={() => onOpen(r.name)} className="-mx-2 flex w-[calc(100%+16px)] items-center gap-3 rounded-xl px-2 py-2.5 text-left transition hover:bg-panel">
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[15px]">{r.name}</span>
+                <span className="block truncate text-[12px] text-mute tabular-nums">
+                  {r.sessions}회 · {r.last.date.slice(5).replace("-", "/")} {formatSets(r.last.sets, r.kind)}
+                </span>
+              </span>
+              {r.series.length > 1 && <Spark values={r.series} className="h-8 w-16 shrink-0" />}
+              <span className="w-16 shrink-0 text-right text-[13px] tabular-nums">
+                {r.kind === "weight" ? (
+                  <>
+                    <span className="block font-semibold">{Math.round(r.best)}kg</span>
+                    <span className="block text-[11px] text-mute">최고 1RM</span>
+                  </>
+                ) : (
+                  <>
+                    <span className="block font-semibold">
+                      {r.best}
+                      {r.kind === "time" ? "초" : "회"}
+                    </span>
+                    <span className="block text-[11px] text-mute">최고</span>
+                  </>
+                )}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}
+
 export default function WorkoutPage() {
   const [wp, setWp] = useWorkoutProfile();
   const [log, setLog] = useWorkoutLog();
   const [lifts, setLifts] = useLiftLog();
   const [lift, setLift] = useState<string | null>(null);
   const [rest, setRest] = useState<Rest | null>(null);
+  /** 종목별 기록에서 연 종목 (오늘 날짜로 기록) */
+  const [hist, setHist] = useState<string | null>(null);
   const toast = useToast();
   const [settings, setSettings] = useState(false);
   const [closet] = useCloset();
@@ -183,6 +232,7 @@ export default function WorkoutPage() {
               );
             })}
           </ul>
+          <LiftHistoryCard lifts={lifts} onOpen={setHist} className="mt-5 hidden lg:block" />
         </div>
         <div className="lg:sticky lg:top-8">
           {session ? (
@@ -313,6 +363,7 @@ export default function WorkoutPage() {
             </ul>
             {kit.some((k) => k.product) && <p className="mt-2 text-[11px] text-mute">예시 상품 · 무신사 연결 전 가상 데이터</p>}
           </Card>
+          <LiftHistoryCard lifts={lifts} onOpen={setHist} className="mt-3 lg:hidden" />
         </div>
       </div>
       <p className="mt-4 text-[12px] text-mute">
@@ -363,7 +414,7 @@ export default function WorkoutPage() {
           </Button>
         </div>
       </Sheet>
-      {lift === null && <RestTimer floating rest={rest} onChange={setRest} onOpen={() => rest?.name && setLift(rest.name)} />}
+      {lift === null && hist === null && <RestTimer floating rest={rest} onChange={setRest} onOpen={() => rest?.name && setLift(rest.name)} />}
       <Sheet open={lift !== null} onClose={closeLift} title={lift ?? ""}>
         {lift && liftPlan && (
           <LiftSheet
@@ -387,6 +438,22 @@ export default function WorkoutPage() {
               setLift(to ?? base);
               toast(to ? `${base} → ${to}` : `${base}(으)로 되돌렸어요`);
             }}
+          />
+        )}
+      </Sheet>
+      <Sheet open={hist !== null} onClose={() => setHist(null)} title={hist ?? ""}>
+        {hist && (
+          <LiftSheet
+            key={`h-${hist}`}
+            name={hist}
+            plan={plan.flatMap((x) => x.exercises).find((e) => e.name === hist) ?? { sets: 3, reps: wp.goal === "fatloss" ? "12~15" : "8~12" }}
+            date={today}
+            log={lifts}
+            setLog={setLifts}
+            onPR={(t) => toast(t)}
+            rest={rest}
+            onRest={setRest}
+            restSec={restFor(hist, wp.goal)}
           />
         )}
       </Sheet>

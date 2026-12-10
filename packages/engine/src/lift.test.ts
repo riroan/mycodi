@@ -87,3 +87,17 @@ describe("swap", () => {
     expect(alternativesFor("벤치프레스")).toContain("푸시업");
   });
 });
+
+import { liftOverview } from "./lift";
+describe("liftOverview", () => {
+  it("최근 순, 변화량", () => {
+    const o = liftOverview({
+      "2026-12-01": { 벤치프레스: [{ w: 60, r: 10 }], 푸시업: [{ w: 0, r: 15 }] },
+      "2026-12-08": { 벤치프레스: [{ w: 65, r: 10 }] },
+    });
+    expect(o.map((x) => x.name)).toEqual(["벤치프레스", "푸시업"]);
+    expect(o[0]!.sessions).toBe(2);
+    expect(o[0]!.gain).toBe(6.7);
+    expect(o[1]!.best).toBe(15);
+  });
+});

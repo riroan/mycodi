@@ -232,3 +232,39 @@ export function restFor(name: string, goal: "muscle" | "fatloss" | "fitness"): n
   const heavy = LOWER.some((k) => name.includes(k)) || name.includes("벤치") || name.includes("로우") || name.includes("오버헤드");
   return heavy && kind === "weight" ? base + 30 : base;
 }
+
+export interface LiftOverview {
+  name: string;
+  kind: LiftKind;
+  sessions: number;
+  last: LiftSession;
+  /** 무게 운동: 추정 1RM, 그 외: 한 세트 최고 반복수 */
+  best: number;
+  /** 회차별 점수 (오래된 것부터, 최근 12회) */
+  series: number[];
+  /** 처음 대비 변화 */
+  gain: number;
+}
+
+/** 기록이 있는 모든 종목, 최근에 한 순 */
+export function liftOverview(log: LiftLog): LiftOverview[] {
+  const names = new Set<string>();
+  for (const d of Object.keys(log)) for (const n of Object.keys(log[d]!)) if (log[d]![n]!.length) names.add(n);
+  return [...names]
+    .map((name) => {
+      const kind = liftKind(name);
+      const h = liftHistory(log, name);
+      const score = (s: LiftSession) => (kind === "weight" ? s.best : Math.max(...s.sets.map((x) => x.r)));
+      const series = h.map(score);
+      return {
+        name,
+        kind,
+        sessions: h.length,
+        last: h[h.length - 1]!,
+        best: Math.max(...series),
+        series: series.slice(-12),
+        gain: Math.round((series[series.length - 1]! - series[0]!) * 10) / 10,
+      };
+    })
+    .sort((a, b) => b.last.date.localeCompare(a.last.date) || b.sessions - a.sessions);
+}
