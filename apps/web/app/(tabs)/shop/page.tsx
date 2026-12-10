@@ -5,19 +5,14 @@ import { Garment } from "@/components/Garment";
 import { ProductCard, ProductDetail, discountOf, won } from "@/components/Product";
 import { Button, Card, Chip, Empty, Page, Seg, Sheet, inputCls } from "@/components/ui";
 import { useCloset, useProfile, useRecentProducts, useWishProducts } from "@/lib/data";
+import { searchProducts } from "@/lib/shop-client";
 import { catalogToProduct, type Product, type SearchResult } from "@/lib/shop-types";
 import { useToast } from "@/components/Toast";
 import { uid } from "@/lib/store";
 
 type Tab = "pick" | "browse" | "wish";
 
-async function search(q: string, cat?: Category): Promise<SearchResult> {
-  const sp = new URLSearchParams();
-  if (q) sp.set("q", q);
-  if (cat) sp.set("cat", cat);
-  const r = await fetch(`/api/musinsa/search?${sp}`);
-  return r.json();
-}
+const search = (q: string, cat?: Category) => searchProducts(q, cat);
 
 function MockBadge() {
   return <span className="rounded-full bg-panel px-2 py-0.5 text-[11px] font-semibold text-mute">예시 상품</span>;
@@ -241,7 +236,11 @@ function Browse({ onOpen, wishIds }: { onOpen: (p: Product, mock: boolean) => vo
             <circle cx="11" cy="11" r="6.5" />
             <path d="m16 16 4 4" />
           </svg>
-          <input className={`${inputCls} pl-10`} value={q} onChange={(e) => setQ(e.target.value)} placeholder="예: 네이비 니트, 브라운 로퍼" inputMode="search" enterKeyHint="search" aria-label="상품 검색" />
+          <input className={`${inputCls} pl-10`} value={q} onChange={(e) => {
+              // 새로 검색하면 카테고리는 전체로 (아우터에서 '로퍼'를 찾지 않게)
+              if (!q && e.target.value) setCat("all");
+              setQ(e.target.value);
+            }} placeholder="예: 네이비 니트, 브라운 로퍼" inputMode="search" enterKeyHint="search" aria-label="상품 검색" />
         </div>
         <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:px-0">
           {CATS.map((c) => (
@@ -254,7 +253,7 @@ function Browse({ onOpen, wishIds }: { onOpen: (p: Product, mock: boolean) => vo
       {!q && (
         <div className="mb-4 flex flex-wrap gap-1.5">
           {SUGGEST.map((s) => (
-            <button key={s} onClick={() => setQ(s)} className="min-h-8 rounded-full border border-line px-3 text-[13px] text-mute hover:bg-panel">
+            <button key={s} onClick={() => (setCat("all"), setQ(s))} className="min-h-8 rounded-full border border-line px-3 text-[13px] text-mute hover:bg-panel">
               #{s}
             </button>
           ))}
@@ -264,7 +263,7 @@ function Browse({ onOpen, wishIds }: { onOpen: (p: Product, mock: boolean) => vo
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <p className="flex items-center gap-2 text-[12px] text-mute">
             {res.mode === "mock" && <MockBadge />}
-            상품 {list.length}개{res.mode === "mock" ? " · 무신사 연결 전 가상 상품" : ""}
+            상품 {list.length}개{res.error === "offline" ? " · 오프라인이라 앱에 든 예시 상품" : res.mode === "mock" ? " · 무신사 연결 전 가상 상품" : ""}
           </p>
           <div className="flex flex-wrap gap-1 text-[13px]">
           <select value={band} onChange={(e) => setBand(Number(e.target.value) as 0 | 1 | 2 | 3)} aria-label="가격대" className="min-h-8 rounded-full bg-panel px-3 text-[13px]">

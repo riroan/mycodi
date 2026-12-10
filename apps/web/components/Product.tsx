@@ -7,6 +7,7 @@ import { OutfitBoard, itemToPiece } from "./OutfitBoard";
 import { useToast } from "./Toast";
 import { Button } from "./ui";
 import { useCloset, useProfile, useRecentProducts, useWishProducts } from "@/lib/data";
+import { searchProducts } from "@/lib/shop-client";
 import { catalogToProduct, type Product, type SearchResult } from "@/lib/shop-types";
 import { todayStr, uid } from "@/lib/store";
 
@@ -241,10 +242,7 @@ export function ShopPanel({ query, title, category, onBack, narrow }: { query: s
   const [wish] = useWishProducts();
   useEffect(() => {
     let live = true;
-    fetch(`/api/musinsa/search?q=${encodeURIComponent(query)}${category ? `&cat=${category}` : ""}`)
-      .then((r) => r.json())
-      .then((r: SearchResult) => live && setRes(r))
-      .catch(() => live && setRes({ mode: "link", query, searchUrl: `https://www.musinsa.com/search/goods?keyword=${encodeURIComponent(query)}`, products: [], error: "연결 실패" }));
+    searchProducts(query, category).then((r) => live && setRes(r));
     return () => {
       live = false;
     };
