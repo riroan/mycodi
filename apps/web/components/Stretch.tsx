@@ -2,7 +2,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { STRETCH_ROUTINES, expandSteps, routineSeconds, type StretchRoutine } from "@mycodi/engine";
 import { Button, Card, Sheet } from "@/components/ui";
-import { addDays, todayStr, useStored } from "@/lib/store";
+import { addDays, todayStr } from "@/lib/store";
+import { useStretchLog } from "@/lib/data";
 
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.max(0, Math.ceil(s % 60))).padStart(2, "0")}`;
 
@@ -146,7 +147,7 @@ function Player({ routine, onDone }: { routine: StretchRoutine; onDone: () => vo
 /** 스트레칭 루틴 고르기 카드 + 재생 시트 */
 export function StretchCard({ className = "", hint }: { className?: string; hint?: string }) {
   const [open, setOpen] = useState<StretchRoutine | null>(null);
-  const [log, setLog] = useStored<Record<string, string[]>>("stretchLog", {});
+  const [log, setLog] = useStretchLog();
   const today = todayStr();
   const week = Array.from({ length: 7 }, (_, i) => addDays(today, -i));
   const weekCount = week.reduce((a, d) => a + (log[d]?.length ?? 0), 0);

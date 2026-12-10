@@ -14,6 +14,7 @@ import {
   useSkinLog,
   useSleepLog,
   useFuelLog,
+  useStretchLog,
   useProfile,
   useWearLog,
   useWorkoutLog,
@@ -85,16 +86,17 @@ export default function ReportPage() {
   const { log: cycles } = useCycles();
   const [sleep] = useSleepLog();
   const [fuel] = useFuelLog();
+  const [stretch] = useStretchLog();
   const [me] = useProfile();
   const toast = useToast();
   const [sharing, setSharing] = useState(false);
 
   const input: ReportInput = useMemo(
     () => ({
-      wear, skin, workoutDone: wlog.done, workoutTarget: wp.daysPerWeek, lifts, body, closet, cycles, sleep, fuel,
+      wear, skin, workoutDone: wlog.done, workoutTarget: wp.daysPerWeek, lifts, body, closet, cycles, sleep, fuel, stretch,
       proteinTarget: fuelTargets(latestWeight(body, me.weight), wp.goal).protein,
     }),
-    [wear, skin, wlog, wp.daysPerWeek, wp.goal, lifts, body, closet, cycles, sleep, fuel, me.weight],
+    [wear, skin, wlog, wp.daysPerWeek, wp.goal, lifts, body, closet, cycles, sleep, fuel, stretch, me.weight],
   );
   const r = useMemo(() => weeklyReport(input, start, today), [input, start, today]);
   const prev = useMemo(() => weeklyReport(input, addDays(start, -7), today), [input, start, today]);

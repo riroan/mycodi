@@ -74,6 +74,8 @@ export const useLiftLog = () => useStored<LiftLog>("liftLog", {});
 export const useCycleLog = () => useStored<CycleLog>("cycles", {});
 export const useSleepLog = () => useStored<SleepLog>("sleepLog", {});
 export const useFuelLog = () => useStored<FuelLog>("fuelLog", {});
+/** 날짜 → 그날 마친 스트레칭 루틴 키 */
+export const useStretchLog = () => useStored<Record<string, string[]>>("stretchLog", {});
 export interface BodyPhoto {
   id: string;
   date: string;
