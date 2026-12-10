@@ -5,6 +5,7 @@ import { COLORS, LOOKS, LIFE_STAGE, wearLife, fabricOf, MOOD_LABEL, TONE_INFO, W
 import { ShopPanel } from "@/components/Product";
 import { StainGuide } from "@/components/StainGuide";
 import { CareLabel } from "@/components/CareLabel";
+import { HemGuide } from "@/components/HemGuide";
 import { ItemThumb } from "@/components/ItemThumb";
 import { OutfitBoard, itemToPiece } from "@/components/OutfitBoard";
 import { Button } from "@/components/ui";
@@ -168,6 +169,8 @@ export function ItemDetail({
           <span aria-hidden className="text-mute">›</span>
         </button>
       </div>
+
+      {item.category === "bottom" && <HemGuide item={item} />}
 
       {saved.length > 0 && (
         <section>

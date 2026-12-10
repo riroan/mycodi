@@ -67,3 +67,4 @@ export * from "./carelabel";
 export * from "./hairline";
 export * from "./sweat";
 export * from "./dresscode";
+export * from "./hem";
