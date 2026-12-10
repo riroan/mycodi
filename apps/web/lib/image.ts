@@ -55,3 +55,28 @@ export async function imagePalette(dataUrl: string): Promise<{ palette: [number,
     .map((e) => [Math.round(e.r / e.n), Math.round(e.g / e.n), Math.round(e.b / e.n)] as [number, number, number]);
   return { palette, aspect: img.height / img.width };
 }
+
+/** 사진 가운데(얼굴 볼 근처로 가정) 평균색. 너무 어둡거나 밝은 점은 뺀다 */
+export async function centerColor(dataUrl: string): Promise<[number, number, number] | undefined> {
+  const img = new Image();
+  img.src = dataUrl;
+  await img.decode();
+  const canvas = document.createElement("canvas");
+  canvas.width = 60;
+  canvas.height = 60;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return undefined;
+  // 가로 35~65%, 세로 40~65% 영역
+  ctx.drawImage(img, img.width * 0.35, img.height * 0.4, img.width * 0.3, img.height * 0.25, 0, 0, 60, 60);
+  const d = ctx.getImageData(0, 0, 60, 60).data;
+  let r = 0, g = 0, b = 0, n = 0;
+  for (let i = 0; i < d.length; i += 4) {
+    const l = (d[i]! + d[i + 1]! + d[i + 2]!) / 3;
+    if (l < 50 || l > 245) continue;
+    r += d[i]!;
+    g += d[i + 1]!;
+    b += d[i + 2]!;
+    n++;
+  }
+  return n ? [Math.round(r / n), Math.round(g / n), Math.round(b / n)] : undefined;
+}

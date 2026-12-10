@@ -19,3 +19,13 @@ describe("normalizeProfile", () => {
     expect(normalizeProfile({ mainTpos: [] }).mainTpos).toEqual(DEFAULT_PROFILE.mainTpos);
   });
 });
+
+import { toneFromSkin } from "./tone";
+describe("toneFromSkin", () => {
+  it("노랗고 밝으면 봄, 분홍빛이고 차분하면 여름", () => {
+    expect(toneFromSkin([238, 205, 160]).tone).toBe("spring");
+    expect(toneFromSkin([190, 140, 100]).tone).toBe("autumn");
+    expect(toneFromSkin([235, 190, 185]).tone).toBe("winter");
+    expect(toneFromSkin([180, 130, 125]).tone).toBe("summer");
+  });
+});

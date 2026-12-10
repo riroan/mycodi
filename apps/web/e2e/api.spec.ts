@@ -18,6 +18,14 @@ test.describe("예시(mock) API", () => {
     expect(await r.json()).toMatchObject({ mock: true, category: "outer", sub: "trench", colors: ["beige"] });
   });
 
+  test("퍼스널 컬러: 피부색으로 어림", async ({ request }) => {
+    const r = await request.post("/api/tone", { data: { image: "data:image/jpeg;base64,AAAA", skin: [238, 205, 160] } });
+    expect(r.status()).toBe(200);
+    expect(await r.json()).toMatchObject({ mock: true, tone: "spring" });
+    const bad = await request.post("/api/tone", { data: { image: "nope" } });
+    expect(bad.status()).toBe(400);
+  });
+
   test("스타일리스트: 서로 다른 3개", async ({ request }) => {
     const r = await request.post("/api/outfit", {
       data: {

@@ -139,3 +139,32 @@ export async function chooseOutfits(input: {
   );
   return r.picks.filter((p) => Number.isInteger(p.index) && p.index >= 0 && p.index < input.candidates.length).slice(0, 3);
 }
+
+const TONE_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["isFace", "tone", "why"],
+  properties: {
+    isFace: { type: "boolean", description: "얼굴이 또렷하게 보이는 사진인지" },
+    tone: { type: "string", enum: ["spring", "summer", "autumn", "winter"] },
+    why: { type: "string", description: "피부·눈동자·머리색에서 본 근거 한 문장, 40자 안팎. 외모 평가는 하지 않는다" },
+  },
+};
+
+export interface ToneResult {
+  isFace: boolean;
+  tone: "spring" | "summer" | "autumn" | "winter";
+  why: string;
+}
+
+/** 얼굴 사진으로 퍼스널 컬러(4계절) 어림 */
+export async function tonePhoto(imageBase64: string, mediaType: "image/jpeg" | "image/png" | "image/webp"): Promise<ToneResult> {
+  return askJson<ToneResult>(
+    [
+      { type: "image", source: { type: "base64", media_type: mediaType, data: imageBase64 } },
+      { type: "text", text: "이 사람에게 어울리는 퍼스널 컬러 계절 톤을 어림해 줘. 옷 색 고를 때 참고용이야." },
+    ],
+    TONE_SCHEMA,
+    "너는 남성 스타일링을 돕는다. 피부 밑톤(노란 기/붉은 기), 밝기, 눈동자·머리색 대비만 보고 봄웜·여름쿨·가을웜·겨울쿨 중 하나를 고른다. 조명 탓에 확실치 않으면 가장 가까운 것을 고르고 근거에 조명 이야기를 넣는다. 외모·나이·인종 등 다른 판단은 하지 않는다. 얼굴이 안 보이면 isFace를 false로.",
+  );
+}

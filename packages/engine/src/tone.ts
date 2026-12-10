@@ -122,3 +122,21 @@ export function closetTone(closet: Item[], tone: Tone): { good: Item[]; avoid: I
 }
 
 export const toneColorLabel = (c: ColorKey) => COLORS[c].label;
+
+/**
+ * 피부 평균색(RGB)으로 톤을 어림 (예시 분석). 노란 기가 많으면 웜, 붉은·분홍 기가 많으면 쿨,
+ * 밝기로 선명(봄·겨울)·부드러움(가을·여름)을 가른다. 조명에 크게 흔들리니 참고용.
+ */
+export function toneFromSkin([r, g, b]: [number, number, number]): { tone: Tone; warm: number; bright: number; why: string } {
+  const max = Math.max(r, g, b, 1);
+  const yellow = (g - b) / max; // 보통 0.1~0.3
+  const pink = (r - g) / max; // 보통 0.1~0.3
+  const warm = Math.round((yellow - pink * 0.6 - 0.02) * 100) / 100;
+  const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+  const bright = Math.round((lum - 0.6) * 100) / 100;
+  const w = warm > 0;
+  const br = bright >= 0;
+  const tone: Tone = w ? (br ? "spring" : "autumn") : br ? "winter" : "summer";
+  const why = `${w ? "노란 기" : "붉은·분홍 기"}가 도는 ${br ? "밝은" : "차분한"} 피부색이에요`;
+  return { tone, warm, bright, why };
+}
