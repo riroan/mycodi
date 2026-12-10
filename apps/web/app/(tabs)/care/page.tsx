@@ -37,7 +37,7 @@ function Check({ on, label, sub, onClick, disabled }: { on: boolean; label: stri
       aria-pressed={on}
       className={`flex min-h-14 w-full items-center gap-3 rounded-2xl px-3.5 text-left transition ${on ? "bg-acbg" : "bg-panel hover:bg-line/60"} disabled:opacity-50`}
     >
-      <span className={`grid size-6 shrink-0 place-items-center rounded-full border-2 text-[12px] font-bold transition ${on ? "border-ac bg-ac text-white" : "border-mute/40"}`} aria-hidden>
+      <span className={`grid size-6 shrink-0 place-items-center rounded-full border-2 text-[12px] font-bold transition ${on ? "border-ac bg-ac text-onac" : "border-mute/40"}`} aria-hidden>
         {on && "✓"}
       </span>
       <span className="min-w-0 flex-1">
@@ -269,7 +269,7 @@ export default function CareHome() {
                     <p className="text-[14px] font-semibold">
                       어젯밤 {fmtDuration(sleepMinutes(tonight))} 잤어요
                     </p>
-                    <p className="text-[12px] opacity-80 tabular-nums">
+                    <p className="text-[12px] tabular-nums">
                       {tonight.bed} → {tonight.wake}
                     </p>
                   </Link>

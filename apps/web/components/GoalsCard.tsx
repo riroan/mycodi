@@ -96,7 +96,7 @@ export function GoalsCard({ className = "" }: { className?: string }) {
                     </button>
                   </div>
                 </div>
-                <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-panel" role="progressbar" aria-valuenow={s.pct} aria-valuemin={0} aria-valuemax={100}>
+                <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-panel" role="progressbar" aria-label={`${g.kind === "lift" ? g.lift : KIND_LABEL[g.kind]} 목표 진행률`} aria-valuenow={s.pct} aria-valuemin={0} aria-valuemax={100}>
                   <div className={`h-full rounded-full ${s.done ? "bg-ac" : "bg-ink/70"}`} style={{ width: `${Math.max(3, s.pct)}%` }} />
                 </div>
                 <p className={`mt-1.5 text-[12px] ${s.done ? "font-semibold text-ac" : "text-mute"}`}>{s.text}</p>

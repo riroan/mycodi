@@ -154,7 +154,7 @@ export function StretchCard({ className = "", hint }: { className?: string; hint
   return (
     <Card className={className}>
       <div className="mb-1 flex items-baseline justify-between gap-2">
-        <h3 className="text-[17px] font-bold">스트레칭</h3>
+        <h2 className="text-[17px] font-bold">스트레칭</h2>
         {weekCount > 0 && <span className="text-[12px] text-mute tabular-nums">최근 7일 {weekCount}번</span>}
       </div>
       <p className="mb-3 text-[13px] text-mute">{hint ?? "시간 맞춰 한 동작씩 안내해요. 소리와 진동으로 넘어가요."}</p>
@@ -164,7 +164,7 @@ export function StretchCard({ className = "", hint }: { className?: string; hint
           return (
             <li key={r.key}>
               <button onClick={() => setOpen(r)} className="flex min-h-14 w-full items-center gap-3 rounded-2xl bg-panel px-3.5 py-2.5 text-left transition hover:bg-line/50">
-                <span className={`grid size-9 shrink-0 place-items-center rounded-full ${done ? "bg-ac text-white" : "bg-card"}`} aria-hidden>
+                <span className={`grid size-9 shrink-0 place-items-center rounded-full ${done ? "bg-ac text-onac" : "bg-card"}`} aria-hidden>
                   {done ? (
                     "✓"
                   ) : (

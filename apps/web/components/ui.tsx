@@ -119,7 +119,7 @@ export function Button({
     variant === "primary"
       ? "bg-ink text-bg"
       : variant === "accent"
-        ? "bg-ac text-white"
+        ? "bg-ac text-onac"
         : "bg-panel text-ink";
   return (
     <button

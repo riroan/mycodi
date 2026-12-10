@@ -36,15 +36,15 @@ function Dot({ on, future, label }: { on: boolean; future: boolean; label: strin
   return (
     <span className="flex h-9 items-center justify-center" title={label}>
       {future ? (
-        <span className="h-1 w-3 rounded-full bg-line" aria-label={`${label}: 아직`} />
+        <span className="h-1 w-3 rounded-full bg-line" role="img" aria-label={`${label}: 아직`} />
       ) : on ? (
-        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-ac text-white" aria-label={`${label}: 했음`}>
+        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-ac text-onac" role="img" aria-label={`${label}: 했음`}>
           <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <path d="M5 12.5 10 17l9-10" />
           </svg>
         </span>
       ) : (
-        <span className="h-6 w-6 rounded-full border-2 border-line" aria-label={`${label}: 안 함`} />
+        <span className="h-6 w-6 rounded-full border-2 border-line" role="img" aria-label={`${label}: 안 함`} />
       )}
     </span>
   );

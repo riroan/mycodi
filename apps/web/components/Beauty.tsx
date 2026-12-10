@@ -57,7 +57,7 @@ function PriceLine({ p }: { p: BeautyProduct }) {
   const off = p.salePrice ? Math.round((1 - p.salePrice / p.price) * 100) : 0;
   return (
     <p className="flex items-baseline gap-1.5 text-[14px] tabular-nums">
-      {off > 0 && <span className="font-bold text-[#e5484d]">{off}%</span>}
+      {off > 0 && <span className="font-bold text-sale">{off}%</span>}
       <span className="font-bold">{won(p.salePrice ?? p.price)}</span>
     </p>
   );

@@ -37,7 +37,7 @@ export function Price({ p, big }: { p: Product; big?: boolean }) {
   if (!final) return null;
   return (
     <p className={`flex items-baseline gap-1.5 tabular-nums ${big ? "text-[22px]" : "text-[14px]"}`}>
-      {d > 0 && <span className="font-bold text-[#e5484d]">{d}%</span>}
+      {d > 0 && <span className="font-bold text-sale">{d}%</span>}
       <span className="font-bold">{won(final)}</span>
       {d > 0 && big && <span className="text-[14px] text-mute line-through">{won(p.price!)}</span>}
     </p>
@@ -51,7 +51,7 @@ export function ProductCard({ p, onOpen, wished, compact }: { p: Product; onOpen
       <div className="relative">
         <ProductImage p={p} className="aspect-[4/5]" />
         {wished && (
-          <span className="absolute right-2 top-2 grid size-7 place-items-center rounded-full bg-bg/90 text-[13px] text-[#e5484d]" aria-label="찜함">
+          <span className="absolute right-2 top-2 grid size-7 place-items-center rounded-full bg-bg/90 text-[13px] text-sale" role="img" aria-label="찜함">
             ♥
           </span>
         )}
@@ -241,7 +241,7 @@ export function ProductDetail({ p, mock, onAdded, narrow, onOpenOther }: { p: Pr
             <a href={p.url} target="_blank" rel="noreferrer" className="flex min-h-12 flex-1 items-center justify-center rounded-2xl bg-ink text-[15px] font-semibold text-bg">
               무신사에서 보기
             </a>
-            <Button variant="ghost" onClick={toggleWish} aria-pressed={wished} className={wished ? "text-[#e5484d]" : ""}>
+            <Button variant="ghost" onClick={toggleWish} aria-pressed={wished} className={wished ? "text-sale" : ""}>
               {wished ? "♥ 찜함" : "♡ 찜"}
             </Button>
           </div>

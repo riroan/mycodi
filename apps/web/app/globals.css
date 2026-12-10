@@ -11,6 +11,8 @@
   --color-ac: var(--ac);
   --color-acbg: var(--acbg);
   --color-warn: var(--warn);
+  --color-onac: var(--onac);
+  --color-sale: var(--sale);
 }
 
 :root {
@@ -25,6 +27,10 @@
   --ac: #2340ff;
   --acbg: #e6e9ff;
   --warn: #b3261e;
+  /* 강조색 위 글자 */
+  --onac: #ffffff;
+  /* 할인율·찜 */
+  --sale: #cf2a30;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -39,6 +45,8 @@
     --ac: #8496ff;
     --acbg: #1d2350;
     --warn: #ff8a80;
+    --onac: #0e0f12;
+    --sale: #ff6b70;
   }
 }
 

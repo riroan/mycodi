@@ -3,7 +3,7 @@ import { cycleText, type CycleStatus } from "@mycodi/engine";
 
 const PILL: Record<CycleStatus["state"], string> = {
   overdue: "bg-warn/15 text-warn",
-  due: "bg-ac text-white",
+  due: "bg-ac text-onac",
   soon: "bg-acbg text-ac",
   ok: "bg-panel text-mute",
   never: "bg-panel text-mute",

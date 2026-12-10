@@ -37,7 +37,7 @@ function SwapList({ swap, storedCount, onApply }: { swap: { toStore: Item[]; toB
                 <button onClick={() => toggle(i.id)} aria-pressed={on} className="block w-full text-left">
                   <div className={`relative rounded-2xl transition ${on ? "ring-2 ring-ac" : "opacity-50"}`}>
                     <ItemThumb item={i} className="aspect-[4/5]" />
-                    {on && <span className="absolute right-1 top-1 grid size-5 place-items-center rounded-full bg-ac text-[11px] font-bold text-white">✓</span>}
+                    {on && <span className="absolute right-1 top-1 grid size-5 place-items-center rounded-full bg-ac text-[11px] font-bold text-onac">✓</span>}
                   </div>
                   <p className="mt-1 truncate text-[12px]">{i.name}</p>
                 </button>
@@ -241,7 +241,7 @@ export default function ClosetPage() {
                 <button onClick={() => setViewing(i)} className="lift block w-full text-left">
                   <div className="relative">
                     <ItemThumb item={i} className="aspect-[4/5]" />
-                    {wornToday && <span className="absolute left-1.5 top-1.5 rounded-full bg-ac px-2 py-0.5 text-[11px] font-semibold text-white">오늘</span>}
+                    {wornToday && <span className="absolute left-1.5 top-1.5 rounded-full bg-ac px-2 py-0.5 text-[11px] font-semibold text-onac">오늘</span>}
                     {i.inLaundry && !i.stored && (
                       <span className="absolute bottom-1.5 left-1.5 rounded-full bg-card/90 px-2 py-0.5 text-[11px] font-semibold">빨래 중</span>
                     )}

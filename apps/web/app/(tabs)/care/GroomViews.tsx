@@ -168,7 +168,7 @@ export function Skin() {
 
       <Card>
         <div className="mb-2 flex items-center justify-between">
-          <h3 className="text-[17px] font-bold">내 제품</h3>
+          <h2 className="text-[17px] font-bold">내 제품</h2>
           <button
             className="min-h-11 px-2 text-[14px] font-semibold text-ac"
             onClick={() => setAdding(true)}
@@ -311,7 +311,7 @@ export function Skin() {
                       })
                     }
                     aria-pressed={on}
-                    className={`min-h-9 rounded-full px-3 text-sm ${on ? "bg-ac text-white" : "bg-panel"}`}
+                    className={`min-h-9 rounded-full px-3 text-sm ${on ? "bg-ac text-onac" : "bg-panel"}`}
                   >
                     {ACTIVE_LABEL[a]}
                   </button>
@@ -366,7 +366,7 @@ function BeardCard() {
   const tips = shaveTips(skin);
   return (
     <Card className="lg:max-w-3xl">
-      <h3 className="text-[17px] font-bold">수염</h3>
+      <h2 className="text-[17px] font-bold">수염</h2>
       <p className="mb-3 text-[13px] text-mute">
         {FACE_LABEL[hair.face]} 얼굴{me.dressCode === "suit" ? " · 정장 회사" : ""} 기준이에요
       </p>
@@ -479,7 +479,7 @@ export function Hair() {
       )}
 
       <Card className="lg:max-w-3xl">
-        <h3 className="mb-2 text-[17px] font-bold">내 얼굴과 모발</h3>
+        <h2 className="mb-2 text-[17px] font-bold">내 얼굴과 모발</h2>
         <div className="space-y-2.5">
           <div className="flex flex-wrap gap-1.5">
             {(Object.keys(FACE_LABEL) as FaceShape[]).map((f) => (
@@ -532,7 +532,7 @@ export function Hair() {
         </div>
       </Card>
 
-      <h3 className="pt-3 text-[19px] font-bold">어울리는 스타일</h3>
+      <h2 className="pt-3 text-[19px] font-bold">어울리는 스타일</h2>
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 lg:gap-5 xl:grid-cols-3">
         {recs.map((r, i) => (
           <Card key={r.style.key} className="flex flex-col">

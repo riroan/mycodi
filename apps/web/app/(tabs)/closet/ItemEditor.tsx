@@ -195,7 +195,7 @@ export function ItemEditor({
                 className={`relative aspect-square rounded-full border ${idx >= 0 ? "border-ac ring-2 ring-ac" : "border-line"}`}
                 style={{ background: COLORS[c].hex }}
               >
-                {idx >= 0 && <span className="absolute -right-1 -top-1 grid h-4 w-4 place-items-center rounded-full bg-ac text-[10px] font-bold text-white">{idx + 1}</span>}
+                {idx >= 0 && <span className="absolute -right-1 -top-1 grid h-4 w-4 place-items-center rounded-full bg-ac text-[10px] font-bold text-onac">{idx + 1}</span>}
               </button>
             );
           })}
@@ -222,7 +222,7 @@ export function ItemEditor({
             type="button"
             onClick={() => toggleTag(t)}
             aria-pressed={d.tags?.includes(t)}
-            className={`min-h-9 rounded-full px-3 text-sm ${d.tags?.includes(t) ? "bg-ac text-white" : "bg-panel"}`}
+            className={`min-h-9 rounded-full px-3 text-sm ${d.tags?.includes(t) ? "bg-ac text-onac" : "bg-panel"}`}
           >
             {label}
           </button>

@@ -49,7 +49,7 @@ function LiftHistoryCard({ lifts, onOpen, className = "" }: { lifts: LiftLog; on
   return (
     <Card className={className}>
       <div className="mb-1 flex items-baseline justify-between gap-2">
-        <h3 className="text-[17px] font-bold">종목별 기록</h3>
+        <h2 className="text-[17px] font-bold">종목별 기록</h2>
         <span className="text-[12px] text-mute">{rows.length}종목</span>
       </div>
       <ul className="divide-y divide-line">
@@ -228,7 +228,7 @@ export default function WorkoutPage() {
                         className="-mx-2 flex w-[calc(100%+16px)] items-center gap-3 rounded-xl px-2 py-2.5 text-left transition hover:bg-panel disabled:hover:bg-transparent"
                       >
                         <span
-                          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold tabular-nums ${full ? "bg-ac text-white" : done.length ? "bg-acbg text-ac" : "bg-panel text-mute"}`}
+                          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold tabular-nums ${full ? "bg-ac text-onac" : done.length ? "bg-acbg text-ac" : "bg-panel text-mute"}`}
                           aria-hidden
                         >
                           {full ? "✓" : done.length || ""}
@@ -312,7 +312,7 @@ export default function WorkoutPage() {
           <StretchCard className="mt-3 lg:mt-5" hint={session ? "운동 끝나고 5분, 다음 날 덜 뻐근해요." : "쉬는 날엔 가볍게 풀어 주면 회복이 빨라요."} />
           <Card className="mt-3 lg:mt-5">
             <div className="mb-3 flex items-baseline justify-between gap-2">
-              <h3 className="text-[17px] font-bold">운동복</h3>
+              <h2 className="text-[17px] font-bold">운동복</h2>
               <span className="text-[12px] text-mute">{kit.filter((k) => k.owned).length}/3 준비됨</span>
             </div>
             <ul className="grid grid-cols-3 gap-2.5 lg:max-w-xl">

@@ -187,7 +187,7 @@ export default function BodyPage() {
                   <th className="py-2 font-normal">날짜</th>
                   <th className="py-2 text-right font-normal">몸무게</th>
                   <th className="py-2 text-right font-normal">허리</th>
-                  <th className="w-14" />
+                  <th className="w-14"><span className="sr-only">지우기</span></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">

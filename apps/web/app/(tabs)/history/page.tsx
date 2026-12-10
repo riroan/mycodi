@@ -176,15 +176,15 @@ export default function HistoryPage() {
                 <button
                   key={d}
                   onClick={() => setSel(d)}
-                  className={`relative aspect-[4/5] overflow-hidden lg:aspect-square rounded-xl text-left transition ${on ? "ring-2 ring-ink" : ""} ${e ? "bg-panel" : "hover:bg-panel/60"} ${d > today ? "opacity-40" : ""}`}
-                  aria-label={`${d}${e ? " 기록 있음" : ""}`}
+                  className={`relative aspect-[4/5] overflow-hidden lg:aspect-square rounded-xl text-left transition ${on ? "ring-2 ring-ink" : ""} ${e ? "bg-panel" : "hover:bg-panel/60"} ${d > today ? "text-mute" : ""}`}
                   aria-pressed={on}
                 >
                   <span
-                    className={`absolute left-1.5 top-1 z-10 text-[11px] font-semibold tabular-nums ${ootd[d] && d !== today ? "rounded-full bg-black/45 px-1.5 text-white" : ""} ${d === today ? "rounded-full bg-ac px-1.5 text-white" : ""}`}
+                    className={`absolute left-1.5 top-1 z-10 text-[11px] font-semibold tabular-nums ${ootd[d] && d !== today ? "rounded-full bg-black/45 px-1.5 text-white" : ""} ${d === today ? "rounded-full bg-ac px-1.5 text-onac" : ""}`}
                   >
                     {Number(d.slice(8))}
                   </span>
+                  <span className="sr-only">{`${Number(d.slice(5, 7))}월 ${Number(d.slice(8))}일${e ? " 기록 있음" : ""}${ootd[d] ? " 사진 있음" : ""}`}</span>
                   {ootd[d] ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={ootd[d]} alt="" className="absolute inset-0 h-full w-full object-cover" />

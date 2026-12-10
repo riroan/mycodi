@@ -31,7 +31,7 @@ export function TodayCare({ onWorkout }: { onWorkout?: () => void }) {
   if (!workoutTodo && !due.length && !sleepMissing && !low.length && !bed) return null;
 
   return (
-    <div className="no-scrollbar -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:flex-wrap lg:px-0" aria-label="오늘 챙길 것">
+    <div className="no-scrollbar -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:flex-wrap lg:px-0" role="group" aria-label="오늘 챙길 것">
       {workoutTodo && (
         <button onClick={onWorkout} className={pill}>
           <span className="h-2 w-2 rounded-full bg-ac" aria-hidden />

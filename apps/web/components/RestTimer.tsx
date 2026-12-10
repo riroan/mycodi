@@ -74,7 +74,7 @@ export function RestTimer({
   }
 
   return (
-    <div className={`rounded-2xl p-3 ${over ? "bg-ac text-white" : "bg-panel"}`}>
+    <div className={`rounded-2xl p-3 ${over ? "bg-ac text-onac" : "bg-panel"}`}>
       <div className="flex items-center gap-2">
         <div className="min-w-0 flex-1">
           <p className={`text-[12px] ${over ? "opacity-80" : "text-mute"}`}>{over ? "휴식 끝" : "세트 사이 휴식"}</p>

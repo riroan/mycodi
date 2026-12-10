@@ -14,7 +14,7 @@ export function RateOutfit({ date, className = "", onRate }: { date: string; cla
         onRate?.();
       }}
       aria-pressed={r === v}
-      className={`flex min-h-9 items-center gap-1.5 rounded-full px-3 text-[13px] transition ${r === v ? (v === 1 ? "bg-ac text-white" : "bg-ink text-bg") : "bg-panel text-ink hover:bg-line/60"}`}
+      className={`flex min-h-9 items-center gap-1.5 rounded-full px-3 text-[13px] transition ${r === v ? (v === 1 ? "bg-ac text-onac" : "bg-ink text-bg") : "bg-panel text-ink hover:bg-line/60"}`}
     >
       <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
         <path d={d} />

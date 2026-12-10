@@ -277,6 +277,10 @@ export default function TripPage() {
               </div>
               <div
                 className="mt-3 h-2 overflow-hidden rounded-full bg-panel"
+                role="progressbar"
+                aria-valuenow={doneCount}
+                aria-valuemin={0}
+                aria-valuemax={allKeys.length}
                 aria-label={`챙긴 것 ${doneCount}/${allKeys.length}`}
               >
                 <div
@@ -320,7 +324,7 @@ export default function TripPage() {
                           aria-pressed={on}
                         >
                           <span
-                            className={`grid size-6 shrink-0 place-items-center rounded-full border-2 text-[12px] font-bold ${on ? "border-ac bg-ac text-white" : "border-mute/40"}`}
+                            className={`grid size-6 shrink-0 place-items-center rounded-full border-2 text-[12px] font-bold ${on ? "border-ac bg-ac text-onac" : "border-mute/40"}`}
                             aria-hidden
                           >
                             {on && "✓"}
@@ -369,7 +373,7 @@ export default function TripPage() {
                               className="flex min-h-11 w-full items-center gap-3 text-left"
                             >
                               <span
-                                className={`grid size-5 shrink-0 place-items-center rounded-md border-2 text-[11px] font-bold ${on ? "border-ac bg-ac text-white" : "border-mute/40"}`}
+                                className={`grid size-5 shrink-0 place-items-center rounded-md border-2 text-[11px] font-bold ${on ? "border-ac bg-ac text-onac" : "border-mute/40"}`}
                                 aria-hidden
                               >
                                 {on && "✓"}

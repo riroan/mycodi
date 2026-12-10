@@ -25,7 +25,7 @@ export function RecoveryCard({ lifts, today, className = "" }: { lifts: LiftLog;
   return (
     <Card className={className}>
       <div className="mb-1 flex items-baseline justify-between gap-2">
-        <h3 className="text-[17px] font-bold">부위별 회복</h3>
+        <h2 className="text-[17px] font-bold">부위별 회복</h2>
         
       </div>
       <p className="mb-3 text-[13px] text-mute">{recoveryAdvice(r)}</p>
