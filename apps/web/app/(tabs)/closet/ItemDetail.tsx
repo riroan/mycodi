@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { COLORS, LOOKS, MOOD_LABEL, matchLook, similarQuery, type Item } from "@mycodi/engine";
+import { COLORS, LOOKS, MOOD_LABEL, laundryState, matchLook, similarQuery, type Item } from "@mycodi/engine";
 import { ShopPanel } from "@/components/Product";
 import { ItemThumb } from "@/components/ItemThumb";
 import { OutfitBoard, itemToPiece } from "@/components/OutfitBoard";
@@ -17,7 +17,19 @@ function daysAgo(d: string, today: string) {
   return Math.round((Date.parse(today) - Date.parse(d)) / 86400000);
 }
 
-export function ItemDetail({ item, onEdit, onToggleStored }: { item: Item; onEdit: () => void; onToggleStored?: (item: Item) => void }) {
+export function ItemDetail({
+  item,
+  onEdit,
+  onToggleStored,
+  onLaundry,
+}: {
+  item: Item;
+  onEdit: () => void;
+  onToggleStored?: (item: Item) => void;
+  /** washed=true: 빨래 끝, false: 바구니에 넣기 */
+  onLaundry?: (item: Item, washed: boolean) => void;
+}) {
+  const wash = laundryState(item, todayStr());
   const [closet] = useCloset();
   const [outfits] = useOutfits();
   const today = todayStr();
@@ -80,6 +92,24 @@ export function ItemDetail({ item, onEdit, onToggleStored }: { item: Item; onEdi
           <dd className="mt-0.5 text-[18px] font-bold tabular-nums">{cpw ? `${cpw.toLocaleString()}원` : "—"}</dd>
         </div>
       </dl>
+
+      {onLaundry && wash.limit !== undefined && (
+        <div className="flex items-center gap-3 rounded-2xl border border-line px-3.5 py-2.5">
+          <p className="min-w-0 flex-1 text-[13px]">
+            {item.inLaundry ? (
+              <span className="font-semibold">빨래 바구니에 있어요</span>
+            ) : (
+              <>
+                <span className={wash.due ? "font-semibold text-ac" : ""}>{wash.due ? "빨 때가 됐어요" : `빤 뒤 ${wash.wears}번 입음`}</span>
+                <span className="text-mute"> · {wash.limit === 1 ? "한 번 입으면 빨기" : `${wash.limit}번마다 빨기`}</span>
+              </>
+            )}
+          </p>
+          <button onClick={() => onLaundry(item, !!item.inLaundry)} className="min-h-9 shrink-0 text-[13px] font-semibold text-ac">
+            {item.inLaundry ? "빨래 끝" : "바구니에 넣기"}
+          </button>
+        </div>
+      )}
 
       {saved.length > 0 && (
         <section>

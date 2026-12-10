@@ -55,6 +55,10 @@ export interface Item {
   createdAt: string;
   /** 계절이 지나 넣어 둔 옷 (추천에서 뺌) */
   stored?: boolean;
+  /** 마지막으로 빤 날 (YYYY-MM-DD). 없으면 등록일부터 센다 */
+  washedOn?: string;
+  /** 빨래 바구니에 있음 (추천에서 뺌) */
+  inLaundry?: boolean;
 }
 
 export interface Weather {

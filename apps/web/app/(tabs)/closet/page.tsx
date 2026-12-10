@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { sampleCloset, seasonSwap, type Category, type Item } from "@mycodi/engine";
+import { laundryList, sampleCloset, seasonSwap, type Category, type Item } from "@mycodi/engine";
+import { LaundryPanel } from "@/components/Laundry";
 import { ItemThumb } from "@/components/ItemThumb";
 import { Button, Chip, Empty, Page, Sheet } from "@/components/ui";
 import { useCloset, useProfile } from "@/lib/data";
@@ -70,6 +71,7 @@ export default function ClosetPage() {
   const [aiOn, setAiOn] = useState(false);
   const [viewing, setViewing] = useState<Item | null>(null);
   const [swapOpen, setSwapOpen] = useState(false);
+  const [washOpen, setWashOpen] = useState(false);
   const [profile] = useProfile();
   const toast = useToast();
   const today = todayStr();
@@ -117,6 +119,13 @@ export default function ClosetPage() {
   }, [closet, filter, sort]);
   const swap = useMemo(() => seasonSwap(closet, new Date().getMonth(), profile.coldSensitivity), [closet, profile.coldSensitivity]);
   const storedCount = closet.filter((i) => i.stored).length;
+  const laundry = useMemo(() => laundryList(closet, today), [closet, today]);
+  function setLaundry(ids: string[], washed: boolean) {
+    const prev = closet;
+    const set = new Set(ids);
+    setCloset((c) => c.map((i) => (set.has(i.id) ? (washed ? { ...i, inLaundry: undefined, washedOn: today } : { ...i, inLaundry: true }) : i)));
+    toast(washed ? `${ids.length}벌 옷장으로 돌려놨어요` : `${ids.length}벌 바구니에 넣었어요`, { label: "되돌리기", run: () => setCloset(prev) });
+  }
   function setStored(ids: string[], stored: boolean) {
     const set = new Set(ids);
     const prev = closet;
@@ -175,6 +184,17 @@ export default function ClosetPage() {
           <span className="text-[13px] font-semibold text-ac">보기 →</span>
         </button>
       )}
+      {(laundry.due.length > 0 || laundry.basket.length > 0) && (
+        <button onClick={() => setWashOpen(true)} className="lift mb-3 flex w-full items-center gap-3 rounded-2xl bg-panel px-4 py-3 text-left lg:max-w-xl">
+          <span className="min-w-0 flex-1">
+            <span className="block text-[15px] font-semibold">빨래</span>
+            <span className="block text-[13px] text-mute">
+              {[laundry.due.length && `빨 때 된 옷 ${laundry.due.length}벌`, laundry.basket.length && `바구니에 ${laundry.basket.length}벌`].filter(Boolean).join(" · ")}
+            </span>
+          </span>
+          <span className="text-[13px] font-semibold text-ac">보기 →</span>
+        </button>
+      )}
       <div className="mb-3 flex gap-3 text-[13px]">
         {(
           [
@@ -218,6 +238,9 @@ export default function ClosetPage() {
                   <div className="relative">
                     <ItemThumb item={i} className="aspect-[4/5]" />
                     {wornToday && <span className="absolute left-1.5 top-1.5 rounded-full bg-ac px-2 py-0.5 text-[11px] font-semibold text-white">오늘</span>}
+                    {i.inLaundry && !i.stored && (
+                      <span className="absolute bottom-1.5 left-1.5 rounded-full bg-card/90 px-2 py-0.5 text-[11px] font-semibold">빨래 중</span>
+                    )}
                     {i.stored && (
                       <>
                         <span className="absolute inset-0 rounded-[inherit] bg-bg/50" aria-hidden />
@@ -249,8 +272,13 @@ export default function ClosetPage() {
               setViewing(null);
             }}
             onToggleStored={(it) => setStored([it.id], !it.stored)}
+            onLaundry={(it, washed) => setLaundry([it.id], washed)}
           />
         )}
+      </Sheet>
+
+      <Sheet open={washOpen} onClose={() => setWashOpen(false)} title="빨래">
+        <LaundryPanel list={laundry} onBasket={(ids) => setLaundry(ids, false)} onWashed={(ids) => setLaundry(ids, true)} />
       </Sheet>
 
       <Sheet open={swapOpen} onClose={() => setSwapOpen(false)} title={`${new Date().getMonth() + 1}월 계절 정리`}>
