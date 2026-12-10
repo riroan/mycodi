@@ -36,6 +36,9 @@ const ACTIONS: Entry[] = [
   { key: "a-stretch", label: "스트레칭 하기", href: "/care/workout", icon: ICONS.workout, words: "몸풀기 쿨다운 정리운동" },
   { key: "a-wear", label: "오늘 입은 옷 기록", href: "/today", icon: ICONS.today, words: "착용 코디" },
   { key: "a-add", label: "옷 추가하기", href: "/closet?add=1", icon: ICONS.closet, words: "등록" },
+  { key: "a-morning", label: "아침 준비 시간표", href: "/care/routine", icon: ICONS.today, words: "기상 출근 알람 루틴" },
+  { key: "a-wash", label: "빨래할 옷 보기", href: "/closet?wash=1", icon: ICONS.closet, words: "세탁 바구니" },
+  { key: "a-goal", label: "목표 세우기", href: "/care/body", icon: ICONS.body, words: "감량 증량 목표체중" },
   { key: "a-trip", label: "여행 짐 싸기", href: "/trip", icon: ICONS.plan, words: "출장 캐리어 패킹" },
   { key: "a-report", label: "주간 리포트 공유", href: "/report", icon: ICONS.report, words: "점수" },
   { key: "a-backup", label: "백업 파일 만들기", href: "/me", icon: ICONS.me, words: "내보내기 복원 설정" },
@@ -104,6 +107,7 @@ export function CommandPalette() {
     router.push(e.href);
     if (e.item) window.dispatchEvent(new CustomEvent("mycodi:item", { detail: e.item.id }));
     if (e.href.endsWith("?add=1")) window.dispatchEvent(new Event("mycodi:add-item"));
+    if (e.href.endsWith("?wash=1")) window.dispatchEvent(new Event("mycodi:wash"));
   }
 
   if (!open) return null;
