@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   LOOKS,
   MOOD_LABEL,
@@ -14,6 +14,7 @@ import {
   type Mood,
   type SavedOutfit,
 } from "@mycodi/engine";
+import { DressCodePanel } from "@/components/DressCode";
 import { ItemThumb } from "@/components/ItemThumb";
 import { ShopPanel } from "@/components/Product";
 import {
@@ -237,7 +238,16 @@ export default function LooksPage() {
   const [outfits, setOutfits] = useOutfits();
   const { log, wear } = useWear();
   const toast = useToast();
-  const [tab, setTab] = useState<"mine" | "book">("mine");
+  const [tab, setTab] = useState<"mine" | "book" | "code">("mine");
+  useEffect(() => {
+    if (new URLSearchParams(location.search).get("code")) {
+      setTab("code");
+      history.replaceState(null, "", "/looks");
+    }
+    const on = () => setTab("code");
+    window.addEventListener("mycodi:dresscode", on);
+    return () => window.removeEventListener("mycodi:dresscode", on);
+  }, []);
   const [mood, setMood] = useState<Mood | "all">("all");
   const [onlyOwned, setOnlyOwned] = useState(false);
   const [bySimilar, setBySimilar] = useState(false);
@@ -338,13 +348,16 @@ export default function LooksPage() {
             options={[
               { v: "mine", label: `내 코디 ${mine.length}` },
               { v: "book", label: `룩북 ${LOOKS.length}` },
+              { v: "code", label: "드레스코드" },
             ]}
             onChange={setTab}
           />
         </div>
       }
     >
-      {tab === "mine" ? (
+      {tab === "code" ? (
+        <DressCodePanel />
+      ) : tab === "mine" ? (
         mine.length === 0 ? (
           <Empty
             title="저장한 코디가 없습니다"

@@ -38,6 +38,7 @@ const ACTIONS: Entry[] = [
   { key: "a-add", label: "옷 추가하기", href: "/closet?add=1", icon: ICONS.closet, words: "등록" },
   { key: "a-morning", label: "아침 준비 시간표", href: "/care/routine", icon: ICONS.today, words: "기상 출근 알람 루틴" },
   { key: "a-wash", label: "빨래할 옷 보기", href: "/closet?wash=1", icon: ICONS.closet, words: "세탁 바구니" },
+  { key: "a-dresscode", label: "드레스코드 해석 (스마트 캐주얼·하객룩…)", href: "/looks?code=1", icon: ICONS.looks, words: "드레스코드 스마트캐주얼 세미포멀 비즈니스캐주얼 하객 결혼식 조문 장례식 꾸안꾸 정장" },
   { key: "a-label", label: "세탁 기호 읽기 (라벨 해독)", href: "/closet?label=1", icon: ICONS.closet, words: "세탁 라벨 기호 표시 드라이 손세탁 건조기 다림질 표백 택" },
   { key: "a-stain", label: "얼룩 응급처치 (커피·기름·와인…)", href: "/closet?stain=1", icon: ICONS.closet, words: "얼룩 커피 와인 기름 볼펜 피 땀 누런 선크림 껌 흙 세탁 빼기" },
   { key: "a-sell", label: "안 입는 옷 정리 (중고 시세)", href: "/closet?sell=1", icon: ICONS.closet, words: "중고 판매 번개 당근 처분 정리" },
@@ -123,6 +124,7 @@ export function CommandPalette() {
     if (e.item) window.dispatchEvent(new CustomEvent("mycodi:item", { detail: e.item.id }));
     if (e.href.endsWith("?add=1")) window.dispatchEvent(new Event("mycodi:add-item"));
     if (e.href.endsWith("?wash=1")) window.dispatchEvent(new Event("mycodi:wash"));
+    if (e.href.endsWith("?code=1")) window.dispatchEvent(new Event("mycodi:dresscode"));
     if (e.href.endsWith("?label=1")) window.dispatchEvent(new Event("mycodi:label"));
     if (e.href.endsWith("?stain=1")) window.dispatchEvent(new Event("mycodi:stain"));
     if (e.href.endsWith("?sell=1")) window.dispatchEvent(new Event("mycodi:sell"));
