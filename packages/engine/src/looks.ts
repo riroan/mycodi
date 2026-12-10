@@ -26,6 +26,8 @@ export interface LookPiece {
   query: string;
   /** 이 조각의 실제 상품 페이지 (예: 예모마일). 있으면 검색 대신 바로 연다 */
   url?: string;
+  /** 그 상품 사진 */
+  image?: string;
 }
 
 export interface Look {

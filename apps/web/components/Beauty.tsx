@@ -2,6 +2,7 @@
 import type { BeautyProduct } from "@mycodi/engine";
 import { musinsaSearchUrl } from "@/lib/shop-types";
 import { won } from "./Product";
+import { RemoteImg } from "./RemoteImg";
 
 /** 용기 모양 일러스트 (튜브·병·펌프·자·틴) */
 export function BeautyArt({ p, className = "" }: { p: BeautyProduct; className?: string }) {
@@ -72,7 +73,7 @@ export function BeautyList({ products, onAdd, owned = [], grid }: { products: Be
         return (
           <li key={p.id} className="flex gap-3 rounded-2xl border border-line p-3">
             <div className="grid size-20 shrink-0 place-items-center rounded-xl bg-panel">
-              <BeautyArt p={p} className="size-16" />
+              <RemoteImg src={p.image} className="size-20 rounded-xl object-cover" fallback={<BeautyArt p={p} className="size-16" />} />
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-[12px] font-semibold">

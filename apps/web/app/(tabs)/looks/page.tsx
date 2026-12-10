@@ -20,6 +20,7 @@ import {
   itemToPiece,
   type BoardPiece,
 } from "@/components/OutfitBoard";
+import { RemoteImg } from "@/components/RemoteImg";
 import { useToast } from "@/components/Toast";
 import {
   Button,
@@ -51,6 +52,7 @@ function lookPieces(m: LookMatch): BoardPiece[] {
           category: p.piece.category,
           sub: p.piece.sub,
           colors: [p.piece.color],
+          image: p.piece.image,
           name: p.piece.name,
           missing: true,
         },
@@ -541,6 +543,8 @@ export default function LooksPage() {
                 <li key={i} className="flex items-center gap-3 py-2.5">
                   {p.item ? (
                     <ItemThumb item={p.item} className="h-12 w-12 shrink-0" />
+                  ) : p.piece.image ? (
+                    <RemoteImg src={p.piece.image} className="h-12 w-12 shrink-0 rounded-2xl object-cover" fallback={<div className="h-12 w-12 shrink-0 rounded-2xl border border-dashed border-line" />} />
                   ) : (
                     <div className="h-12 w-12 shrink-0 rounded-2xl border border-dashed border-line" />
                   )}

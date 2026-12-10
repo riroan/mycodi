@@ -45,6 +45,7 @@ export function catalogToProduct(p: CatalogProduct): Product {
     rating: p.rating,
     reviews: p.reviews,
     url: p.url ?? musinsaSearchUrl(p.name.replace(/\s\S+$/, "")),
+    image: p.image,
     catalog: p,
   };
 }

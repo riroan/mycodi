@@ -1,5 +1,6 @@
 import type { Category, ColorKey, Item } from "@mycodi/engine";
 import { Garment } from "./Garment";
+import { RemoteImg } from "./RemoteImg";
 
 export interface BoardPiece {
   key: string;
@@ -19,12 +20,12 @@ export function itemToPiece(i: Item): BoardPiece {
 function Tile({ p, className = "" }: { p: BoardPiece; className?: string }) {
   return (
     <div className={`relative min-h-0 overflow-hidden rounded-2xl ${p.missing ? "border border-dashed border-line bg-transparent" : "bg-panel"} ${className}`}>
-      {p.image ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={p.image} alt={p.name} className="absolute inset-0 h-full w-full object-cover" />
-      ) : (
-        <Garment category={p.category} sub={p.sub} colors={p.colors} className={`absolute inset-0 h-full w-full p-[12%] ${p.missing ? "opacity-35" : ""}`} />
-      )}
+      <RemoteImg
+        src={p.image}
+        alt={p.name}
+        className="absolute inset-0 h-full w-full object-cover"
+        fallback={<Garment category={p.category} sub={p.sub} colors={p.colors} className={`absolute inset-0 h-full w-full p-[12%] ${p.missing ? "opacity-35" : ""}`} />}
+      />
       {p.missing && <span className="absolute left-2 top-2 rounded-full bg-bg px-2 py-0.5 text-[10px] font-semibold text-mute">없음</span>}
     </div>
   );

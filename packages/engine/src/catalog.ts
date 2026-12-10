@@ -28,6 +28,8 @@ export interface CatalogProduct {
   tags?: string[];
   /** 실제 상품 페이지 */
   url?: string;
+  /** 쇼핑몰 대표 사진 주소 */
+  image?: string;
   /** 실제 판매처 (없으면 지어낸 예시) */
   shop?: "musinsa";
 }
@@ -102,6 +104,7 @@ export function productToItem(p: CatalogProduct, id: string, createdAt: string):
     warmth: p.warmth,
     formality: p.formality,
     tags: p.tags,
+    image: p.image,
     wornDates: [],
     createdAt,
     source: { price: p.salePrice ?? p.price, mall: "musinsa" },

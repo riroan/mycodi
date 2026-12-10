@@ -4,6 +4,7 @@ import Link from "next/link";
 import { TPO_LABEL, impactOf, outfitItems, pairWith, priceInsight, productToItem, recommendSize, recordPrice, ownershipCost, STAGE_LABEL, deliveryStatus, similarOwned, tryOn } from "@mycodi/engine";
 import { ItemThumb } from "./ItemThumb";
 import { Garment } from "./Garment";
+import { RemoteImg } from "./RemoteImg";
 import { OutfitBoard, itemToPiece } from "./OutfitBoard";
 import { useToast } from "./Toast";
 import { Button } from "./ui";
@@ -24,12 +25,11 @@ export function discountOf(p: Product): number {
 export function ProductImage({ p, className = "" }: { p: Product; className?: string }) {
   return (
     <div className={`relative overflow-hidden rounded-2xl bg-panel ${className}`}>
-      {p.image ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={p.image} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
-      ) : p.catalog ? (
-        <Garment category={p.catalog.category} sub={p.catalog.sub} colors={p.catalog.colors} className="absolute inset-0 h-full w-full p-[14%]" />
-      ) : null}
+      <RemoteImg
+        src={p.image}
+        className="absolute inset-0 h-full w-full object-cover"
+        fallback={p.catalog ? <Garment category={p.catalog.category} sub={p.catalog.sub} colors={p.catalog.colors} className="absolute inset-0 h-full w-full p-[14%]" /> : null}
+      />
     </div>
   );
 }

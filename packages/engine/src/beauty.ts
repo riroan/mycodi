@@ -21,6 +21,8 @@ export type BeautyShape = "tube" | "bottle" | "pump" | "jar" | "tin";
 
 export interface BeautyProduct {
   id: string;
+  /** 쇼핑몰 대표 사진 주소 */
+  image?: string;
   brand: string;
   name: string;
   price: number;
