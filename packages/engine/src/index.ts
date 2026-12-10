@@ -18,3 +18,4 @@ export * from "./cycles";
 export * from "./sleep";
 export * from "./insights";
 export * from "./consistency";
+export * from "./fuel";

@@ -18,6 +18,7 @@ import {
   type CycleLog,
   type SleepLog,
   type SkinDay,
+  type FuelLog,
 } from "@mycodi/engine";
 import { useCallback, useMemo } from "react";
 import type { Product } from "./shop-types";
@@ -69,6 +70,7 @@ export const useBodyLog = () => useStored<BodyLog>("bodyLog", {});
 export const useLiftLog = () => useStored<LiftLog>("liftLog", {});
 export const useCycleLog = () => useStored<CycleLog>("cycles", {});
 export const useSleepLog = () => useStored<SleepLog>("sleepLog", {});
+export const useFuelLog = () => useStored<FuelLog>("fuelLog", {});
 export interface BodyPhoto {
   id: string;
   date: string;

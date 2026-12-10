@@ -5,6 +5,7 @@ import { CareNav } from "@/components/CareNav";
 import { useToast } from "@/components/Toast";
 import { TrendChart } from "@/components/TrendChart";
 import { ProgressPhotos } from "@/components/ProgressPhotos";
+import { FuelCard } from "@/components/FuelCard";
 import { Button, Card, Empty, Field, Page, Seg, inputCls } from "@/components/ui";
 import { useBodyLog, useProfile, useWorkoutProfile } from "@/lib/data";
 import { addDays, todayStr } from "@/lib/store";
@@ -173,6 +174,7 @@ export default function BodyPage() {
         </Card>
 
         <ProgressPhotos body={log} />
+        <FuelCard wide className="lg:col-span-2" />
 
         {entries.length > 0 && (
           <Card className="lg:col-span-2">

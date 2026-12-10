@@ -6,6 +6,7 @@ import { CareNav } from "@/components/CareNav";
 import { Spark } from "@/components/Spark";
 import { CycleRow } from "@/components/CycleRow";
 import { Insights } from "@/components/Insights";
+import { FuelCard } from "@/components/FuelCard";
 import { SkinCondition } from "@/components/SkinCondition";
 import { useToast } from "@/components/Toast";
 import { HairArt } from "@/components/HairArt";
@@ -359,6 +360,8 @@ export default function CareHome() {
           )}
           {bt.verdict && bt.latest && <p className="mt-3 text-[13px]">{bt.verdict.text}</p>}
         </Card>
+
+        <FuelCard />
 
         <Card>
           <div className="mb-3 flex items-baseline justify-between">

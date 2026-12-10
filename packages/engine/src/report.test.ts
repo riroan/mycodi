@@ -38,6 +38,17 @@ describe("weeklyReport", () => {
     expect(r.highlights).toContain("벤치프레스 최고 기록");
   });
 
+  it("단백질 목표 채운 날", () => {
+    const g = (n: number) => ({ protein: [{ id: "p", name: "닭가슴살", g: n }] });
+    const r = weeklyReport(
+      { wear: {}, skin: {}, workoutDone: {}, workoutTarget: 3, lifts: {}, body: {}, closet: [], proteinTarget: 120, fuel: { "2026-12-07": g(130), "2026-12-08": g(125), "2026-12-09": g(80), "2026-12-10": g(140), "2026-12-12": g(200) } },
+      "2026-12-07",
+      "2026-12-10",
+    );
+    expect(r.protein).toEqual({ logged: 4, hit: 3 });
+    expect(r.highlights).toContain("단백질 목표 3일 채움");
+  });
+
   it("빈 기록", () => {
     const r = weeklyReport({ wear: {}, skin: {}, workoutDone: {}, workoutTarget: 3, lifts: {}, body: {}, closet: [] }, "2026-12-07", "2026-12-10");
     expect(r.score).toBe(0);

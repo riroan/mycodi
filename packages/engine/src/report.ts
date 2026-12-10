@@ -1,6 +1,7 @@
 import type { BodyLog } from "./body";
 import { DEFAULT_CYCLES, type CycleLog } from "./cycles";
 import { sleepMinutes, type SleepLog } from "./sleep";
+import { proteinOf, type FuelLog } from "./fuel";
 import { liftStats, prsOn, type LiftLog, type LiftPR } from "./lift";
 import type { Item } from "./types";
 
@@ -17,6 +18,9 @@ export interface ReportInput {
   closet: Item[];
   cycles?: CycleLog;
   sleep?: SleepLog;
+  fuel?: FuelLog;
+  /** 하루 단백질 목표 (g) */
+  proteinTarget?: number;
 }
 
 export interface ReportDay {
@@ -47,6 +51,7 @@ export interface WeeklyReport {
   /** 이번 주에 챙긴 관리 주기 항목 이름 */
   cycles: string[];
   sleep: { avg?: number; count: number };
+  protein: { hit: number; logged: number };
   /** 0~100, 지난 날 기준 */
   score: number;
   parts: { key: string; label: string; got: number; max: number }[];
@@ -129,6 +134,9 @@ export function weeklyReport(input: ReportInput, start: string, today: string): 
   const sl = past.map((d) => d.slept).filter((m): m is number => m !== undefined);
   const sleep = { avg: sl.length ? Math.round(sl.reduce((a, b) => a + b, 0) / sl.length) : undefined, count: sl.length };
 
+  const fuelDays = past.map((d) => input.fuel?.[d.date]).filter((f) => f && proteinOf(f) > 0);
+  const protein = { logged: fuelDays.length, hit: input.proteinTarget ? fuelDays.filter((f) => proteinOf(f) >= input.proteinTarget!).length : 0 };
+
   // 점수: 지난 날 기준으로 비례 — 주 초반에도 공정하게
   const frac = elapsed / 7;
   const wTarget = Math.max(1, Math.round(input.workoutTarget * frac)) || 1;
@@ -147,8 +155,9 @@ export function weeklyReport(input: ReportInput, start: string, today: string): 
   if (elapsed >= 3 && am === elapsed && pm === elapsed) highlights.push("스킨케어 아침·저녁 하루도 안 빠짐");
   if (body.change !== undefined && body.change !== 0) highlights.push(`평균 몸무게 ${body.change > 0 ? "+" : ""}${body.change}kg`);
   if (sleep.count >= 3 && sleep.avg! >= 420) highlights.push(`평균 ${Math.floor(sleep.avg! / 60)}시간 ${sleep.avg! % 60}분 수면`);
+  if (protein.hit >= 3) highlights.push(`단백질 목표 ${protein.hit}일 채움`);
   if (cycles.length >= 2) highlights.push(`관리 ${cycles.length}가지 챙김`);
   if (firstWorn.length) highlights.push(`새 옷 ${firstWorn.length}벌 첫 착용`);
 
-  return { start, end, days, elapsed, outfit, skin, workout, body, spend, cycles, sleep, score, parts, highlights };
+  return { start, end, days, elapsed, outfit, skin, workout, body, spend, cycles, sleep, protein, score, parts, highlights };
 }

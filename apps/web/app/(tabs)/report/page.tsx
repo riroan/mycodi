@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { WEEKDAY, fmtKg, liftKind, weekStart, weeklyReport, type ReportInput, type WeeklyReport } from "@mycodi/engine";
+import { WEEKDAY, fmtKg, fuelTargets, latestWeight, liftKind, weekStart, weeklyReport, type ReportInput, type WeeklyReport } from "@mycodi/engine";
 import { ItemThumb } from "@/components/ItemThumb";
 import { Insights } from "@/components/Insights";
 import { won } from "@/components/Product";
@@ -13,6 +13,8 @@ import {
   useLiftLog,
   useSkinLog,
   useSleepLog,
+  useFuelLog,
+  useProfile,
   useWearLog,
   useWorkoutLog,
   useWorkoutProfile,
@@ -82,12 +84,17 @@ export default function ReportPage() {
   const [closet] = useCloset();
   const { log: cycles } = useCycles();
   const [sleep] = useSleepLog();
+  const [fuel] = useFuelLog();
+  const [me] = useProfile();
   const toast = useToast();
   const [sharing, setSharing] = useState(false);
 
   const input: ReportInput = useMemo(
-    () => ({ wear, skin, workoutDone: wlog.done, workoutTarget: wp.daysPerWeek, lifts, body, closet, cycles, sleep }),
-    [wear, skin, wlog, wp.daysPerWeek, lifts, body, closet, cycles, sleep],
+    () => ({
+      wear, skin, workoutDone: wlog.done, workoutTarget: wp.daysPerWeek, lifts, body, closet, cycles, sleep, fuel,
+      proteinTarget: fuelTargets(latestWeight(body, me.weight), wp.goal).protein,
+    }),
+    [wear, skin, wlog, wp.daysPerWeek, wp.goal, lifts, body, closet, cycles, sleep, fuel, me.weight],
   );
   const r = useMemo(() => weeklyReport(input, start, today), [input, start, today]);
   const prev = useMemo(() => weeklyReport(input, addDays(start, -7), today), [input, start, today]);
@@ -352,6 +359,12 @@ export default function ReportPage() {
               <Link href="/care/sleep" className="text-[15px] font-semibold tabular-nums">
                 {Math.floor(r.sleep.avg! / 60)}시간 {r.sleep.avg! % 60}분 ›
               </Link>
+            </div>
+          )}
+          {r.protein.logged > 0 && (
+            <div className="mt-3 flex items-baseline justify-between gap-2 border-t border-line pt-3">
+              <span className="text-[13px] text-mute">단백질 목표 {input.proteinTarget}g · {r.protein.logged}일 기록</span>
+              <span className="text-[15px] font-semibold tabular-nums">{r.protein.hit}일 채움</span>
             </div>
           )}
         </Card>
