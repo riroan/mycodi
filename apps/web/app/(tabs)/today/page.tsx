@@ -10,6 +10,7 @@ import {
   commuteBrief,
   describeItem,
   effectiveTemp,
+  sweatWarning,
   outfitItems,
   planToday,
   rankLooks,
@@ -374,6 +375,10 @@ export default function TodayPage() {
                     ))}
                   </ul>
                 )}
+                {weather && (() => {
+                  const sw = sweatWarning(pick, weather, tpo === "workout");
+                  return sw && <p className="mt-1.5 px-1 text-[13px] text-warn">{sw}</p>;
+                })()}
                 <div className="mt-auto flex gap-2 pt-3">
                   <Button variant={worn ? "accent" : i === 0 ? "primary" : "ghost"} className="flex-1" onClick={() => wearPick(ids, title)}>
                     {worn ? "오늘 입는 중 ✓" : "이거 입을게"}
