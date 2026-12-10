@@ -1,11 +1,13 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { TPO_LABEL, outfitItems, planWeek, type Tpo } from "@mycodi/engine";
+import { TPO_LABEL, outfitItems, planWeek, unblockFor, type Tpo } from "@mycodi/engine";
+import { ProductCard, ProductDetail, ProductImage } from "@/components/Product";
+import { catalogToProduct, type Product } from "@/lib/shop-types";
 import { OutfitBoard, itemToPiece } from "@/components/OutfitBoard";
 import { useToast } from "@/components/Toast";
 import { WeatherArt } from "@/components/WeatherArt";
-import { Button, Card, Empty, Page } from "@/components/ui";
+import { Button, Card, Empty, Page, Sheet } from "@/components/ui";
 import { useCloset, useOutfits, useProfile, useWear } from "@/lib/data";
 import { todayStr, uid, useStored } from "@/lib/store";
 import { loadForecastOnce, type Forecast } from "@/lib/weather";
@@ -43,6 +45,23 @@ export default function PlanPage() {
     [fc, today, tpoOverride, profile.mainTpos],
   );
   const plan = useMemo(() => (closetReady && days.length ? planWeek(closet, days, profile, skip) : []), [closet, closetReady, days, profile, skip]);
+  // 코디가 안 나오는 날: 하나만 사면 해결되는 상품 (날마다 한 개)
+  const fixes = useMemo(() => {
+    const m = new Map<string, Product>();
+    for (const d of plan) {
+      if (d.pick) continue;
+      const f = unblockFor(closet, { weather: d.weather, tpo: d.tpo, today: d.date }, profile, 1)[0];
+      if (f) m.set(d.date, catalogToProduct(f));
+    }
+    return m;
+  }, [plan, closet, profile]);
+  const [product, setProduct] = useState<Product | null>(null);
+  // 여러 날을 한 번에 해결하는 상품
+  const topFix = useMemo(() => {
+    const count = new Map<string, { p: Product; n: number }>();
+    for (const p of fixes.values()) count.set(p.id, { p, n: (count.get(p.id)?.n ?? 0) + 1 });
+    return [...count.values()].sort((a, b) => b.n - a.n)[0];
+  }, [fixes]);
 
   function wearToday(ids: string[], title: string) {
     const prev = log[today];
@@ -74,6 +93,19 @@ export default function PlanPage() {
           ))}
         </ul>
       ) : (
+        <>
+        {topFix && topFix.n >= 2 && (
+          <button onClick={() => setProduct(topFix.p)} className="lift mb-4 flex w-full items-center gap-3 rounded-[24px] bg-acbg p-3 text-left lg:max-w-2xl">
+            <ProductImage p={topFix.p} className="size-16 shrink-0" />
+            <span className="min-w-0 flex-1">
+              <span className="block text-[13px] text-mute">코디가 안 나오는 날이 {fixes.size}일 있어요</span>
+              <span className="block text-[15px] font-semibold">
+                {topFix.p.name} 하나면 <b className="text-ac">{topFix.n}일</b>이 해결돼요
+              </span>
+            </span>
+            <span className="text-[13px] font-semibold text-ac">보기 →</span>
+          </button>
+        )}
         <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:gap-5 xl:grid-cols-3">
           {plan.map((d, idx) => {
             const dt = new Date(d.date + "T00:00:00");
@@ -158,9 +190,16 @@ export default function PlanPage() {
                   ) : (
                     <div className="flex flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-line px-4 py-10 text-center">
                       <p className="text-[14px] font-semibold">이 날씨·자리에 맞는 조합이 없어요</p>
-                      <Link href="/shop" className="mt-2 text-[13px] font-semibold text-ac">
-                        빈칸 채우기 →
-                      </Link>
+                      {fixes.get(d.date) ? (
+                        <div className="mt-3 w-32 text-left">
+                          <p className="mb-1.5 text-center text-[12px] text-mute">이게 하나 있으면 돼요</p>
+                          <ProductCard p={fixes.get(d.date)!} onOpen={() => setProduct(fixes.get(d.date)!)} />
+                        </div>
+                      ) : (
+                        <Link href="/shop" className="mt-2 text-[13px] font-semibold text-ac">
+                          빈칸 채우기 →
+                        </Link>
+                      )}
                     </div>
                   )}
                 </Card>
@@ -168,7 +207,11 @@ export default function PlanPage() {
             );
           })}
         </ul>
+        </>
       )}
+      <Sheet wide open={product !== null} onClose={() => setProduct(null)} title="상품 정보">
+        {product && <ProductDetail key={product.id} p={product} mock onAdded={() => setProduct(null)} onOpenOther={setProduct} />}
+      </Sheet>
     </Page>
   );
 }
