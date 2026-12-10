@@ -1,14 +1,14 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { TPO_LABEL, outfitItems, planWeek, unblockFor, type Tpo } from "@mycodi/engine";
+import { TPO_LABEL, mondayIndex, outfitItems, planWeek, unblockFor, weeklyPlan, type Tpo } from "@mycodi/engine";
 import { ProductCard, ProductDetail, ProductImage } from "@/components/Product";
 import { catalogToProduct, type Product } from "@/lib/shop-types";
 import { OutfitBoard, itemToPiece } from "@/components/OutfitBoard";
 import { useToast } from "@/components/Toast";
 import { WeatherArt } from "@/components/WeatherArt";
 import { Button, Card, Empty, Page, Sheet } from "@/components/ui";
-import { useCloset, useOutfits, usePrefs, useProfile, useWear } from "@/lib/data";
+import { useCloset, useOutfits, usePrefs, useProfile, useWear, useWorkoutProfile } from "@/lib/data";
 import { todayStr, uid, useStored } from "@/lib/store";
 import { loadForecastOnce, type Forecast } from "@/lib/weather";
 
@@ -29,6 +29,8 @@ export default function PlanPage() {
   const { log, wear } = useWear();
   const prefs = usePrefs();
   const toast = useToast();
+  const [wp] = useWorkoutProfile();
+  const sessions = useMemo(() => new Map(weeklyPlan(wp).map((s) => [s.weekday, s.title])), [wp]);
   const [tpoOverride, setTpoOverride] = useStored<Record<string, Tpo>>("weekTpo", {});
   const [skip, setSkip] = useState<Record<string, number>>({});
   const [fc, setFc] = useState<Forecast | null>(null);
@@ -140,6 +142,15 @@ export default function PlanPage() {
                     </div>
                   </div>
 
+                  {sessions.has(mondayIndex(dt.getDay())) && (
+                    <Link href="/care/workout" className="mb-2 flex min-h-9 items-center gap-2 rounded-xl bg-acbg px-3 text-[13px]">
+                      <span aria-hidden>🏋️</span>
+                      <span className="min-w-0 flex-1 truncate">
+                        운동하는 날 · {sessions.get(mondayIndex(dt.getDay()))}
+                        {d.tpo !== "workout" && <span className="text-mute"> — 운동복·신발 챙기기</span>}
+                      </span>
+                    </Link>
+                  )}
                   {editing === d.date ? (
                     <div className="mb-3 flex flex-wrap gap-1.5">
                       {TPOS.map((t) => (
