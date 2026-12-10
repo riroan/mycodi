@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
-import { useMemo } from "react";
-import { COLORS, LOOKS, MOOD_LABEL, matchLook, type Item } from "@mycodi/engine";
+import { useMemo, useState } from "react";
+import { COLORS, LOOKS, MOOD_LABEL, matchLook, similarQuery, type Item } from "@mycodi/engine";
+import { ShopPanel } from "@/components/Product";
 import { ItemThumb } from "@/components/ItemThumb";
 import { OutfitBoard, itemToPiece } from "@/components/OutfitBoard";
 import { Button } from "@/components/ui";
@@ -20,6 +21,7 @@ export function ItemDetail({ item, onEdit }: { item: Item; onEdit: () => void })
   const [closet] = useCloset();
   const [outfits] = useOutfits();
   const today = todayStr();
+  const [shopping, setShopping] = useState(false);
   const byId = useMemo(() => new Map(closet.map((i) => [i.id, i])), [closet]);
 
   const n = item.wornDates.length;
@@ -36,6 +38,8 @@ export function ItemDetail({ item, onEdit }: { item: Item; onEdit: () => void })
         .slice(0, 4),
     [closet, item.id],
   );
+
+  if (shopping) return <ShopPanel query={similarQuery(item)} category={item.category} title={`${item.name}와 비슷한 상품`} onBack={() => setShopping(false)} narrow />;
 
   return (
     <div className="space-y-5">
@@ -123,9 +127,14 @@ export function ItemDetail({ item, onEdit }: { item: Item; onEdit: () => void })
         </section>
       )}
 
-      <Button variant="ghost" className="w-full" onClick={onEdit}>
-        정보 수정
-      </Button>
+      <div className="grid grid-cols-2 gap-2">
+        <Button variant="ghost" onClick={onEdit}>
+          정보 수정
+        </Button>
+        <Button variant="ghost" onClick={() => setShopping(true)}>
+          비슷한 상품 찾기
+        </Button>
+      </div>
     </div>
   );
 }

@@ -4,11 +4,8 @@ import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/
 import { searchCatalog, type Category } from "@mycodi/engine";
 
 export type { Product, SearchResult } from "./shop-types";
-import type { Product, SearchResult } from "./shop-types";
-
-export function musinsaSearchUrl(query: string): string {
-  return `https://www.musinsa.com/search/goods?keyword=${encodeURIComponent(query)}`;
-}
+import { catalogToProduct, musinsaSearchUrl, type Product, type SearchResult } from "./shop-types";
+export { musinsaSearchUrl };
 
 export function mcpConfigured(): boolean {
   return !!process.env.MUSINSA_MCP_URL;
@@ -20,18 +17,7 @@ export function mockEnabled(): boolean {
 }
 
 function mockSearch(query: string, category?: Category): SearchResult {
-  const products: Product[] = searchCatalog(query, { category, limit: 12 }).map((p) => ({
-    id: p.id,
-    name: p.name,
-    brand: p.brand,
-    price: p.price,
-    salePrice: p.salePrice,
-    rating: p.rating,
-    reviews: p.reviews,
-    // 예시 상품이라 실제 상품 페이지가 없어 무신사 검색 결과로 보낸다.
-    url: musinsaSearchUrl(p.name.replace(/\s\S+$/, "")),
-    catalog: p,
-  }));
+  const products = searchCatalog(query, { category, limit: 12 }).map(catalogToProduct);
   return { mode: "mock", query, searchUrl: musinsaSearchUrl(query), products };
 }
 

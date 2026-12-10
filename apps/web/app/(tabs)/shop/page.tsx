@@ -1,11 +1,12 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { findGaps, type Category, type Gap } from "@mycodi/engine";
+import { budgetPlan, findGaps, type BudgetPick, type Category, type Gap, type Item, type Profile } from "@mycodi/engine";
 import { Garment } from "@/components/Garment";
-import { ProductCard, ProductDetail, won } from "@/components/Product";
+import { ProductCard, ProductDetail, discountOf, won } from "@/components/Product";
 import { Button, Card, Chip, Empty, Page, Seg, Sheet, inputCls } from "@/components/ui";
 import { useCloset, useProfile, useWishProducts } from "@/lib/data";
-import type { Product, SearchResult } from "@/lib/shop-types";
+import { catalogToProduct, type Product, type SearchResult } from "@/lib/shop-types";
+import { useToast } from "@/components/Toast";
 import { uid } from "@/lib/store";
 
 type Tab = "pick" | "browse" | "wish";
@@ -99,6 +100,78 @@ function GapCard({ gap, rank, onOwned, onOpen, wishIds }: { gap: Gap; rank: numb
   );
 }
 
+const BUDGETS = [100000, 200000, 300000, 500000];
+
+function BudgetCard({ closet, profile, onOpen, wishIds }: { closet: Item[]; profile: Profile; onOpen: (p: Product, mock: boolean) => void; wishIds: Set<string> }) {
+  const [budget, setBudget] = useState(200000);
+  const [plan, setPlan] = useState<{ budget: number; picks: BudgetPick[]; spent: number } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [, setWish] = useWishProducts();
+  const toast = useToast();
+
+  function run(b: number) {
+    setBudget(b);
+    setBusy(true);
+    // 계산이 0.5초쯤 걸려서, 버튼 상태를 먼저 그린 뒤 돌린다
+    setTimeout(() => {
+      setPlan({ budget: b, ...budgetPlan(closet, profile, b) });
+      setBusy(false);
+    }, 30);
+  }
+
+  const total = plan?.picks.reduce((s, x) => s + x.combosAdded, 0) ?? 0;
+  const products = plan?.picks.map((x) => catalogToProduct(x.product)) ?? [];
+
+  return (
+    <Card className="mb-5">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+          <h2 className="text-[18px] font-bold">예산으로 옷장 채우기</h2>
+          <p className="text-[13px] text-mute">정한 돈 안에서, 코디가 가장 많이 늘어나는 조합으로 골라 드려요.</p>
+        </div>
+        <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:px-0">
+          {BUDGETS.map((b) => (
+            <Chip key={b} on={plan?.budget === b || (!plan && busy && budget === b)} onClick={() => run(b)}>
+              {b / 10000}만원
+            </Chip>
+          ))}
+        </div>
+      </div>
+      {busy && <p className="mt-4 animate-pulse text-[14px] text-mute">{budget / 10000}만원으로 고르는 중…</p>}
+      {!busy && plan && (plan.picks.length === 0 ? (
+        <p className="mt-4 text-[14px] text-mute">이 예산으로는 코디를 늘려 줄 상품을 찾지 못했어요.</p>
+      ) : (
+        <div className="mt-4">
+          <ul className="grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-4">
+            {plan.picks.map((x, i) => (
+              <li key={x.product.id} className="min-w-0">
+                <ProductCard p={products[i]!} wished={wishIds.has(x.product.id)} onOpen={() => onOpen(products[i]!, true)} />
+                <p className="mt-0.5 text-[12px] font-semibold text-ac tabular-nums">조합 +{x.combosAdded}{x.unblocks > 0 ? ` · ${x.unblocks}곳 해결` : ""}</p>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-4 flex flex-col gap-3 rounded-2xl bg-panel p-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-[14px]">
+              <b className="tabular-nums">{won(plan.spent)}</b>
+              <span className="text-mute"> / {won(plan.budget)}</span> 으로 새 조합 <b className="text-ac tabular-nums">+{total.toLocaleString()}</b>
+            </p>
+            <Button
+              variant="ghost"
+              className="bg-bg"
+              onClick={() => {
+                setWish((w) => [...products.filter((p) => !w.some((x) => x.id === p.id)), ...w]);
+                toast(`${products.length}개를 찜했어요`);
+              }}
+            >
+              모두 찜하기
+            </Button>
+          </div>
+        </div>
+      ))}
+    </Card>
+  );
+}
+
 const CATS: { v: Category | "all"; label: string }[] = [
   { v: "all", label: "전체" },
   { v: "outer", label: "아우터" },
@@ -113,7 +186,15 @@ function Browse({ onOpen, wishIds }: { onOpen: (p: Product, mock: boolean) => vo
   const [cat, setCat] = useState<Category | "all">("outer");
   const [res, setRes] = useState<SearchResult | null>(null);
   const [loading, setLoading] = useState(false);
+  const [sort, setSort] = useState<"rec" | "low" | "sale">("rec");
   const seq = useRef(0);
+  const list = useMemo(() => {
+    const ps = [...(res?.products ?? [])];
+    const fp = (p: Product) => p.salePrice ?? p.price ?? Infinity;
+    if (sort === "low") ps.sort((a, b) => fp(a) - fp(b));
+    if (sort === "sale") ps.sort((a, b) => discountOf(b) - discountOf(a));
+    return ps;
+  }, [res, sort]);
 
   useEffect(() => {
     const id = ++seq.current;
@@ -158,10 +239,20 @@ function Browse({ onOpen, wishIds }: { onOpen: (p: Product, mock: boolean) => vo
           ))}
         </div>
       )}
-      {res?.mode === "mock" && (
-        <p className="mb-3 flex items-center gap-2 text-[12px] text-mute">
-          <MockBadge /> 무신사 MCP 연결 전이라 가상의 상품을 보여 줘요.
-        </p>
+      {res && res.products.length > 0 && (
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <p className="flex items-center gap-2 text-[12px] text-mute">
+            {res.mode === "mock" && <MockBadge />}
+            상품 {res.products.length}개{res.mode === "mock" ? " · 무신사 연결 전 가상 상품" : ""}
+          </p>
+          <div className="flex gap-1 text-[13px]" role="group" aria-label="정렬">
+            {([["rec", "추천순"], ["low", "낮은 가격순"], ["sale", "할인율순"]] as const).map(([v, l]) => (
+              <button key={v} onClick={() => setSort(v)} aria-pressed={sort === v} className={`min-h-8 rounded-full px-2.5 ${sort === v ? "bg-ink font-semibold text-bg" : "text-mute hover:bg-panel"}`}>
+                {l}
+              </button>
+            ))}
+          </div>
+        </div>
       )}
       {loading && !res ? (
         <ul className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
@@ -171,7 +262,7 @@ function Browse({ onOpen, wishIds }: { onOpen: (p: Product, mock: boolean) => vo
         </ul>
       ) : res && res.products.length > 0 ? (
         <ul className={`grid grid-cols-2 gap-x-3 gap-y-5 transition-opacity sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 ${loading ? "opacity-60" : ""}`}>
-          {res.products.map((p) => (
+          {list.map((p) => (
             <li key={p.id} className="min-w-0">
               <ProductCard p={p} wished={wishIds.has(p.id)} onOpen={() => onOpen(p, res.mode === "mock")} />
             </li>
@@ -231,6 +322,8 @@ export default function ShopPage() {
     >
       {tab === "pick" && (
         <>
+          {ready && <BudgetCard closet={closet} profile={profile} onOpen={openP} wishIds={wishIds} />}
+          <h2 className="mb-1 text-[18px] font-bold">빠진 기본템</h2>
           <p className="mb-3 text-[14px] text-mute">옷장에 없는 기본템 중, 하나만 더하면 코디가 가장 많이 늘어나는 순서예요.</p>
           {!ready ? null : gaps.length === 0 ? (
             <Card>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CATALOG, DEFAULT_PROFILE, impactOf, productToItem, sampleCloset, searchCatalog, tryOn } from "./index";
+import { CATALOG, DEFAULT_PROFILE, impactOf, productToItem, sampleCloset, searchCatalog, tryOn, budgetPlan, finalPrice, similarQuery } from "./index";
 
 describe("catalog", () => {
   it("예시 상품은 id가 겹치지 않고 할인가는 정가보다 싸다", () => {
@@ -34,5 +34,23 @@ describe("catalog", () => {
     const r = searchCatalog("남성 블랙 싱글 코트");
     expect(r[0]!.sub).toBe("coat");
     expect(r.every((p) => p.category === "outer")).toBe(true);
+  });
+  it("plans purchases within budget", () => {
+    const closet = sampleCloset();
+    const t = performance.now();
+    const { picks, spent } = budgetPlan(closet, DEFAULT_PROFILE, 200000);
+    const ms = performance.now() - t;
+    expect(picks.length).toBeGreaterThan(0);
+    expect(spent).toBeLessThanOrEqual(200000);
+    expect(spent).toBe(picks.reduce((s, x) => s + finalPrice(x.product), 0));
+    expect(new Set(picks.map((x) => x.product.sub)).size).toBe(picks.length);
+    console.log("budgetPlan", Math.round(ms), "ms", picks.map((x) => `${x.product.name} ${finalPrice(x.product)} +${x.combosAdded}`));
+  });
+  it("finds products similar to a closet item", () => {
+    for (const item of sampleCloset()) {
+      const r = searchCatalog(similarQuery(item), { category: item.category });
+      expect(r.length, item.name).toBeGreaterThan(0);
+      expect(r[0]!.category).toBe(item.category);
+    }
   });
 });

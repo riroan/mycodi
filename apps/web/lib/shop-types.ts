@@ -26,3 +26,22 @@ export interface SearchResult {
   error?: string;
 }
 
+
+export function musinsaSearchUrl(query: string): string {
+  return `https://www.musinsa.com/search/goods?keyword=${encodeURIComponent(query)}`;
+}
+
+/** 예시 상품 → 화면용 상품. 실제 상품 페이지가 없어 무신사 검색 결과로 보낸다. */
+export function catalogToProduct(p: CatalogProduct): Product {
+  return {
+    id: p.id,
+    name: p.name,
+    brand: p.brand,
+    price: p.price,
+    salePrice: p.salePrice,
+    rating: p.rating,
+    reviews: p.reviews,
+    url: musinsaSearchUrl(p.name.replace(/\s\S+$/, "")),
+    catalog: p,
+  };
+}

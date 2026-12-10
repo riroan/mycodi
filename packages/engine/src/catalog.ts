@@ -1,5 +1,6 @@
 import { COLORS, family } from "./color";
-import type { Category, ColorKey, Formality, Item, Warmth } from "./types";
+import { impactOf } from "./gap";
+import type { Category, ColorKey, Formality, Item, Profile, Warmth } from "./types";
 
 /**
  * 무신사 MCP가 연결되기 전까지 쓰는 예시 상품 목록.
@@ -179,4 +180,55 @@ export function productToItem(p: CatalogProduct, id: string, createdAt: string):
     createdAt,
     source: { price: p.salePrice ?? p.price, mall: "musinsa" },
   };
+}
+
+export interface BudgetPick {
+  product: CatalogProduct;
+  combosAdded: number;
+  unblocks: number;
+}
+
+/** 상품 가격(할인가 우선) */
+export const finalPrice = (p: CatalogProduct) => p.salePrice ?? p.price;
+
+/**
+ * 예산 안에서 옷장을 가장 많이 넓혀 주는 상품 묶음을 고른다.
+ * 한 번에 하나씩, "원당 늘어나는 조합"이 가장 큰 상품을 더해 가는 탐욕법.
+ * 같은 종류(sub)는 한 번만, 이미 가진 종류·색은 건너뛴다.
+ */
+export function budgetPlan(closet: Item[], profile: Profile, budget: number, maxItems = 4): { picks: BudgetPick[]; spent: number } {
+  const picks: BudgetPick[] = [];
+  let pool = [...closet];
+  let left = budget;
+  const owned = (p: CatalogProduct) => pool.some((i) => i.sub === p.sub && i.colors[0] === p.colors[0]);
+  const evalP = (p: CatalogProduct) => {
+    const imp = impactOf(productToItem(p, "plan:" + p.id, ""), pool, profile);
+    return { product: p, ...imp, score: (imp.combosAdded + imp.unblocks * 60) / finalPrice(p) };
+  };
+  // 첫 판은 모두 계산하고, 그 뒤로는 점수 상위 몇 개만 다시 계산한다 (lazy greedy).
+  let cands = CATALOG.filter((p) => finalPrice(p) <= budget && !owned(p))
+    .map(evalP)
+    .filter((c) => c.score > 0)
+    .sort((a, b) => b.score - a.score);
+  while (picks.length < maxItems) {
+    cands = cands.filter((c) => finalPrice(c.product) <= left && !picks.some((x) => x.product.sub === c.product.sub));
+    if (!cands.length) break;
+    if (picks.length > 0) {
+      const head = cands.slice(0, 10).map((c) => evalP(c.product));
+      cands = [...head, ...cands.slice(10)].filter((c) => c.score > 0).sort((a, b) => b.score - a.score);
+      if (!cands.length) break;
+    }
+    const best = cands.shift()!;
+    picks.push({ product: best.product, combosAdded: best.combosAdded, unblocks: best.unblocks });
+    pool = [...pool, productToItem(best.product, "plan:" + best.product.id, "")];
+    left -= finalPrice(best.product);
+  }
+  return { picks, spent: budget - left };
+}
+
+/** 내 옷과 비슷한 상품을 찾을 검색어 (예: "브라운 로퍼") */
+export function similarQuery(item: Pick<Item, "sub" | "colors" | "name">): string {
+  const kind = (item.sub && SUB_WORDS[item.sub]?.[0]) || item.name;
+  const color = item.colors[0] ? COLORS[item.colors[0]].label : "";
+  return `${color} ${kind}`.trim();
 }

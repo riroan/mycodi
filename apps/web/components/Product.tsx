@@ -66,7 +66,7 @@ export function ProductCard({ p, onOpen, wished }: { p: Product; onOpen: () => v
 }
 
 /** 상품 상세: 내 옷장에 입혀 보기, 찜, 옷장에 넣기 */
-export function ProductDetail({ p, mock, onAdded }: { p: Product; mock?: boolean; onAdded?: () => void }) {
+export function ProductDetail({ p, mock, onAdded, narrow }: { p: Product; mock?: boolean; onAdded?: () => void; narrow?: boolean }) {
   const [closet, setCloset] = useCloset();
   const [profile] = useProfile();
   const [wish, setWish] = useWishProducts();
@@ -92,9 +92,9 @@ export function ProductDetail({ p, mock, onAdded }: { p: Product; mock?: boolean
   }
 
   return (
-    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-7">
-      <div className="lg:sticky lg:top-0 lg:self-start">
-        <ProductImage p={p} className="mx-auto aspect-[4/5] w-full max-w-[200px] lg:max-w-none" />
+    <div className={`grid grid-cols-1 gap-5 ${narrow ? "" : "lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-7"}`}>
+      <div className={narrow ? "" : "lg:sticky lg:top-0 lg:self-start"}>
+        <ProductImage p={p} className={`mx-auto aspect-[4/5] w-full max-w-[200px] ${narrow ? "" : "lg:max-w-none"}`} />
         {mock && <p className="mt-2 text-center text-[12px] text-mute">예시 상품이에요. 무신사 연결 전까지 보여 주는 가상 데이터입니다.</p>}
       </div>
 
@@ -170,20 +170,20 @@ export function ProductDetail({ p, mock, onAdded }: { p: Product; mock?: boolean
 }
 
 /** 시트 안에서 검색어 하나로 상품을 고르고 상세까지 보는 패널 */
-export function ShopPanel({ query, title, onBack }: { query: string; title: string; onBack: () => void }) {
+export function ShopPanel({ query, title, category, onBack, narrow }: { query: string; title: string; category?: string; onBack: () => void; narrow?: boolean }) {
   const [res, setRes] = useState<SearchResult | null>(null);
   const [sel, setSel] = useState<Product | null>(null);
   const [wish] = useWishProducts();
   useEffect(() => {
     let live = true;
-    fetch(`/api/musinsa/search?q=${encodeURIComponent(query)}`)
+    fetch(`/api/musinsa/search?q=${encodeURIComponent(query)}${category ? `&cat=${category}` : ""}`)
       .then((r) => r.json())
       .then((r: SearchResult) => live && setRes(r))
       .catch(() => live && setRes({ mode: "link", query, searchUrl: `https://www.musinsa.com/search/goods?keyword=${encodeURIComponent(query)}`, products: [], error: "연결 실패" }));
     return () => {
       live = false;
     };
-  }, [query]);
+  }, [query, category]);
 
   return (
     <div>
@@ -194,7 +194,7 @@ export function ShopPanel({ query, title, onBack }: { query: string; title: stri
         {sel ? "목록으로" : "돌아가기"}
       </button>
       {sel ? (
-        <ProductDetail key={sel.id} p={sel} mock={res?.mode === "mock"} onAdded={onBack} />
+        <ProductDetail key={sel.id} p={sel} mock={res?.mode === "mock"} onAdded={onBack} narrow={narrow} />
       ) : (
         <>
           <h3 className="text-[18px] font-bold">{title}</h3>
