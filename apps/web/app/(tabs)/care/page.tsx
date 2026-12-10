@@ -1,14 +1,14 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { HAIR_STYLES, WEEKDAY, bodyTrend, cycleList, mondayIndex, nextCut, skinPlan, weeklyPlan, type Weather } from "@mycodi/engine";
+import { HAIR_STYLES, WEEKDAY, bodyTrend, cycleList, fmtDuration, sleepMinutes, sleepStats, mondayIndex, nextCut, skinPlan, weeklyPlan, type Weather } from "@mycodi/engine";
 import { CareNav } from "@/components/CareNav";
 import { Spark } from "@/components/Spark";
 import { CycleRow } from "@/components/CycleRow";
 import { useToast } from "@/components/Toast";
 import { HairArt } from "@/components/HairArt";
 import { Card, Page } from "@/components/ui";
-import { useBodyLog, useCycles, useHair, useProfile, useSkinLog, useSkinProducts, useSkinType, useWearLog, useWorkoutLog, useWorkoutProfile } from "@/lib/data";
+import { useBodyLog, useCycles, useSleepLog, useHair, useProfile, useSkinLog, useSkinProducts, useSkinType, useWearLog, useWorkoutLog, useWorkoutProfile } from "@/lib/data";
 import { addDays, todayStr } from "@/lib/store";
 import { loadForecastOnce } from "@/lib/weather";
 
@@ -60,6 +60,7 @@ function WeekDots({ days, isDone, today }: { days: string[]; isDone: (d: string)
 
 export default function CareHome() {
   const cycles = useCycles();
+  const [sleep, setSleep] = useSleepLog();
   const toast = useToast();
   const today = todayStr();
   const [skin] = useSkinType();
@@ -213,6 +214,65 @@ export default function CareHome() {
               <p className="text-[12px] text-mute">고르면 다음 커트 시점을 알려 드려요</p>
             </Link>
           )}
+        </Card>
+
+        <Card>
+          <div className="mb-3 flex items-baseline justify-between">
+            <h2 className="text-[17px] font-bold">수면</h2>
+            <Link href="/care/sleep" className="text-[13px] text-mute">
+              기록 보기 →
+            </Link>
+          </div>
+          {(() => {
+            const st = sleepStats(sleep, today, 7);
+            const lastKey = Object.keys(sleep).sort().pop();
+            const tonight = sleep[today];
+            const series = Array.from({ length: 14 }, (_, i) => sleep[addDays(today, i - 13)]).filter(Boolean).map((e) => sleepMinutes(e!));
+            return (
+              <>
+                {st.avg !== undefined && (
+                  <div className="mb-3 flex items-end gap-4">
+                    <div className="shrink-0">
+                      <p className="text-[12px] text-mute">7일 평균</p>
+                      <p className="text-[24px] font-semibold leading-tight tabular-nums">{fmtDuration(st.avg)}</p>
+                    </div>
+                    {series.length > 1 && <Spark values={series} />}
+                  </div>
+                )}
+                {tonight ? (
+                  <Link href="/care/sleep" className="block rounded-2xl bg-acbg px-3.5 py-3 text-ac">
+                    <p className="text-[14px] font-semibold">
+                      어젯밤 {fmtDuration(sleepMinutes(tonight))} 잤어요
+                    </p>
+                    <p className="text-[12px] opacity-80 tabular-nums">
+                      {tonight.bed} → {tonight.wake}
+                    </p>
+                  </Link>
+                ) : lastKey ? (
+                  <button
+                    onClick={() => {
+                      const e = { bed: sleep[lastKey]!.bed, wake: sleep[lastKey]!.wake };
+                      setSleep((l) => ({ ...l, [today]: e }));
+                      toast(`어젯밤 ${fmtDuration(sleepMinutes(e))} 기록했어요`, { label: "되돌리기", run: () => setSleep((l) => { const n = { ...l }; delete n[today]; return n; }) });
+                    }}
+                    className="flex min-h-14 w-full items-center gap-3 rounded-2xl bg-panel px-3.5 text-left transition hover:bg-line/60"
+                  >
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[15px] font-semibold">어젯밤도 비슷하게 잤어요</span>
+                      <span className="block text-[12px] text-mute tabular-nums">
+                        {sleep[lastKey]!.bed} → {sleep[lastKey]!.wake} 그대로 기록 · 다르면 기록 보기에서
+                      </span>
+                    </span>
+                  </button>
+                ) : (
+                  <Link href="/care/sleep" className="block rounded-2xl bg-panel px-3.5 py-3">
+                    <p className="text-[14px] font-semibold">수면 기록 시작하기</p>
+                    <p className="mt-0.5 text-[12px] text-mute">잠든·일어난 시각만 넣으면 평균과 규칙성을 봐 드려요</p>
+                  </Link>
+                )}
+              </>
+            );
+          })()}
         </Card>
 
         <Card>

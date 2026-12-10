@@ -15,3 +15,4 @@ export * from "./body";
 export * from "./lift";
 export * from "./report";
 export * from "./cycles";
+export * from "./sleep";

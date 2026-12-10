@@ -1,5 +1,6 @@
 import type { BodyLog } from "./body";
 import { DEFAULT_CYCLES, type CycleLog } from "./cycles";
+import { sleepMinutes, type SleepLog } from "./sleep";
 import { liftStats, prsOn, type LiftLog, type LiftPR } from "./lift";
 import type { Item } from "./types";
 
@@ -15,6 +16,7 @@ export interface ReportInput {
   body: BodyLog;
   closet: Item[];
   cycles?: CycleLog;
+  sleep?: SleepLog;
 }
 
 export interface ReportDay {
@@ -27,6 +29,8 @@ export interface ReportDay {
   workout?: string;
   sets: number;
   weight?: number;
+  /** 그날 아침 기준 잔 시간 (분) */
+  slept?: number;
 }
 
 export interface WeeklyReport {
@@ -42,6 +46,7 @@ export interface WeeklyReport {
   spend: { total: number; items: Item[] };
   /** 이번 주에 챙긴 관리 주기 항목 이름 */
   cycles: string[];
+  sleep: { avg?: number; count: number };
   /** 0~100, 지난 날 기준 */
   score: number;
   parts: { key: string; label: string; got: number; max: number }[];
@@ -74,6 +79,7 @@ export function weeklyReport(input: ReportInput, start: string, today: string): 
     workout: input.workoutDone[date],
     sets: Object.values(input.lifts[date] ?? {}).reduce((a, s) => a + s.length, 0),
     weight: input.body[date]?.weight,
+    slept: input.sleep?.[date] ? sleepMinutes(input.sleep[date]!) : undefined,
   }));
   const past = days.filter((d) => !d.future);
   const elapsed = past.length;
@@ -120,15 +126,19 @@ export function weeklyReport(input: ReportInput, start: string, today: string): 
   // 관리 주기
   const cycles = DEFAULT_CYCLES.filter((d) => (input.cycles?.[d.key]?.done ?? []).some((x) => x >= start && x <= end && x <= today)).map((d) => d.label);
 
+  const sl = past.map((d) => d.slept).filter((m): m is number => m !== undefined);
+  const sleep = { avg: sl.length ? Math.round(sl.reduce((a, b) => a + b, 0) / sl.length) : undefined, count: sl.length };
+
   // 점수: 지난 날 기준으로 비례 — 주 초반에도 공정하게
   const frac = elapsed / 7;
   const wTarget = Math.max(1, Math.round(input.workoutTarget * frac)) || 1;
   const parts = [
-    { key: "workout", label: "운동", got: Math.min(1, doneDays / wTarget) * 35, max: 35 },
-    { key: "skin", label: "피부", got: (skin.pct / 100) * 25, max: 25 },
-    { key: "outfit", label: "코디 기록", got: elapsed ? (outfit.days / elapsed) * 20 : 0, max: 20 },
-    { key: "body", label: "몸 기록", got: Math.min(1, wk.length / Math.max(1, Math.ceil(3 * frac))) * 20, max: 20 },
-  ].map((p) => ({ ...p, got: Math.round(p.got) }));
+    { key: "workout", label: "운동", got: Math.min(1, doneDays / wTarget) * 30, max: 30 },
+    { key: "skin", label: "피부", got: (skin.pct / 100) * 20, max: 20 },
+    { key: "sleep", label: "수면", got: elapsed ? (sl.length / elapsed) * Math.min(1, (sleep.avg ?? 0) / 420) * 20 : 0, max: 20 },
+    { key: "outfit", label: "코디 기록", got: elapsed ? (outfit.days / elapsed) * 15 : 0, max: 15 },
+    { key: "body", label: "몸 기록", got: Math.min(1, wk.length / Math.max(1, Math.ceil(3 * frac))) * 15, max: 15 },
+].map((p) => ({ ...p, got: Math.round(p.got) }));
   const score = elapsed ? Math.min(100, parts.reduce((s, p) => s + p.got, 0)) : 0;
 
   const highlights: string[] = [];
@@ -136,8 +146,9 @@ export function weeklyReport(input: ReportInput, start: string, today: string): 
   if (doneDays >= input.workoutTarget) highlights.push(`운동 목표 ${input.workoutTarget}회 달성`);
   if (elapsed >= 3 && am === elapsed && pm === elapsed) highlights.push("스킨케어 아침·저녁 하루도 안 빠짐");
   if (body.change !== undefined && body.change !== 0) highlights.push(`평균 몸무게 ${body.change > 0 ? "+" : ""}${body.change}kg`);
+  if (sleep.count >= 3 && sleep.avg! >= 420) highlights.push(`평균 ${Math.floor(sleep.avg! / 60)}시간 ${sleep.avg! % 60}분 수면`);
   if (cycles.length >= 2) highlights.push(`관리 ${cycles.length}가지 챙김`);
   if (firstWorn.length) highlights.push(`새 옷 ${firstWorn.length}벌 첫 착용`);
 
-  return { start, end, days, elapsed, outfit, skin, workout, body, spend, cycles, score, parts, highlights };
+  return { start, end, days, elapsed, outfit, skin, workout, body, spend, cycles, sleep, score, parts, highlights };
 }

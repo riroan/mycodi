@@ -11,6 +11,7 @@ import {
   useCycles,
   useLiftLog,
   useSkinLog,
+  useSleepLog,
   useWearLog,
   useWorkoutLog,
   useWorkoutProfile,
@@ -77,10 +78,11 @@ export default function ReportPage() {
   const [body] = useBodyLog();
   const [closet] = useCloset();
   const { log: cycles } = useCycles();
+  const [sleep] = useSleepLog();
 
   const input: ReportInput = useMemo(
-    () => ({ wear, skin, workoutDone: wlog.done, workoutTarget: wp.daysPerWeek, lifts, body, closet, cycles }),
-    [wear, skin, wlog, wp.daysPerWeek, lifts, body, closet, cycles],
+    () => ({ wear, skin, workoutDone: wlog.done, workoutTarget: wp.daysPerWeek, lifts, body, closet, cycles, sleep }),
+    [wear, skin, wlog, wp.daysPerWeek, lifts, body, closet, cycles, sleep],
   );
   const r = useMemo(() => weeklyReport(input, start, today), [input, start, today]);
   const prev = useMemo(() => weeklyReport(input, addDays(start, -7), today), [input, start, today]);
@@ -94,6 +96,7 @@ export default function ReportPage() {
     { label: "피부 저녁", on: (d) => d.pm },
     { label: "운동", on: (d) => !!d.workout || d.sets > 0 },
     { label: "몸무게", on: (d) => d.weight !== undefined },
+    { label: "수면", on: (d) => d.slept !== undefined },
   ];
 
   return (
@@ -197,6 +200,8 @@ export default function ReportPage() {
                       <td key={d.date} className="border-t border-line">
                         {row.label === "몸무게" && d.weight !== undefined ? (
                           <span className="flex h-9 items-center justify-center text-[12px] font-semibold tabular-nums">{fmtKg(d.weight)}</span>
+                        ) : row.label === "수면" && d.slept !== undefined ? (
+                          <span className="flex h-9 items-center justify-center text-[12px] font-semibold tabular-nums">{Math.floor(d.slept / 60)}:{String(d.slept % 60).padStart(2, "0")}</span>
                         ) : (
                           <Dot on={row.on(d)} future={d.future} label={`${WEEKDAY[i]} ${row.label}`} />
                         )}
@@ -312,6 +317,14 @@ export default function ReportPage() {
             />
             <Stat label="잰 날" value={`${r.body.entries}일`} />
           </div>
+          {r.sleep.count > 0 && (
+            <div className="mt-4 flex items-baseline justify-between gap-2 border-t border-line pt-3">
+              <span className="text-[13px] text-mute">평균 수면 · {r.sleep.count}일 기록</span>
+              <Link href="/care/sleep" className="text-[15px] font-semibold tabular-nums">
+                {Math.floor(r.sleep.avg! / 60)}시간 {r.sleep.avg! % 60}분 ›
+              </Link>
+            </div>
+          )}
         </Card>
       </div>
     </Page>

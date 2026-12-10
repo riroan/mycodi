@@ -8,6 +8,7 @@ const ITEMS = [
   { href: "/care/hair", label: "헤어" },
   { href: "/care/workout", label: "운동" },
   { href: "/care/body", label: "몸" },
+  { href: "/care/sleep", label: "수면" },
   { href: "/care/routine", label: "주기" },
 ];
 
@@ -19,7 +20,7 @@ export function CareNav() {
       {ITEMS.map((i) => {
         const on = i.href === "/care" ? path === "/care" : path.startsWith(i.href);
         return (
-          <Link key={i.href} href={i.href} aria-current={on ? "page" : undefined} className={`flex min-h-10 flex-1 items-center justify-center rounded-xl text-[14px] sm:text-[15px] ${on ? "bg-card font-semibold shadow-sm" : "text-mute"}`}>
+          <Link key={i.href} href={i.href} aria-current={on ? "page" : undefined} className={`flex min-h-10 flex-1 items-center justify-center rounded-xl text-[13px] sm:text-[15px] ${on ? "bg-card font-semibold shadow-sm" : "text-mute"}`}>
             {i.label}
           </Link>
         );
