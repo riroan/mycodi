@@ -4,7 +4,7 @@ import { collectErrors, prepare } from "./helpers";
 const ago = (n: number) => {
   const d = new Date();
   d.setDate(d.getDate() - n);
-  return d.toLocaleDateString("sv-SE");
+  return d.toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" }); // 브라우저(playwright.config)와 같은 시간대
 };
 
 test("옷장: 오래 안 입은 옷을 정리하고 되돌린다", async ({ page }) => {
