@@ -43,3 +43,4 @@ export * from "./ingredients";
 export * from "./form";
 export * from "./foods";
 export * from "./salons";
+export * from "./hourly";

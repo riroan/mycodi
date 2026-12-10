@@ -6,6 +6,7 @@ import {
   EVENT_INFO,
   TPO_LABEL,
   bandFor,
+  commuteBrief,
   describeItem,
   effectiveTemp,
   outfitItems,
@@ -23,7 +24,7 @@ import { catalogToProduct, type Product } from "@/lib/shop-types";
 import { useToast } from "@/components/Toast";
 import { WeatherArt } from "@/components/WeatherArt";
 import { Button, Card, Chip, Field, Page, SectionTitle, Sheet, inputCls } from "@/components/ui";
-import { useCloset, useEvents, useManualWeather, useOutfits, usePrefs, useProfile, useWear } from "@/lib/data";
+import { useCloset, useEvents, useManualWeather, useMorningPrep, useOutfits, usePrefs, useProfile, useWear } from "@/lib/data";
 import { RateOutfit } from "@/components/RateOutfit";
 import { ScentCard } from "@/components/ScentCard";
 import { OotdButton } from "@/components/Ootd";
@@ -119,6 +120,7 @@ export default function TodayPage() {
   const yesterday = addDays(today, -1);
   const [keepY, setKeepY] = useState(false);
   const morning = useMorningWindow();
+  const [prep] = useMorningPrep();
   const todayBoard = useRef<HTMLDivElement>(null);
   const yItems = (log[yesterday]?.itemIds ?? []).map((id) => byId.get(id)).filter((x): x is Item => !!x);
 
@@ -172,6 +174,7 @@ export default function TodayPage() {
 
   const tomorrowBand = fx ? bandFor(effectiveTemp(fx.tomorrow, profile.coldSensitivity)) : null;
   const dateLabel = new Date().toLocaleDateString("ko-KR", { month: "long", day: "numeric", weekday: "long" });
+  const commute = fx?.hours && !manual.enabled ? commuteBrief(fx.hours, today, prep.leaveAt) : undefined;
   const sky = manual.enabled ? (manual.rainProb >= 60 ? "비" : "맑음") : fx?.sky ?? "";
 
   return (
@@ -207,6 +210,29 @@ export default function TodayPage() {
               )}
               <WeatherArt sky={sky} className="pointer-events-none ml-auto h-20 w-20 shrink-0 md:hidden" />
             </div>
+            {commute && (
+              <div className="mt-4">
+                <dl className="grid grid-cols-3 gap-1.5 text-center">
+                  {(
+                    [
+                      ["출근", commute.go],
+                      ["점심", commute.lunch],
+                      ["퇴근", commute.back],
+                    ] as const
+                  ).map(([label, h]) => (
+                    <div key={label} className="rounded-2xl bg-white/10 px-2 py-2">
+                      <dt className="text-[12px] opacity-70 tabular-nums">
+                        {label} {h.hour}시
+                      </dt>
+                      <dd className="text-[17px] font-semibold tabular-nums">
+                        {h.temp}°{h.rain >= 50 && <span className="ml-1 text-[12px] font-normal opacity-80">☂︎{h.rain}%</span>}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+                {commute.notes.length > 0 && <p className="mt-2 text-[13px] opacity-80">{commute.notes.join(" · ")}</p>}
+              </div>
+            )}
           </div>
           <div className="relative border-t border-white/10 p-5 md:border-l md:border-t-0 lg:p-7">
             <WeatherArt sky={sky} className="pointer-events-none absolute right-4 top-4 hidden h-24 w-24 md:block" />

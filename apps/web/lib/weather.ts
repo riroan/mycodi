@@ -1,5 +1,5 @@
 "use client";
-import { sampleForecast, type Weather } from "@mycodi/engine";
+import { sampleForecast, sampleHours, type HourPoint, type Weather } from "@mycodi/engine";
 
 export interface Place {
   lat: number;
@@ -17,6 +17,8 @@ export interface Forecast {
   sky: string;
   /** 오늘부터 최대 7일 */
   days: { date: string; weather: Weather; sky: string; code?: number }[];
+  /** 오늘·내일 시간별 (예시 날씨면 최저·최고로 그린 곡선) */
+  hours?: HourPoint[];
   /** 날씨 API를 못 불러 서울 평년값으로 만든 예시 */
   mock?: boolean;
 }
@@ -24,7 +26,7 @@ export interface Forecast {
 /** 예보를 못 불러올 때 쓰는 예시 예보 (서울 평년값 + 날짜별로 정해진 흔들림) */
 export function mockForecast(today = new Date().toLocaleDateString("sv-SE")): Forecast {
   const days = sampleForecast(today).map((d) => ({ date: d.date, weather: d.weather, sky: skyFromCode(d.code), code: d.code }));
-  return { today: days[0]!.weather, tomorrow: days[1]!.weather, place: "예시 날씨(서울 평년)", sky: days[0]!.sky, days, mock: true };
+  return { today: days[0]!.weather, tomorrow: days[1]!.weather, place: "예시 날씨(서울 평년)", sky: days[0]!.sky, days, hours: sampleHours(days.slice(0, 2)), mock: true };
 }
 
 export function skyFromCode(code: number | undefined): string {
@@ -44,7 +46,7 @@ export async function fetchForecast(p: Place): Promise<Forecast> {
   const q = `${base}&forecast_days=2`;
   const [fx, air] = await Promise.all([
     fetch(
-      `https://api.open-meteo.com/v1/forecast?${base}&forecast_days=7&wind_speed_unit=ms&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,uv_index_max,relative_humidity_2m_mean,weather_code`,
+      `https://api.open-meteo.com/v1/forecast?${base}&forecast_days=7&wind_speed_unit=ms&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,uv_index_max,relative_humidity_2m_mean,weather_code&hourly=temperature_2m,precipitation_probability`,
     ).then((r) => (r.ok ? r.json() : Promise.reject(new Error("날씨 " + r.status)))),
     fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?${q}&hourly=pm10`)
       .then((r) => (r.ok ? r.json() : null))
@@ -73,7 +75,17 @@ export async function fetchForecast(p: Place): Promise<Forecast> {
     sky: skyFromCode(d.weather_code?.[i]),
     code: d.weather_code?.[i] as number | undefined,
   }));
-  return { today: day(0), tomorrow: day(1), place: p.name, sky: skyFromCode(d.weather_code?.[0]), days };
+  // 시간별: 오늘·내일 48시간. 없으면 일별 값으로 곡선을 그린다
+  const ht: string[] | undefined = fx.hourly?.time;
+  const hours: HourPoint[] = ht
+    ? ht.slice(0, 48).map((t, i) => ({
+        date: t.slice(0, 10),
+        hour: Number(t.slice(11, 13)),
+        temp: Math.round(fx.hourly.temperature_2m[i] ?? 0),
+        rain: fx.hourly.precipitation_probability?.[i] ?? 0,
+      }))
+    : sampleHours(days.slice(0, 2));
+  return { today: day(0), tomorrow: day(1), place: p.name, sky: skyFromCode(d.weather_code?.[0]), days, hours };
 }
 
 export function currentPlace(): Promise<Place> {
