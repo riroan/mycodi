@@ -6,7 +6,7 @@ import { Garment } from "./Garment";
 import { OutfitBoard, itemToPiece } from "./OutfitBoard";
 import { useToast } from "./Toast";
 import { Button } from "./ui";
-import { useCloset, useProfile, useWishProducts } from "@/lib/data";
+import { useCloset, useProfile, useRecentProducts, useWishProducts } from "@/lib/data";
 import { catalogToProduct, type Product, type SearchResult } from "@/lib/shop-types";
 import { todayStr, uid } from "@/lib/store";
 
@@ -43,7 +43,7 @@ export function Price({ p, big }: { p: Product; big?: boolean }) {
 }
 
 /** 상품 목록 한 칸 */
-export function ProductCard({ p, onOpen, wished }: { p: Product; onOpen: () => void; wished?: boolean }) {
+export function ProductCard({ p, onOpen, wished, compact }: { p: Product; onOpen: () => void; wished?: boolean; compact?: boolean }) {
   return (
     <button onClick={onOpen} className="lift block w-full min-w-0 text-left">
       <div className="relative">
@@ -57,7 +57,7 @@ export function ProductCard({ p, onOpen, wished }: { p: Product; onOpen: () => v
       {p.brand && <p className="mt-1.5 truncate text-[12px] font-semibold">{p.brand}</p>}
       <p className="line-clamp-2 text-[13px] leading-snug">{p.name}</p>
       <Price p={p} />
-      {p.rating && (
+      {p.rating && !compact && (
         <p className="text-[11px] text-mute tabular-nums">
           ★ {p.rating.toFixed(1)} · 후기 {p.reviews?.toLocaleString()}
         </p>
@@ -73,6 +73,13 @@ export function ProductDetail({ p, mock, onAdded, narrow, onOpenOther }: { p: Pr
   const [wish, setWish] = useWishProducts();
   const toast = useToast();
   const root = useRef<HTMLDivElement>(null);
+  const [, setRecent] = useRecentProducts();
+  const recentRef = useRef(setRecent);
+  recentRef.current = setRecent;
+  // 최근 본 상품. setter는 렌더마다 바뀔 수 있어 ref로 잡고, 상품이 바뀔 때만 기록한다.
+  useEffect(() => {
+    recentRef.current((r) => [p, ...r.filter((x) => x.id !== p.id)].slice(0, 12));
+  }, [p]);
   // 다른 상품으로 넘어가면 시트 맨 위로
   useEffect(() => {
     root.current?.closest(".overflow-y-auto")?.scrollTo({ top: 0 });
@@ -81,7 +88,8 @@ export function ProductDetail({ p, mock, onAdded, narrow, onOpenOther }: { p: Pr
   const item = useMemo(() => (p.catalog ? productToItem(p.catalog, "try:" + p.id, todayStr()) : undefined), [p]);
   const fits = useMemo(() => (item ? tryOn(item, closet, profile) : []), [item, closet, profile]);
   const impact = useMemo(() => (item ? impactOf(item, closet, profile) : undefined), [item, closet, profile]);
-  const pairs = useMemo(() => (p.catalog && onOpenOther ? pairWith(p.catalog, closet, profile).map((x) => ({ ...x, p: catalogToProduct(x.product) })) : []), [p, closet, profile, onOpenOther]);
+  const canPair = !!onOpenOther;
+  const pairs = useMemo(() => (p.catalog && canPair ? pairWith(p.catalog, closet, profile).map((x) => ({ ...x, p: catalogToProduct(x.product) })) : []), [p, closet, profile, canPair]);
   const size = useMemo(() => (p.catalog ? recommendSize(p.catalog, profile) : undefined), [p, profile]);
   const owned = closet.some((i) => i.source?.url === p.url && i.name === item?.name);
 

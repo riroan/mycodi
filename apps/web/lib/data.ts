@@ -44,6 +44,7 @@ export const useManualWeather = () => useStored<ManualWeather>("manualWeather", 
 export const useWishlist = () => useStored<string[]>("wishlist", []);
 /** 찜한 상품 (상품 정보를 통째로 저장해 오프라인에서도 보이게) */
 export const useWishProducts = () => useStored<Product[]>("wishProducts", []);
+export const useRecentProducts = () => useStored<Product[]>("recentProducts", []);
 
 export interface WearEntry {
   itemIds: string[];

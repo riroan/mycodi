@@ -4,7 +4,7 @@ import { budgetPlan, findGaps, impactOf, productToItem, type BudgetPick, type Ca
 import { Garment } from "@/components/Garment";
 import { ProductCard, ProductDetail, discountOf, won } from "@/components/Product";
 import { Button, Card, Chip, Empty, Page, Seg, Sheet, inputCls } from "@/components/ui";
-import { useCloset, useProfile, useWishProducts } from "@/lib/data";
+import { useCloset, useProfile, useRecentProducts, useWishProducts } from "@/lib/data";
 import { catalogToProduct, type Product, type SearchResult } from "@/lib/shop-types";
 import { useToast } from "@/components/Toast";
 import { uid } from "@/lib/store";
@@ -179,6 +179,12 @@ const CATS: { v: Category | "all"; label: string }[] = [
   { v: "bottom", label: "하의" },
   { v: "shoes", label: "신발" },
 ];
+const PRICE_BANDS = [
+  { label: "모든 가격", range: [0, Infinity] },
+  { label: "5만원 아래", range: [0, 50000] },
+  { label: "5~10만원", range: [50000, 100000] },
+  { label: "10만원 이상", range: [100000, Infinity] },
+] as const;
 const SUGGEST = ["코트", "니트", "슬랙스", "로퍼", "데님", "셔츠", "패딩", "스니커즈"];
 
 function Browse({ onOpen, wishIds }: { onOpen: (p: Product, mock: boolean) => void; wishIds: Set<string> }) {
@@ -187,14 +193,16 @@ function Browse({ onOpen, wishIds }: { onOpen: (p: Product, mock: boolean) => vo
   const [res, setRes] = useState<SearchResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [sort, setSort] = useState<"rec" | "low" | "sale">("rec");
+  const [band, setBand] = useState<0 | 1 | 2 | 3>(0);
   const seq = useRef(0);
   const list = useMemo(() => {
-    const ps = [...(res?.products ?? [])];
     const fp = (p: Product) => p.salePrice ?? p.price ?? Infinity;
+    const [lo, hi] = PRICE_BANDS[band]!.range;
+    const ps = (res?.products ?? []).filter((p) => band === 0 || (fp(p) >= lo && fp(p) < hi));
     if (sort === "low") ps.sort((a, b) => fp(a) - fp(b));
     if (sort === "sale") ps.sort((a, b) => discountOf(b) - discountOf(a));
     return ps;
-  }, [res, sort]);
+  }, [res, sort, band]);
 
   useEffect(() => {
     const id = ++seq.current;
@@ -212,8 +220,21 @@ function Browse({ onOpen, wishIds }: { onOpen: (p: Product, mock: boolean) => vo
     return () => clearTimeout(t);
   }, [q, cat]);
 
+  const [recent] = useRecentProducts();
   return (
     <>
+      {recent.length > 0 && !q && (
+        <section className="mb-5">
+          <h2 className="mb-2 text-[15px] font-bold">최근 본 상품</h2>
+          <ul className="no-scrollbar -mx-4 flex snap-x scroll-px-4 gap-2.5 overflow-x-auto px-4 lg:mx-0 lg:scroll-px-0 lg:px-0">
+            {recent.map((p) => (
+              <li key={p.id} className="w-24 shrink-0 snap-start lg:w-28">
+                <ProductCard compact p={p} wished={wishIds.has(p.id)} onOpen={() => onOpen(p, !!p.catalog)} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <div className="mb-3 flex flex-col gap-3 lg:flex-row lg:items-center">
         <div className="relative lg:w-96">
           <svg viewBox="0 0 24 24" className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-mute" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
@@ -243,14 +264,23 @@ function Browse({ onOpen, wishIds }: { onOpen: (p: Product, mock: boolean) => vo
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <p className="flex items-center gap-2 text-[12px] text-mute">
             {res.mode === "mock" && <MockBadge />}
-            상품 {res.products.length}개{res.mode === "mock" ? " · 무신사 연결 전 가상 상품" : ""}
+            상품 {list.length}개{res.mode === "mock" ? " · 무신사 연결 전 가상 상품" : ""}
           </p>
+          <div className="flex flex-wrap gap-1 text-[13px]">
+          <select value={band} onChange={(e) => setBand(Number(e.target.value) as 0 | 1 | 2 | 3)} aria-label="가격대" className="min-h-8 rounded-full bg-panel px-3 text-[13px]">
+            {PRICE_BANDS.map((b, i) => (
+              <option key={b.label} value={i}>
+                {b.label}
+              </option>
+            ))}
+          </select>
           <div className="flex gap-1 text-[13px]" role="group" aria-label="정렬">
             {([["rec", "추천순"], ["low", "낮은 가격순"], ["sale", "할인율순"]] as const).map(([v, l]) => (
               <button key={v} onClick={() => setSort(v)} aria-pressed={sort === v} className={`min-h-8 rounded-full px-2.5 ${sort === v ? "bg-ink font-semibold text-bg" : "text-mute hover:bg-panel"}`}>
                 {l}
               </button>
             ))}
+          </div>
           </div>
         </div>
       )}
@@ -260,7 +290,7 @@ function Browse({ onOpen, wishIds }: { onOpen: (p: Product, mock: boolean) => vo
             <li key={i} className="aspect-[4/5] animate-pulse rounded-2xl bg-panel" />
           ))}
         </ul>
-      ) : res && res.products.length > 0 ? (
+      ) : res && list.length > 0 ? (
         <ul className={`grid grid-cols-2 gap-x-3 gap-y-5 transition-opacity sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 ${loading ? "opacity-60" : ""}`}>
           {list.map((p) => (
             <li key={p.id} className="min-w-0">
@@ -271,7 +301,7 @@ function Browse({ onOpen, wishIds }: { onOpen: (p: Product, mock: boolean) => vo
       ) : res ? (
         <Empty
           title="맞는 상품이 없어요"
-          body="다른 말로 검색해 보세요."
+          body={res.products.length ? "이 가격대에는 없어요. 가격대를 넓혀 보세요." : "다른 말로 검색해 보세요."}
           action={
             <a href={res.searchUrl} target="_blank" rel="noreferrer" className="flex min-h-11 items-center rounded-2xl bg-ink px-4 text-[14px] font-semibold text-bg">
               무신사에서 검색
