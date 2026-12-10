@@ -1,14 +1,14 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { TPO_LABEL, mondayIndex, outfitItems, planWeek, unblockFor, weeklyPlan, type Tpo } from "@mycodi/engine";
+import { EVENT_INFO, TPO_LABEL, eventName, mondayIndex, outfitItems, planWeek, unblockFor, weeklyPlan, type Tpo } from "@mycodi/engine";
 import { ProductCard, ProductDetail, ProductImage } from "@/components/Product";
 import { catalogToProduct, type Product } from "@/lib/shop-types";
 import { OutfitBoard, itemToPiece } from "@/components/OutfitBoard";
 import { useToast } from "@/components/Toast";
 import { WeatherArt } from "@/components/WeatherArt";
 import { Button, Card, Empty, Page, Sheet } from "@/components/ui";
-import { useCloset, useOutfits, usePrefs, useProfile, useWear, useWorkoutProfile } from "@/lib/data";
+import { useCloset, useOutfits, usePrefs, useProfile, useEvents, useWear, useWorkoutProfile } from "@/lib/data";
 import { todayStr, uid, useStored } from "@/lib/store";
 import { loadForecastOnce, type Forecast } from "@/lib/weather";
 
@@ -31,6 +31,8 @@ export default function PlanPage() {
   const toast = useToast();
   const [wp] = useWorkoutProfile();
   const sessions = useMemo(() => new Map(weeklyPlan(wp).map((s) => [s.weekday, s.title])), [wp]);
+  const [events] = useEvents();
+  const eventOn = useMemo(() => new Map(events.map((e) => [e.date, e])), [events]);
   const [tpoOverride, setTpoOverride] = useStored<Record<string, Tpo>>("weekTpo", {});
   const [skip, setSkip] = useState<Record<string, number>>({});
   const [fc, setFc] = useState<Forecast | null>(null);
@@ -44,8 +46,8 @@ export default function PlanPage() {
   }, []);
 
   const days = useMemo(
-    () => (fc?.days ?? []).filter((d) => d.date >= today).slice(0, 7).map((d) => ({ ...d, tpo: tpoOverride[d.date] ?? defaultTpo(d.date, profile.mainTpos) })),
-    [fc, today, tpoOverride, profile.mainTpos],
+    () => (fc?.days ?? []).filter((d) => d.date >= today).slice(0, 7).map((d) => ({ ...d, tpo: tpoOverride[d.date] ?? (eventOn.has(d.date) ? EVENT_INFO[eventOn.get(d.date)!.kind].tpo : defaultTpo(d.date, profile.mainTpos)) })),
+    [fc, today, tpoOverride, profile.mainTpos, eventOn],
   );
   const plan = useMemo(() => (closetReady && days.length ? planWeek(closet, days, profile, skip, prefs) : []), [closet, closetReady, days, profile, skip, prefs]);
   // 코디가 안 나오는 날: 하나만 사면 해결되는 상품 (날마다 한 개)
@@ -142,6 +144,12 @@ export default function PlanPage() {
                     </div>
                   </div>
 
+                  {eventOn.has(d.date) && (
+                    <Link href="/care/routine" className="mb-2 flex min-h-9 items-center gap-2 rounded-xl bg-acbg px-3 text-[13px] font-semibold">
+                      <span aria-hidden>{EVENT_INFO[eventOn.get(d.date)!.kind].icon}</span>
+                      <span className="min-w-0 flex-1 truncate">{eventName(eventOn.get(d.date)!)}</span>
+                    </Link>
+                  )}
                   {sessions.has(mondayIndex(dt.getDay())) && (
                     <Link href="/care/workout" className="mb-2 flex min-h-9 items-center gap-2 rounded-xl bg-acbg px-3 text-[13px]">
                       <span aria-hidden>🏋️</span>

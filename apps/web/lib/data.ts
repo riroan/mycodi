@@ -21,6 +21,7 @@ import {
   type SkinDay,
   type FuelLog,
   type UserGoal,
+  type CareEvent,
   type MorningPrep,
   buildPrefs,
 } from "@mycodi/engine";
@@ -180,3 +181,4 @@ export function useCycles() {
   );
   return { log, raw, set: setRaw, mark, unmark, ready };
 }
+export const useEvents = () => useStored<CareEvent[]>("events", []);

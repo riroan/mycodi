@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useMemo } from "react";
-import { bedtimeFor, fuelTargets, latestWeight, proteinOf, cycleList, cycleText, fmtMin, mondayIndex, prepSchedule, productSupply, weeklyPlan } from "@mycodi/engine";
-import { useBodyLog, useCloset, useCycles, useFuelLog, useProfile, useMorningOn, useMorningPrep, useSkinProducts, useSleepLog, useWorkoutLog, useWorkoutProfile } from "@/lib/data";
+import { EVENT_INFO, bedtimeFor, eventName, upcomingEvents, fuelTargets, latestWeight, proteinOf, cycleList, cycleText, fmtMin, mondayIndex, prepSchedule, productSupply, weeklyPlan } from "@mycodi/engine";
+import { useBodyLog, useCloset, useCycles, useEvents, useFuelLog, useProfile, useMorningOn, useMorningPrep, useSkinProducts, useSleepLog, useWorkoutLog, useWorkoutProfile } from "@/lib/data";
 import { todayStr } from "@/lib/store";
 
 const pill = "flex min-h-10 shrink-0 items-center gap-2 rounded-full border border-line bg-card px-3.5 text-[13px] transition hover:bg-panel";
@@ -23,6 +23,9 @@ export function TodayCare({ onWorkout }: { onWorkout?: () => void }) {
   const [me] = useProfile();
   const [morningOn] = useMorningOn();
   const today = todayStr();
+  const [events] = useEvents();
+  // 일주일 안에 다가온 중요한 날 + 오늘 할 준비
+  const ev = useMemo(() => upcomingEvents(events, today).find((p) => p.dLeft <= 7 && (p.now.length > 0 || p.dLeft <= 1)), [events, today]);
   // 저녁 8시 이후엔 내일 아침 준비 기준 취침 시각
   const wake = morningOn && new Date().getHours() >= 20 ? fmtMin(prepSchedule(prep).wake) : undefined;
   const bed = wake ? bedtimeFor(wake).bed : undefined;
@@ -37,10 +40,19 @@ export function TodayCare({ onWorkout }: { onWorkout?: () => void }) {
     .map((p) => ({ p, s: productSupply(p, today) }))
     .filter((x) => x.s && x.s.state !== "ok")
     .slice(0, 2);
-  if (!workoutTodo && !due.length && !sleepMissing && !low.length && !bed && pLeft <= 0 && basket < 6) return null;
+  if (!ev && !workoutTodo && !due.length && !sleepMissing && !low.length && !bed && pLeft <= 0 && basket < 6) return null;
 
   return (
     <div className="no-scrollbar -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:flex-wrap lg:px-0" role="group" aria-label="오늘 챙길 것">
+      {ev && (
+        <Link href="/care/routine" className={`${pill} border-ac/40`}>
+          <span aria-hidden>{EVENT_INFO[ev.event.kind].icon}</span>
+          <b className="font-semibold">
+            {eventName(ev.event)} {ev.dLeft === 0 ? "오늘" : ev.dLeft === 1 ? "내일" : `D-${ev.dLeft}`}
+          </b>
+          {ev.now[0] && <span className="text-mute">{ev.now[0].label}</span>}
+        </Link>
+      )}
       {workoutTodo && (
         <button onClick={onWorkout} className={pill}>
           <span className="h-2 w-2 rounded-full bg-ac" aria-hidden />

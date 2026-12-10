@@ -3,6 +3,7 @@ import { TodayCare } from "@/components/TodayCare";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  EVENT_INFO,
   TPO_LABEL,
   bandFor,
   describeItem,
@@ -22,7 +23,7 @@ import { catalogToProduct, type Product } from "@/lib/shop-types";
 import { useToast } from "@/components/Toast";
 import { WeatherArt } from "@/components/WeatherArt";
 import { Button, Card, Chip, Field, Page, SectionTitle, Sheet, inputCls } from "@/components/ui";
-import { useCloset, useManualWeather, useOutfits, usePrefs, useProfile, useWear } from "@/lib/data";
+import { useCloset, useEvents, useManualWeather, useOutfits, usePrefs, useProfile, useWear } from "@/lib/data";
 import { RateOutfit } from "@/components/RateOutfit";
 import { ScentCard } from "@/components/ScentCard";
 import { OotdButton } from "@/components/Ootd";
@@ -62,6 +63,15 @@ export default function TodayPage() {
   const [fx, setFx] = useState<Forecast | null>(null);
   const [fxError, setFxError] = useState(false);
   const [tpo, setTpo] = useState<Tpo>(() => ([0, 6].includes(new Date().getDay()) ? "casual" : "work"));
+  // 오늘이 중요한 날이면 그 자리에 맞는 코디부터
+  const [events, , eventsReady] = useEvents();
+  const eventTpoSet = useRef(false);
+  useEffect(() => {
+    if (!eventsReady || eventTpoSet.current) return;
+    eventTpoSet.current = true;
+    const e = events.find((x) => x.date === todayStr());
+    if (e) setTpo(EVENT_INFO[e.kind].tpo);
+  }, [events, eventsReady]);
   const [ai, setAi] = useState<{ key: string; picks: AiPick[] } | null>(null);
   const [aiState, setAiState] = useState<"idle" | "loading" | "error" | "off">("idle");
   const [aiMsg, setAiMsg] = useState("");

@@ -11,6 +11,7 @@ import { CareNav } from "@/components/CareNav";
 import { useToast } from "@/components/Toast";
 import { CycleRow } from "@/components/CycleRow";
 import { MorningCard } from "@/components/Morning";
+import { EventCard } from "@/components/EventCard";
 import { Button, Card, Page, Sheet, inputCls } from "@/components/ui";
 import { useCycles } from "@/lib/data";
 import { todayStr } from "@/lib/store";
@@ -48,6 +49,7 @@ export default function RoutinePage() {
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 lg:items-start lg:gap-5">
         <div className="space-y-3 lg:space-y-5">
           <MorningCard />
+          <EventCard />
           <Card>
             <div className="mb-1 flex items-baseline justify-between gap-2">
               <h2 className="text-[17px] font-bold">챙길 때가 된 것</h2>
