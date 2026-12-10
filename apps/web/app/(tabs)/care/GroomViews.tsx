@@ -7,6 +7,9 @@ import {
   SKIN_LABEL,
   STEP_LABEL,
   STEP_ORDER,
+  beautyFor,
+  beautyToSkinProduct,
+  hairProductsFor,
   nextCut,
   recommendHair,
   skinPlan,
@@ -19,7 +22,9 @@ import {
   type Step,
   type Weather,
 } from "@mycodi/engine";
+import { BeautyList, MockNote } from "@/components/Beauty";
 import { HairArt } from "@/components/HairArt";
+import { useToast } from "@/components/Toast";
 import { Button, Card, Field, Seg, Sheet, inputCls } from "@/components/ui";
 import { useHair, useSkinProducts, useSkinType } from "@/lib/data";
 import { todayStr, uid } from "@/lib/store";
@@ -28,9 +33,11 @@ import { loadForecastOnce } from "@/lib/weather";
 function RoutineList({
   title,
   steps,
+  onPick,
 }: {
   title: string;
   steps: RoutineStep[];
+  onPick: (step: Step) => void;
 }) {
   return (
     <Card>
@@ -67,7 +74,9 @@ function RoutineList({
                 )}
               </span>
             ) : (
-              <span className="min-w-0 text-ac">추가 추천: {s.suggestion}</span>
+              <button onClick={() => onPick(s.step)} className="-my-2 min-h-10 min-w-0 text-left text-ac">
+                추가 추천: {s.suggestion} <span className="whitespace-nowrap text-[12px] font-semibold underline underline-offset-2">제품 보기</span>
+              </button>
             )}
           </li>
         ))}
@@ -81,6 +90,8 @@ export function Skin() {
   const [products, setProducts] = useSkinProducts();
   const [weather, setWeather] = useState<Weather | undefined>();
   const [adding, setAdding] = useState(false);
+  const [picking, setPicking] = useState<Step | null>(null);
+  const toast = useToast();
   const [draft, setDraft] = useState<Omit<SkinProduct, "id">>({
     name: "",
     step: "moisturizer",
@@ -138,8 +149,8 @@ export function Skin() {
       ))}
 
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 lg:gap-5">
-        <RoutineList title="아침" steps={plan.am} />
-        <RoutineList title="저녁" steps={plan.pm} />
+        <RoutineList title="아침" steps={plan.am} onPick={setPicking} />
+        <RoutineList title="저녁" steps={plan.pm} onPick={setPicking} />
       </div>
 
       <Card>
@@ -181,6 +192,27 @@ export function Skin() {
         피부 질환이 의심되는 증상(심한 염증, 오래가는 발진)은 피부과 진료를
         받으세요. 이 탭은 루틴 정리용입니다.
       </p>
+
+      <Sheet open={picking !== null} onClose={() => setPicking(null)} title={picking ? `${STEP_LABEL[picking]} 고르기` : ""}>
+        {picking && (
+          <>
+            <MockNote />
+            <p className="mb-3 text-[14px]">
+              <b>{SKIN_LABEL[skin]}</b> 피부에 맞는 것부터 보여 드려요.
+            </p>
+            <BeautyList
+              products={beautyFor(picking, skin)}
+              owned={products.map((p) => p.name)}
+              onAdd={(bp) => {
+                const sp = beautyToSkinProduct(bp, uid());
+                setProducts((ps) => [...ps, sp]);
+                setPicking(null);
+                toast(`루틴에 넣었어요: ${bp.name}`, { label: "되돌리기", run: () => setProducts((ps) => ps.filter((x) => x.id !== sp.id)) });
+              }}
+            />
+          </>
+        )}
+      </Sheet>
 
       <Sheet open={adding} onClose={() => setAdding(false)} title="제품 추가">
         <div className="space-y-3">
@@ -323,6 +355,16 @@ export function Hair() {
               오늘 잘랐음
             </Button>
           </div>
+        </Card>
+      )}
+
+      {chosen && (
+        <Card className="lg:max-w-3xl">
+          <h3 className="text-[17px] font-bold">{chosen.name} 손질 제품</h3>
+          <p className="mb-3 text-[13px] text-mute">
+            {hair.thickness === "thin" || hair.density === "low" ? "숱이 적은 편이라 볼륨 제품을 함께 넣었어요. " : ""}예시 상품이에요. 무신사 뷰티 연결 전까지 보여 주는 가상 데이터입니다.
+          </p>
+          <BeautyList products={hairProductsFor(chosen.key, hair.thickness === "thin" || hair.density === "low")} />
         </Card>
       )}
 

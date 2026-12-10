@@ -8,3 +8,4 @@ export * from "./workout";
 export * from "./sample";
 export * from "./looks";
 export * from "./catalog";
+export * from "./beauty";
