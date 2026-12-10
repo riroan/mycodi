@@ -1,6 +1,8 @@
 "use client";
 import {
   DEFAULT_PROFILE,
+  HAIR_STYLES,
+  markCycle,
   SAMPLE_SKIN_PRODUCTS,
   sampleCloset,
   seedOutfits,
@@ -13,8 +15,9 @@ import {
   type WorkoutProfile,
   type BodyLog,
   type LiftLog,
+  type CycleLog,
 } from "@mycodi/engine";
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 import type { Product } from "./shop-types";
 import { todayStr, useStored } from "./store";
 
@@ -62,6 +65,7 @@ export type SkinLog = Record<string, { am?: boolean; pm?: boolean }>;
 export const useSkinLog = () => useStored<SkinLog>("skinLog", {});
 export const useBodyLog = () => useStored<BodyLog>("bodyLog", {});
 export const useLiftLog = () => useStored<LiftLog>("liftLog", {});
+export const useCycleLog = () => useStored<CycleLog>("cycles", {});
 export const useOnboarded = () => useStored<boolean>("onboarded", false);
 
 /** 착용 기록: 날짜별 로그와 아이템의 wornDates를 함께 갱신한다. */
@@ -87,4 +91,48 @@ export function useWear() {
     [setCloset, setLog],
   );
   return { log, wear };
+}
+
+/**
+ * 관리 주기. "이발"은 헤어 화면의 마지막 이발일·스타일 주기와 같은 값을 쓴다.
+ * mark: 그 날 했다고 기록, set: 원본 로그 수정
+ */
+export function useCycles() {
+  const [raw, setRaw, ready] = useCycleLog();
+  const [hair, setHair] = useHair();
+  const style = HAIR_STYLES.find((s) => s.key === hair.styleKey);
+  const log = useMemo<CycleLog>(() => {
+    const cut = raw.haircut ?? { done: [] };
+    const done = hair.lastCutOn && !cut.done.includes(hair.lastCutOn) ? [...cut.done, hair.lastCutOn].sort() : cut.done;
+    return { ...raw, haircut: { ...cut, done, every: cut.every ?? (style ? style.cycleWeeks * 7 : undefined) } };
+  }, [raw, hair.lastCutOn, style]);
+  const mark = useCallback(
+    (key: string, date: string): (() => void) => {
+      const prev = raw[key];
+      const prevCut = hair.lastCutOn;
+      setRaw((l) => markCycle(l, key, date));
+      const cutMoved = key === "haircut" && (!prevCut || date > prevCut);
+      if (cutMoved) setHair((h) => ({ ...h, lastCutOn: date }));
+      // 되돌리기
+      return () => {
+        setRaw((l) => {
+          const n = { ...l };
+          if (prev) n[key] = prev;
+          else delete n[key];
+          return n;
+        });
+        if (cutMoved) setHair((h) => ({ ...h, lastCutOn: prevCut }));
+      };
+    },
+    [raw, setRaw, setHair, hair.lastCutOn],
+  );
+  const unmark = useCallback(
+    (key: string, date: string) => {
+      const rest = (log[key]?.done ?? []).filter((d) => d !== date);
+      setRaw((l) => ({ ...l, [key]: { ...(l[key] ?? {}), done: (l[key]?.done ?? []).filter((d) => d !== date) } }));
+      if (key === "haircut" && hair.lastCutOn === date) setHair((h) => ({ ...h, lastCutOn: rest[rest.length - 1] }));
+    },
+    [log, setRaw, setHair, hair.lastCutOn],
+  );
+  return { log, raw, set: setRaw, mark, unmark, ready };
 }

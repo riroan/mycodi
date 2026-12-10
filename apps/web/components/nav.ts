@@ -21,6 +21,7 @@ export const ICONS = {
   history: "M4 6h16v14H4zM4 10h16M9 3v4M15 3v4M8 14h2M14 14h2M8 17h2",
   body: "M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1ZM8.5 11a3.5 3.5 0 0 1 7 0M12 11l1.5-2",
   report: "M4 20V10M10 20V4M16 20v-7M22 20H2",
+  cycle: "M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4M12 8v4l3 2",
   me: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 20c1.5-4 4.5-6 8-6s6.5 2 8 6",
 };
 
@@ -51,6 +52,7 @@ export const SIDEBAR: { title: string; items: NavItem[] }[] = [
       { href: "/care/hair", label: "헤어", icon: ICONS.hair },
       { href: "/care/workout", label: "운동", icon: ICONS.workout },
       { href: "/care/body", label: "몸 기록", icon: ICONS.body },
+      { href: "/care/routine", label: "관리 주기", icon: ICONS.cycle },
     ],
   },
   {

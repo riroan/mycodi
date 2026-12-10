@@ -1,11 +1,13 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { HAIR_STYLES, WEEKDAY, bodyTrend, mondayIndex, nextCut, skinPlan, weeklyPlan, type Weather } from "@mycodi/engine";
+import { HAIR_STYLES, WEEKDAY, bodyTrend, cycleList, mondayIndex, nextCut, skinPlan, weeklyPlan, type Weather } from "@mycodi/engine";
 import { CareNav } from "@/components/CareNav";
+import { CycleRow } from "@/components/CycleRow";
+import { useToast } from "@/components/Toast";
 import { HairArt } from "@/components/HairArt";
 import { Card, Page } from "@/components/ui";
-import { useBodyLog, useHair, useProfile, useSkinLog, useSkinProducts, useSkinType, useWearLog, useWorkoutLog, useWorkoutProfile } from "@/lib/data";
+import { useBodyLog, useCycles, useHair, useProfile, useSkinLog, useSkinProducts, useSkinType, useWearLog, useWorkoutLog, useWorkoutProfile } from "@/lib/data";
 import { addDays, todayStr } from "@/lib/store";
 import { loadForecastOnce } from "@/lib/weather";
 
@@ -68,6 +70,8 @@ function WeekDots({ days, isDone, today }: { days: string[]; isDone: (d: string)
 }
 
 export default function CareHome() {
+  const cycles = useCycles();
+  const toast = useToast();
   const today = todayStr();
   const [skin] = useSkinType();
   const [products] = useSkinProducts();
@@ -220,6 +224,40 @@ export default function CareHome() {
               <p className="text-[12px] text-mute">고르면 다음 커트 시점을 알려 드려요</p>
             </Link>
           )}
+        </Card>
+
+        <Card>
+          <div className="mb-1 flex items-baseline justify-between">
+            <h2 className="text-[17px] font-bold">관리 주기</h2>
+            <Link href="/care/routine" className="text-[13px] text-mute">
+              전체 보기 →
+            </Link>
+          </div>
+          {(() => {
+            const list = cycleList(cycles.log, today);
+            const urgent = list.filter((s) => s.state === "overdue" || s.state === "due" || s.state === "soon").slice(0, 3);
+            const next = list.find((s) => s.state === "ok");
+            if (urgent.length)
+              return (
+                <ul className="divide-y divide-line">
+                  {urgent.map((s) => (
+                    <CycleRow
+                      key={s.def.key}
+                      s={s}
+                      onDone={() => toast(`${s.def.label} 기록했어요`, { label: "되돌리기", run: cycles.mark(s.def.key, today) })}
+                    />
+                  ))}
+                </ul>
+              );
+            return (
+              <Link href="/care/routine" className="mt-2 block rounded-2xl bg-panel px-3.5 py-3">
+                <p className="text-[14px] font-semibold">{next ? "지금 챙길 건 없어요" : "이발·손톱·눈썹 주기 기록하기"}</p>
+                <p className="mt-0.5 text-[12px] text-mute">
+                  {next ? `다음: ${next.def.label} · ${next.left}일 남음` : "마지막으로 한 날만 넣으면 때 되면 알려 드려요"}
+                </p>
+              </Link>
+            );
+          })()}
         </Card>
 
         <Card>
