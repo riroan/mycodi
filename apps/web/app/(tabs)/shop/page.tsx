@@ -5,9 +5,11 @@ import { Garment } from "@/components/Garment";
 import { OutfitBoard, itemToPiece } from "@/components/OutfitBoard";
 import { ProductCard, ProductDetail, discountOf, won } from "@/components/Product";
 import { Button, Card, Chip, Empty, Page, Seg, Sheet, inputCls } from "@/components/ui";
-import { useCloset, usePriceLog, useProfile, useRecentProducts, useSkinProducts, useSkinType, useWishProducts } from "@/lib/data";
+import { useCloset, usePriceLog, useProfile, useRecentProducts, useSkinProducts, useSkinType, useWishProducts, useOrders } from "@/lib/data";
 import { insightFor, priceDrop } from "@/lib/price";
 import { BeautyList } from "@/components/Beauty";
+import { OrdersPanel, isOpenOrder } from "@/components/Orders";
+import { STAGE_LABEL, deliveryStatus } from "@mycodi/engine";
 import { searchProducts } from "@/lib/shop-client";
 import { catalogToProduct, type Product, type SearchResult } from "@/lib/shop-types";
 import { useToast } from "@/components/Toast";
@@ -390,6 +392,18 @@ export default function ShopPage() {
     const id = new URLSearchParams(window.location.search).get("p");
     const c = id ? CATALOG.find((x) => x.id === id) : undefined;
     if (c) setOpen({ p: catalogToProduct(c), mock: true });
+    if (new URLSearchParams(window.location.search).get("orders")) setOrdersOpen(true);
+  }, []);
+  const [orders] = useOrders();
+  const [ordersOpen, setOrdersOpen] = useState(false);
+  const openOrders = orders.filter(isOpenOrder);
+  useEffect(() => {
+    const on = () => {
+      setOpen(null);
+      setOrdersOpen(true);
+    };
+    window.addEventListener("mycodi:orders", on);
+    return () => window.removeEventListener("mycodi:orders", on);
   }, []);
   const [priceLog] = usePriceLog();
   const today = todayStr();
@@ -445,6 +459,17 @@ export default function ShopPage() {
         </div>
       }
     >
+      {openOrders.length > 0 && (
+        <button onClick={() => setOrdersOpen(true)} className="lift mb-4 flex w-full items-center gap-3 rounded-2xl bg-panel px-4 py-3 text-left lg:max-w-xl">
+          <span className="min-w-0 flex-1">
+            <span className="block text-[15px] font-semibold">주문·배송 {openOrders.length}건</span>
+            <span className="block truncate text-[13px] text-mute">
+              {openOrders.slice(0, 2).map((o) => `${o.name} ${STAGE_LABEL[deliveryStatus(o, today).stage]}`).join(" · ")}
+            </span>
+          </span>
+          <span className="text-[13px] font-semibold text-ac">보기 →</span>
+        </button>
+      )}
       {tab === "pick" && (
         <>
           {ready && <BudgetCard closet={closet} profile={profile} onOpen={openP} wishIds={wishIds} />}
@@ -520,6 +545,10 @@ export default function ShopPage() {
             </ul>
           </>
         ))}
+
+      <Sheet open={ordersOpen} onClose={() => setOrdersOpen(false)} title="주문·배송">
+        <OrdersPanel />
+      </Sheet>
 
       <Sheet wide open={open !== null} onClose={() => setOpen(null)} title="상품 정보">
         {open && <ProductDetail key={open.p.id} p={open.p} mock={open.mock} onAdded={() => setOpen(null)} onOpenOther={(p) => setOpen({ p, mock: true })} />}

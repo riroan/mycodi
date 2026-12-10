@@ -1,13 +1,13 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { TPO_LABEL, impactOf, outfitItems, pairWith, priceInsight, productToItem, recommendSize, recordPrice, sampleStock, similarOwned, stockLabel, tryOn } from "@mycodi/engine";
+import { TPO_LABEL, impactOf, outfitItems, pairWith, priceInsight, productToItem, recommendSize, recordPrice, sampleStock, STAGE_LABEL, deliveryStatus, similarOwned, stockLabel, tryOn } from "@mycodi/engine";
 import { ItemThumb } from "./ItemThumb";
 import { Garment } from "./Garment";
 import { OutfitBoard, itemToPiece } from "./OutfitBoard";
 import { useToast } from "./Toast";
 import { Button } from "./ui";
-import { useCloset, usePriceLog, useProfile, useRecentProducts, useRestockWatch, useWishProducts } from "@/lib/data";
+import { useCloset, usePriceLog, useProfile, useRecentProducts, useRestockWatch, useWishProducts, useOrders } from "@/lib/data";
 import { historyFor, nowPrice } from "@/lib/price";
 import { PriceChart } from "@/components/PriceChart";
 import { SizeReviews } from "@/components/SizeReviews";
@@ -122,6 +122,14 @@ export function ProductDetail({ p, mock, onAdded, narrow, onOpenOther }: { p: Pr
     if (!chosen) return;
     setWatch((ws) => (watching ? ws.filter((w) => !(w.productId === p.id && w.size === chosen)) : [...ws, { productId: p.id, size: chosen, since: today, name: p.name }]));
     toast(watching ? "재입고 알림을 껐어요" : `${chosen} 사이즈가 들어오면 오늘 화면에 알려 드릴게요`);
+  }
+  const [orders, setOrders] = useOrders();
+  const order = orders.find((o) => o.productId === p.id && !o.closetOn && !o.returnedOn);
+  function placeOrder() {
+    const o = { id: uid(), productId: p.id, name: p.name, price: p.salePrice ?? p.price, size: chosen, orderedOn: today };
+    setOrders((os) => [o, ...os]);
+    setWish((w) => w.filter((x) => x.id !== p.id));
+    toast("주문을 기록했어요. 쇼핑 → 주문·배송에서 따라가요 (예시)", { label: "되돌리기", run: () => setOrders((os) => os.filter((x) => x.id !== o.id)) });
   }
   const owned = closet.some((i) => i.source?.url === p.url && i.name === item?.name);
 
@@ -309,9 +317,25 @@ export function ProductDetail({ p, mock, onAdded, narrow, onOpenOther }: { p: Pr
             </Button>
           </div>
           {p.catalog && (
-            <Button variant="ghost" className="w-full" onClick={addToCloset} disabled={owned}>
-              {owned ? "이미 옷장에 있어요" : "샀어요, 옷장에 넣기"}
-            </Button>
+            <div className="flex gap-2">
+              <Button variant="ghost" className="flex-1" onClick={addToCloset} disabled={owned}>
+                {owned ? "이미 옷장에 있어요" : "샀어요, 옷장에 넣기"}
+              </Button>
+              {order ? (
+                <Link href="/shop?orders=1" onClick={(e) => {
+                    if (location.pathname === "/shop") e.preventDefault();
+                    window.dispatchEvent(new Event("mycodi:orders"));
+                  }} className="flex min-h-12 flex-1 items-center justify-center rounded-2xl border border-line px-3 text-center text-[14px] font-semibold">
+                  {STAGE_LABEL[deliveryStatus(order, today).stage]} →
+                </Link>
+              ) : (
+                !owned && (
+                  <Button variant="ghost" className="flex-1" onClick={placeOrder}>
+                    주문했어요{chosen ? ` · ${chosen}` : ""}
+                  </Button>
+                )
+              )}
+            </div>
           )}
         </div>
       </div>

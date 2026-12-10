@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useMemo } from "react";
-import { EVENT_INFO, bedtimeFor, eventName, upcomingEvents, fuelTargets, latestWeight, proteinOf, cycleList, cycleText, fmtMin, mondayIndex, prepSchedule, productSupply, restocked, weeklyPlan } from "@mycodi/engine";
-import { useBodyLog, useCloset, useCycles, useEvents, useFuelLog, usePriceLog, useWishProducts, useRestockWatch, useHairBooking, useProfile, useMorningOn, useMorningPrep, useSkinProducts, useSleepLog, useWorkoutLog, useWorkoutProfile } from "@/lib/data";
+import { EVENT_INFO, bedtimeFor, eventName, upcomingEvents, fuelTargets, latestWeight, proteinOf, cycleList, cycleText, fmtMin, mondayIndex, prepSchedule, productSupply, restocked, orderAlerts, weeklyPlan } from "@mycodi/engine";
+import { useBodyLog, useCloset, useCycles, useEvents, useFuelLog, usePriceLog, useWishProducts, useRestockWatch, useHairBooking, useOrders, useProfile, useMorningOn, useMorningPrep, useSkinProducts, useSleepLog, useWorkoutLog, useWorkoutProfile } from "@/lib/data";
 import { todayStr } from "@/lib/store";
 import { insightFor, priceDrop } from "@/lib/price";
 
@@ -34,6 +34,8 @@ export function TodayCare({ onWorkout }: { onWorkout?: () => void }) {
   // 재입고 알림 건 사이즈가 다시 들어왔으면
   const [watch] = useRestockWatch();
   const back = useMemo(() => restocked(watch, today), [watch, today]);
+  const [orders] = useOrders();
+  const parcel = useMemo(() => orderAlerts(orders, today), [orders, today]);
   // 오늘·내일 미용실 예약
   const [booking] = useHairBooking();
   const cut = booking && (booking.date === today || booking.date === addDay(today)) ? booking : null;
@@ -53,7 +55,7 @@ export function TodayCare({ onWorkout }: { onWorkout?: () => void }) {
     .map((p) => ({ p, s: productSupply(p, today) }))
     .filter((x) => x.s && x.s.state !== "ok")
     .slice(0, 2);
-  if (!ev && !cut && !drops && !back.length && !workoutTodo && !due.length && !sleepMissing && !low.length && !bed && pLeft <= 0 && basket < 6) return null;
+  if (!ev && !cut && !parcel.length && !drops && !back.length && !workoutTodo && !due.length && !sleepMissing && !low.length && !bed && pLeft <= 0 && basket < 6) return null;
 
   return (
     <div className="no-scrollbar -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:flex-wrap lg:px-0" role="group" aria-label="오늘 챙길 것">
@@ -125,6 +127,13 @@ export function TodayCare({ onWorkout }: { onWorkout?: () => void }) {
             {cut.date === today ? "오늘" : "내일"} {cut.time}
           </b>
           <span className="text-mute">{cut.salonName}</span>
+        </Link>
+      )}
+      {parcel.length > 0 && (
+        <Link href="/shop?orders=1" className={pill}>
+          <span aria-hidden className="text-ac">▸</span>
+          {parcel[0]!.text}
+          {parcel.length > 1 && <span className="text-mute">외 {parcel.length - 1}건</span>}
         </Link>
       )}
       {back.length > 0 && (
