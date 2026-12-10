@@ -223,6 +223,7 @@ export default function MePage() {
 }
 
 const ALERTS: [string, string][] = [
+  ["mission", "오늘의 한 끗 미션"],
   ["workout", "운동하는 날"],
   ["protein", "운동 후 단백질"],
   ["event", "중요한 날 준비"],

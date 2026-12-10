@@ -61,3 +61,4 @@ export * from "./stains";
 export * from "./glasses";
 export * from "./hairday";
 export * from "./sunscreen";
+export * from "./missions";

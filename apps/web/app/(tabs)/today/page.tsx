@@ -1,5 +1,6 @@
 "use client";
 import { TodayCare } from "@/components/TodayCare";
+import { MissionCard } from "@/components/MissionCard";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -267,6 +268,7 @@ export default function TodayPage() {
       </section>
 
       <TodayCare onWorkout={() => setTpo("workout")} />
+      <MissionCard className="mb-4 lg:max-w-3xl" />
       {morning && <MorningCard compact className="mb-4 lg:max-w-3xl" />}
 
       <div className="no-scrollbar -mx-4 mb-5 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:px-0">
