@@ -10,6 +10,7 @@ import { Button } from "./ui";
 import { useCloset, usePriceLog, useProfile, useRecentProducts, useWishProducts } from "@/lib/data";
 import { historyFor, nowPrice } from "@/lib/price";
 import { PriceChart } from "@/components/PriceChart";
+import { SizeReviews } from "@/components/SizeReviews";
 import { searchProducts } from "@/lib/shop-client";
 import { catalogToProduct, type Product, type SearchResult } from "@/lib/shop-types";
 import { todayStr, uid } from "@/lib/store";
@@ -182,6 +183,8 @@ export function ProductDetail({ p, mock, onAdded, narrow, onOpenOther }: { p: Pr
             )}
           </section>
         )}
+
+        {p.catalog && <SizeReviews product={p.catalog} body={profile} pick={size?.pick || undefined} />}
 
         {dupes.length > 0 && !owned && (
           <div className="flex items-center gap-3 rounded-2xl border border-warn/40 bg-warn/5 p-3">
