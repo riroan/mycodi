@@ -19,7 +19,10 @@ export function Garment({ category, sub, colors, className }: { category: Catego
   const dark = `color-mix(in srgb, ${base} 72%, #000)`;
   // 검정·차콜처럼 어두운 옷은 더 어두운 선이 안 보이므로 밝은 쪽으로 외곽선을 그린다.
   const lum = luminance(base);
-  const line = lum < 0.12 ? `color-mix(in srgb, ${base} 55%, #9a9aa0)` : `color-mix(in srgb, ${base} 55%, #000)`;
+  // 어두운 배경(다크 모드)에서는 남색·갈색 같은 진한 색도 밝은 테두리로 띄운다
+  const lightLine = `color-mix(in srgb, ${base} 55%, #9a9aa0)`;
+  const darkLine = `color-mix(in srgb, ${base} 55%, #000)`;
+  const line = lum < 0.12 ? lightLine : lum < 0.35 ? `light-dark(${darkLine}, color-mix(in srgb, ${base} 40%, #b4b4bc))` : darkLine;
   const fill = `url(#g${uid})`;
   const body = { fill, stroke: line, strokeWidth: 1.1, strokeLinejoin: "round" as const };
   const detail = { fill: "none", stroke: line, strokeWidth: 1, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
