@@ -94,7 +94,8 @@ export default function HistoryPage() {
     const colorTotal = colorList.reduce((s, [, n]) => s + n, 0);
     // 연속 기록
     let streak = 0;
-    for (let d = today; log[d]; d = addDays(d, -1)) streak++;
+    // 오늘 아직 안 남겼으면 어제부터 센다 (하루가 끝나기 전에 끊긴 것처럼 보이지 않게)
+    for (let d = log[today] ? today : addDays(today, -1); log[d]; d = addDays(d, -1)) streak++;
     return { days: recent.length, top, idle, colorList, colorTotal, streak };
   }, [log, byId, closet, today]);
 
