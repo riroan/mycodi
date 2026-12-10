@@ -41,6 +41,7 @@ import { Button, Card, Field, Seg, Sheet, inputCls } from "@/components/ui";
 import { GlassesCard } from "@/components/GlassesCard";
 import { SunCard } from "@/components/SunCard";
 import { HairDayCard } from "@/components/HairDayCard";
+import { HairlineCard } from "@/components/HairlineCard";
 import { useHair, useProfile, useSkinProducts, useSkinType } from "@/lib/data";
 import { todayStr, uid } from "@/lib/store";
 import { loadForecastOnce } from "@/lib/weather";
@@ -636,6 +637,7 @@ export function Hair() {
         <BeardCard />
       </div>
       <GlassesCard className="lg:max-w-3xl" />
+      <HairlineCard className="lg:max-w-3xl" />
     </div>
   );
 }

@@ -64,3 +64,4 @@ export * from "./sunscreen";
 export * from "./missions";
 export * from "./wearlife";
 export * from "./carelabel";
+export * from "./hairline";
