@@ -1,8 +1,40 @@
 "use client";
-import { useState } from "react";
-import { WASH_GROUP, washLoads, type Item, type LaundryList } from "@mycodi/engine";
+import { useEffect, useState } from "react";
+import { WASH_GROUP, bestDryDays, dryingLabel, dryingScore, washLoads, type Item, type LaundryList } from "@mycodi/engine";
 import { ItemThumb } from "@/components/ItemThumb";
 import { Button } from "@/components/ui";
+import { loadForecastOnce, type Forecast } from "@/lib/weather";
+
+const DOW = "일월화수목금토";
+const dayName = (d: string, today: string) => (d === today ? "오늘" : `${DOW[new Date(d + "T00:00:00").getDay()]}요일`);
+
+/** 앞으로 며칠 빨래 말리기 좋은 날 */
+function DryingHint() {
+  const [fc, setFc] = useState<Forecast | null>(null);
+  useEffect(() => {
+    loadForecastOnce().then(setFc).catch(() => undefined);
+  }, []);
+  if (!fc) return null;
+  const today = fc.days[0]?.date ?? "";
+  // 오늘 말고 앞으로 4일 중 좋은 날, 날짜 순
+  const best = bestDryDays(fc.days.slice(1, 5)).sort((a, b) => a.date.localeCompare(b.date));
+  const now = dryingScore(fc.today);
+  return (
+    <div className="rounded-2xl border border-line px-3.5 py-3 text-[13px]">
+      <p>
+        오늘은 <b>{dryingLabel(now)}</b>
+        {best.length > 0 && (
+          <>
+            {" "}
+            · 잘 마르는 날 <b className="text-ac">{best.map((d) => dayName(d.date, today)).join(", ")}</b>
+          </>
+        )}
+      </p>
+      {best[0] && <p className="mt-0.5 text-[12px] text-mute">{dayName(best[0].date, today)}: {best[0].why}{fc.mock ? " · 예시 날씨" : ""}</p>}
+      {!best.length && now < 70 && <p className="mt-0.5 text-[12px] text-mute">며칠 동안 잘 안 말라요. 실내 건조나 건조기를 쓰세요.</p>}
+    </div>
+  );
+}
 
 /** 빨 때 된 옷을 바구니에 넣고, 바구니 옷을 '빨래 끝'으로 돌려놓는 시트 내용 */
 export function LaundryPanel({ list, onBasket, onWashed }: { list: LaundryList; onBasket: (ids: string[]) => void; onWashed: (ids: string[]) => void }) {
@@ -17,6 +49,7 @@ export function LaundryPanel({ list, onBasket, onWashed }: { list: LaundryList; 
     });
   return (
     <div className="space-y-6">
+      <DryingHint />
       <section>
         <h3 className="font-bold">빨 때 된 옷</h3>
         <p className="mb-2.5 text-[13px] text-mute">마지막으로 빤 뒤 입은 횟수 기준이에요. 바구니에 넣으면 빨 때까지 추천에서 빠져요.</p>
