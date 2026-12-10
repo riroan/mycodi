@@ -1,11 +1,14 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import {
+  CATALOG,
   LOOKS,
   MOOD_LABEL,
+  SHOP_LABEL,
   TPO_LABEL,
   completeCost,
   matchLook,
+  productToItem,
   type Category,
   type Item,
   type LookMatch,
@@ -33,6 +36,7 @@ import {
   inputCls,
 } from "@/components/ui";
 import { useCloset, useOutfits, useWear } from "@/lib/data";
+import { catalogToProduct } from "@/lib/shop-types";
 import { todayStr, uid } from "@/lib/store";
 
 const CAT_ORDER: Category[] = ["outer", "top", "bottom", "shoes"];
@@ -105,24 +109,29 @@ function OutfitCard({
 
 function Builder({
   closet,
+  products,
   initial,
   onSave,
 }: {
   closet: Item[];
+  /** 쇼핑몰 상품(무신사·예모마일). 옷장에 없어도 골라 코디를 짤 수 있다 */
+  products: Item[];
   initial?: SavedOutfit;
   onSave: (title: string, ids: string[]) => void;
 }) {
+  const all = [...closet, ...products];
+  const [src, setSrc] = useState<"closet" | "shop">(closet.length ? "closet" : "shop");
   const [sel, setSel] = useState<Partial<Record<Category, string>>>(() => {
     const s: Partial<Record<Category, string>> = {};
     for (const id of initial?.itemIds ?? []) {
-      const it = closet.find((i) => i.id === id);
+      const it = all.find((i) => i.id === id);
       if (it) s[it.category] = it.id;
     }
     return s;
   });
   const [title, setTitle] = useState(initial?.title ?? "");
   const items = CAT_ORDER.map((c) =>
-    closet.find((i) => i.id === sel[c]),
+    all.find((i) => i.id === sel[c]),
   ).filter((x): x is Item => !!x);
   const ok = !!sel.top && !!sel.bottom && !!sel.shoes;
   return (
@@ -131,7 +140,7 @@ function Builder({
         <OutfitBoard
           pieces={CAT_ORDER.filter((c) => c !== "outer" || sel.outer).map(
             (c) => {
-              const it = closet.find((i) => i.id === sel[c]);
+              const it = all.find((i) => i.id === sel[c]);
               return it
                 ? itemToPiece(it)
                 : {
@@ -159,10 +168,20 @@ function Builder({
         </p>
       </div>
       <div className="min-w-0 space-y-4">
+        <Seg
+          value={src}
+          onChange={setSrc}
+          options={[
+            { v: "closet", label: `내 옷장 ${closet.length}` },
+            { v: "shop", label: `전체 상품 ${products.length}` },
+          ]}
+        />
         {CAT_ORDER.map((c) => {
-          const list = closet.filter((i) => i.category === c);
+          const list = (src === "closet" ? closet : products).filter(
+            (i) => i.category === c,
+          );
           return (
-            <div key={c}>
+            <div key={c} role="group" aria-label={CAT_LABEL[c]}>
               <p className="mb-1.5 text-[13px] text-mute">
                 {CAT_LABEL[c]}
                 {c === "outer" && " (선택)"}
@@ -186,11 +205,18 @@ function Builder({
                     className={`shrink-0 rounded-2xl p-0.5 ${sel[c] === i.id ? "ring-2 ring-ac" : ""}`}
                   >
                     <ItemThumb item={i} className="h-20 w-16" />
+                    {src === "shop" && i.source?.price && (
+                      <span className="mt-0.5 block w-16 text-center text-[11px] text-mute tabular-nums">
+                        {i.source.price.toLocaleString()}원
+                      </span>
+                    )}
                   </button>
                 ))}
                 {list.length === 0 && (
                   <p className="py-6 text-[13px] text-mute">
-                    옷장에 {CAT_LABEL[c]}가 없습니다.
+                    {src === "closet"
+                      ? `옷장에 ${CAT_LABEL[c]}가 없습니다.`
+                      : "상품이 없습니다."}
                   </p>
                 )}
               </div>
@@ -257,7 +283,17 @@ export default function LooksPage() {
   const [renaming, setRenaming] = useState(false);
   const today = todayStr();
 
-  const byId = useMemo(() => new Map(closet.map((i) => [i.id, i])), [closet]);
+  // 쇼핑몰 상품도 옷처럼 다뤄 코디에 넣을 수 있게 한다 (id = 상품 id)
+  const products = useMemo(
+    () => CATALOG.map((p) => productToItem(p, p.id, "")),
+    [],
+  );
+  const shopById = useMemo(() => new Map(CATALOG.map((p) => [p.id, p])), []);
+  const owned = useMemo(() => new Set(closet.map((i) => i.id)), [closet]);
+  const byId = useMemo(
+    () => new Map([...products, ...closet].map((i) => [i.id, i])),
+    [products, closet],
+  );
   const mine = useMemo(
     () =>
       outfits
@@ -323,6 +359,7 @@ export default function LooksPage() {
   }
 
   const openItems = open ? outfitItems(open, byId) : [];
+  const openMissing = openItems.filter((i) => !owned.has(i.id));
 
   return (
     <Page
@@ -476,22 +513,46 @@ export default function LooksPage() {
                 <li key={i.id} className="flex items-center gap-3 py-2">
                   <ItemThumb item={i} className="h-12 w-12 shrink-0" />
                   <span className="min-w-0 flex-1 truncate">{i.name}</span>
-                  <span className="shrink-0 text-[13px] text-mute tabular-nums">
-                    {i.wornDates.length}번
-                  </span>
+                  {owned.has(i.id) ? (
+                    <span className="shrink-0 text-[13px] text-mute tabular-nums">
+                      {i.wornDates.length}번
+                    </span>
+                  ) : (
+                    <a
+                      href={catalogToProduct(shopById.get(i.id)!).url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="shrink-0 rounded-xl bg-panel px-3 py-2 text-[13px] font-semibold tabular-nums"
+                    >
+                      {i.source?.price?.toLocaleString()}원 ·{" "}
+                      {SHOP_LABEL[shopById.get(i.id)?.shop ?? "musinsa"]} ↗
+                    </a>
+                  )}
                 </li>
               ))}
             </ul>
             <div className="grid grid-cols-2 gap-2">
-              <Button
-                className="col-span-2"
-                onClick={() => (
-                  wearToday(open.itemIds, open.title),
-                  setOpen(null)
-                )}
-              >
-                오늘 이거 입기
-              </Button>
+              {openMissing.length === 0 ? (
+                <Button
+                  className="col-span-2"
+                  onClick={() => (
+                    wearToday(open.itemIds, open.title),
+                    setOpen(null)
+                  )}
+                >
+                  오늘 이거 입기
+                </Button>
+              ) : (
+                <p className="col-span-2 text-center text-[13px] text-mute">
+                  옷장에 없는 {openMissing.length}개를 채우면{" "}
+                  <b className="text-ink tabular-nums">
+                    {openMissing
+                      .reduce((s, i) => s + (i.source?.price ?? 0), 0)
+                      .toLocaleString()}
+                    원
+                  </b>
+                </p>
+              )}
               <Button
                 variant="ghost"
                 onClick={() => (setBuilding(open), setOpen(null))}
@@ -639,6 +700,7 @@ export default function LooksPage() {
           <Builder
             key={building === "new" ? "new" : building.id}
             closet={closet}
+            products={products}
             initial={building === "new" ? undefined : building}
             onSave={(t, ids) => saveOutfit(t, ids)}
           />

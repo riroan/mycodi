@@ -105,3 +105,18 @@ test("예전 버전이 넣어 둔 예시 옷·코디는 보이지 않는다", as
   await page.goto("/looks");
   await expect(page.getByRole("button", { name: /내 코디 0/ })).toBeVisible();
 });
+
+test("코디: 옷장이 비어도 전체 상품에서 골라 코디를 저장한다", async ({ page }) => {
+  const errors = collectErrors(page);
+  await prepare(page, {});
+  await page.goto("/looks");
+  await page.getByRole("button", { name: "+ 코디 만들기" }).click();
+  await expect(page.getByRole("button", { name: /^전체 상품/ })).toHaveAttribute("aria-pressed", "true");
+  for (const c of ["상의", "하의", "신발"]) await page.getByRole("group", { name: c }).getByRole("button").first().click();
+  await page.getByPlaceholder(/\+|예:/).fill("상품으로 짠 코디");
+  await page.getByRole("button", { name: "저장" }).click();
+  await page.getByRole("button", { name: /상품으로 짠 코디/ }).click();
+  await expect(page.getByText(/옷장에 없는 3개를 채우면/)).toBeVisible();
+  await expect(page.getByRole("link", { name: /원 · 무신사 ↗/ }).first()).toBeVisible();
+  expect(errors).toEqual([]);
+});

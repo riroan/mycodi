@@ -27,7 +27,7 @@ export function OrdersPanel() {
     if (!c) return;
     const prev = orders;
     const p = catalogToProduct(c);
-    const it = { ...productToItem(c, uid(), new Date().toISOString()), source: { price: o.price, mall: "musinsa", url: p.url } };
+    const it = { ...productToItem(c, uid(), new Date().toISOString()), source: { price: o.price, mall: c.shop ?? "musinsa", url: p.url } };
     setCloset((cl) => [it, ...cl]);
     update(o.id, { closetOn: today });
     toast("옷장에 넣었어요", {

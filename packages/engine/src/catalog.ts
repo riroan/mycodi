@@ -31,8 +31,11 @@ export interface CatalogProduct {
   /** 쇼핑몰 대표 사진 주소 */
   image?: string;
   /** 실제 판매처 (없으면 지어낸 예시) */
-  shop?: "musinsa";
+  shop?: Shop;
 }
+
+export type Shop = "musinsa" | "yemomile";
+export const SHOP_LABEL: Record<Shop, string> = { musinsa: "무신사", yemomile: "예모마일" };
 
 /** 실제 상품. 앱 데이터(JSON)에서 loadAppData로 채운다 */
 export const CATALOG: CatalogProduct[] = [];
@@ -107,7 +110,7 @@ export function productToItem(p: CatalogProduct, id: string, createdAt: string):
     image: p.image,
     wornDates: [],
     createdAt,
-    source: { price: p.salePrice ?? p.price, mall: "musinsa" },
+    source: { price: p.salePrice ?? p.price, mall: p.shop ?? "musinsa" },
   };
 }
 

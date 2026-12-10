@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { TPO_LABEL, impactOf, outfitItems, pairWith, priceInsight, productToItem, recommendSize, recordPrice, ownershipCost, STAGE_LABEL, deliveryStatus, similarOwned, tryOn } from "@mycodi/engine";
+import { SHOP_LABEL, TPO_LABEL, impactOf, outfitItems, pairWith, priceInsight, productToItem, recommendSize, recordPrice, ownershipCost, STAGE_LABEL, deliveryStatus, similarOwned, tryOn } from "@mycodi/engine";
 import { ItemThumb } from "./ItemThumb";
 import { Garment } from "./Garment";
 import { RemoteImg } from "./RemoteImg";
@@ -62,7 +62,7 @@ export function ProductCard({ p, onOpen, wished, compact }: { p: Product; onOpen
       {p.brand && <p className="mt-1.5 truncate text-[12px] font-semibold">{p.brand}</p>}
       <p className="line-clamp-2 text-[13px] leading-snug">{p.name}</p>
       <Price p={p} />
-      {p.rating && !compact && (
+      {!!p.rating && !compact && (
         <p className="text-[11px] text-mute tabular-nums">
           ★ {p.rating.toFixed(1)} · 후기 {p.reviews?.toLocaleString()}
         </p>
@@ -132,7 +132,7 @@ export function ProductDetail({ p, mock, onAdded, narrow, onOpenOther }: { p: Pr
 
   function addToCloset() {
     if (!p.catalog) return;
-    const it = { ...productToItem(p.catalog, uid(), new Date().toISOString()), source: { price: p.salePrice ?? p.price, mall: "musinsa", url: p.url } };
+    const it = { ...productToItem(p.catalog, uid(), new Date().toISOString()), source: { price: p.salePrice ?? p.price, mall: p.catalog.shop ?? "musinsa", url: p.url } };
     setCloset((c) => [it, ...c]);
     setWish((w) => w.filter((x) => x.id !== p.id));
     toast("옷장에 넣었어요", { label: "되돌리기", run: () => setCloset((c) => c.filter((i) => i.id !== it.id)) });
@@ -152,7 +152,7 @@ export function ProductDetail({ p, mock, onAdded, narrow, onOpenOther }: { p: Pr
           <div className="mt-1.5">
             <Price p={p} big />
           </div>
-          {p.rating && (
+          {!!p.rating && (
             <p className="mt-1 text-[13px] text-mute tabular-nums">
               ★ {p.rating.toFixed(1)} · 후기 {p.reviews?.toLocaleString()}개
             </p>
@@ -304,7 +304,7 @@ export function ProductDetail({ p, mock, onAdded, narrow, onOpenOther }: { p: Pr
           )}
           <div className="flex gap-2">
             <a href={p.url} target="_blank" rel="noreferrer" className="flex min-h-12 flex-1 items-center justify-center rounded-2xl bg-ink text-[15px] font-semibold text-bg">
-              무신사에서 보기
+              {SHOP_LABEL[p.catalog?.shop ?? "musinsa"]}에서 보기
             </a>
             <Button variant="ghost" onClick={toggleWish} aria-pressed={wished} className={wished ? "text-sale" : ""}>
               {wished ? "♥ 찜함" : "♡ 찜"}
