@@ -23,3 +23,4 @@ export * from "./trip";
 export * from "./prefs";
 export * from "./beard";
 export * from "./season";
+export * from "./stretch";

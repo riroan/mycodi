@@ -33,6 +33,7 @@ const ACTIONS: Entry[] = [
   { key: "a-sleep", label: "수면 기록하기", href: "/care/sleep", icon: ICONS.sleep, words: "잠" },
   { key: "a-weight", label: "몸무게 기록하기", href: "/care/body", icon: ICONS.body, words: "체중 허리 단백질 물" },
   { key: "a-lift", label: "운동 세트 기록", href: "/care/workout", icon: ICONS.workout, words: "헬스 벤치 스쿼트" },
+  { key: "a-stretch", label: "스트레칭 하기", href: "/care/workout", icon: ICONS.workout, words: "몸풀기 쿨다운 정리운동" },
   { key: "a-wear", label: "오늘 입은 옷 기록", href: "/today", icon: ICONS.today, words: "착용 코디" },
   { key: "a-add", label: "옷 추가하기", href: "/closet?add=1", icon: ICONS.closet, words: "등록" },
   { key: "a-trip", label: "여행 짐 싸기", href: "/trip", icon: ICONS.plan, words: "출장 캐리어 패킹" },
