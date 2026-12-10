@@ -183,22 +183,30 @@ const PRICE_BANDS = [
 ] as const;
 const SUGGEST = ["코트", "니트", "슬랙스", "로퍼", "데님", "셔츠", "패딩", "스니커즈"];
 
-function Browse({ onOpen, wishIds }: { onOpen: (p: Product, mock: boolean) => void; wishIds: Set<string> }) {
+function Browse({ onOpen, wishIds, closet, profile }: { onOpen: (p: Product, mock: boolean) => void; wishIds: Set<string>; closet: Item[]; profile: Profile }) {
   const [q, setQ] = useState("");
   const [cat, setCat] = useState<Category | "all">("outer");
   const [res, setRes] = useState<SearchResult | null>(null);
   const [loading, setLoading] = useState(false);
-  const [sort, setSort] = useState<"rec" | "low" | "sale">("rec");
+  const [sort, setSort] = useState<"rec" | "fit" | "low" | "sale">("rec");
   const [band, setBand] = useState<0 | 1 | 2 | 3>(0);
   const seq = useRef(0);
+  // 옷장 궁합: 더하면 늘어나는 조합 수 (궁합순을 고를 때만 계산)
+  const fit = useMemo(() => {
+    const m = new Map<string, number>();
+    if (sort !== "fit") return m;
+    for (const p of res?.products ?? []) if (p.catalog) m.set(p.id, impactOf(productToItem(p.catalog, "f:" + p.id, ""), closet, profile).combosAdded);
+    return m;
+  }, [sort, res, closet, profile]);
   const list = useMemo(() => {
     const fp = (p: Product) => p.salePrice ?? p.price ?? Infinity;
     const [lo, hi] = PRICE_BANDS[band]!.range;
     const ps = (res?.products ?? []).filter((p) => band === 0 || (fp(p) >= lo && fp(p) < hi));
     if (sort === "low") ps.sort((a, b) => fp(a) - fp(b));
     if (sort === "sale") ps.sort((a, b) => discountOf(b) - discountOf(a));
+    if (sort === "fit") ps.sort((a, b) => (fit.get(b.id) ?? -1) - (fit.get(a.id) ?? -1));
     return ps;
-  }, [res, sort, band]);
+  }, [res, sort, band, fit]);
 
   useEffect(() => {
     const id = ++seq.current;
@@ -275,7 +283,7 @@ function Browse({ onOpen, wishIds }: { onOpen: (p: Product, mock: boolean) => vo
             ))}
           </select>
           <div className="flex gap-1 text-[13px]" role="group" aria-label="정렬">
-            {([["rec", "추천순"], ["low", "낮은 가격순"], ["sale", "할인율순"]] as const).map(([v, l]) => (
+            {([["rec", "추천순"], ["fit", "옷장 궁합순"], ["low", "낮은 가격순"], ["sale", "할인율순"]] as const).map(([v, l]) => (
               <button key={v} onClick={() => setSort(v)} aria-pressed={sort === v} className={`min-h-8 rounded-full px-2.5 ${sort === v ? "bg-ink font-semibold text-bg" : "text-mute hover:bg-panel"}`}>
                 {l}
               </button>
@@ -295,6 +303,7 @@ function Browse({ onOpen, wishIds }: { onOpen: (p: Product, mock: boolean) => vo
           {list.map((p) => (
             <li key={p.id} className="min-w-0">
               <ProductCard p={p} wished={wishIds.has(p.id)} onOpen={() => onOpen(p, res.mode === "mock")} />
+              {sort === "fit" && fit.has(p.id) && <p className="mt-0.5 text-[12px] font-semibold tabular-nums text-ac">조합 +{fit.get(p.id)}</p>}
             </li>
           ))}
         </ul>
@@ -381,7 +390,7 @@ export default function ShopPage() {
         </>
       )}
 
-      {tab === "browse" && <Browse onOpen={openP} wishIds={wishIds} />}
+      {tab === "browse" && <Browse onOpen={openP} wishIds={wishIds} closet={closet} profile={profile} />}
 
       {tab === "wish" &&
         (wish.length === 0 ? (
