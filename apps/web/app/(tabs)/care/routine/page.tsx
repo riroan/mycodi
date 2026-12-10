@@ -75,10 +75,10 @@ export default function RoutinePage() {
                       <span className="block truncate text-[15px]">{s.def.label}</span>
                       <span className="text-[12px] text-mute">{s.every}일마다</span>
                     </button>
-                    <button onClick={() => setEdit(s.def.key)} className="min-h-11 rounded-2xl bg-panel px-3 text-[13px]">
+                    <button onClick={() => setEdit(s.def.key)} className="min-h-11 rounded-2xl px-2.5 text-[13px] text-mute hover:text-ink">
                       날짜 넣기
                     </button>
-                    <button onClick={() => done(s.def.key, s.def.label)} className="min-h-11 rounded-2xl bg-ink px-3 text-[13px] font-semibold text-bg">
+                    <button onClick={() => done(s.def.key, s.def.label)} className="min-h-11 rounded-2xl bg-panel px-3 text-[13px] font-semibold transition hover:bg-line/60">
                       오늘 했어요
                     </button>
                   </li>
