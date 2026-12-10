@@ -81,6 +81,8 @@ export const useSkinLog = () => useStored<SkinLog>("skinLog", {});
 export const useBodyLog = () => useStored<BodyLog>("bodyLog", {});
 /** 오늘 화면에서 끈 알림 종류 */
 export const useTodayAlertsOff = () => useStored<string[]>("todayAlertsOff", []);
+/** 한 달 옷값 예산 (원). 0이면 안 정함 */
+export const useShopBudget = () => useStored<number>("shopBudget", 0);
 export const useOrders = () => useStored<Order[]>("orders", []);
 export const useStepLog = () => useStored<StepLog>("stepLog", {});
 export const useLiftLog = () => useStored<LiftLog>("liftLog", {});

@@ -12,6 +12,7 @@ import { historyFor, nowPrice } from "@/lib/price";
 import { PriceChart } from "@/components/PriceChart";
 import { SizeReviews } from "@/components/SizeReviews";
 import { BenefitBox } from "@/components/BenefitBox";
+import { useMonthBudget } from "@/components/BudgetBar";
 import { searchProducts } from "@/lib/shop-client";
 import { catalogToProduct, type Product, type SearchResult } from "@/lib/shop-types";
 import { todayStr, uid } from "@/lib/store";
@@ -126,6 +127,8 @@ export function ProductDetail({ p, mock, onAdded, narrow, onOpenOther }: { p: Pr
     toast(watching ? "재입고 알림을 껐어요" : `${chosen} 사이즈가 들어오면 오늘 화면에 알려 드릴게요`);
   }
   const [orders, setOrders] = useOrders();
+  const mb = useMonthBudget();
+  const overBy = mb.budget > 0 && nowPrice(p) ? mb.spend.total + nowPrice(p)! - mb.budget : 0;
   const order = orders.find((o) => o.productId === p.id && !o.closetOn && !o.returnedOn);
   function placeOrder() {
     const o = { id: uid(), productId: p.id, name: p.name, price: p.salePrice ?? p.price, size: chosen, orderedOn: today };
@@ -337,6 +340,11 @@ export function ProductDetail({ p, mock, onAdded, narrow, onOpenOther }: { p: Pr
         )}
 
         <div className="space-y-2">
+          {mb.budget > 0 && nowPrice(p) && (
+            <p className={`text-[13px] tabular-nums ${overBy > 0 ? "font-semibold text-warn" : "text-mute"}`}>
+              {overBy > 0 ? `사면 이번 달 예산을 ${won(overBy)} 넘어요` : `사도 이번 달 예산 ${won(-overBy)} 남아요`}
+            </p>
+          )}
           <div className="flex gap-2">
             <a href={p.url} target="_blank" rel="noreferrer" className="flex min-h-12 flex-1 items-center justify-center rounded-2xl bg-ink text-[15px] font-semibold text-bg">
               무신사에서 보기

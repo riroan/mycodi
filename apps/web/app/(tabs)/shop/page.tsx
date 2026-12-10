@@ -10,6 +10,7 @@ import { insightFor, priceDrop } from "@/lib/price";
 import { BeautyList } from "@/components/Beauty";
 import { OrdersPanel, isOpenOrder } from "@/components/Orders";
 import { SalesCard } from "@/components/SalesCard";
+import { BudgetBar } from "@/components/BudgetBar";
 import { STAGE_LABEL, deliveryStatus } from "@mycodi/engine";
 import { searchProducts } from "@/lib/shop-client";
 import { catalogToProduct, type Product, type SearchResult } from "@/lib/shop-types";
@@ -460,6 +461,7 @@ export default function ShopPage() {
         </div>
       }
     >
+      <BudgetBar className="mb-3 lg:max-w-xl" />
       {openOrders.length > 0 && (
         <button onClick={() => setOrdersOpen(true)} className="lift mb-4 flex w-full items-center gap-3 rounded-2xl bg-panel px-4 py-3 text-left lg:max-w-xl">
           <span className="min-w-0 flex-1">
