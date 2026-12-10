@@ -64,9 +64,9 @@ function PriceLine({ p }: { p: BeautyProduct }) {
 }
 
 /** 예시 그루밍 제품 목록. onAdd가 있으면 "내 제품에 추가" 버튼을 보인다. */
-export function BeautyList({ products, onAdd, owned = [] }: { products: BeautyProduct[]; onAdd?: (p: BeautyProduct) => void; owned?: string[] }) {
+export function BeautyList({ products, onAdd, owned = [], grid }: { products: BeautyProduct[]; onAdd?: (p: BeautyProduct) => void; owned?: string[]; grid?: boolean }) {
   return (
-    <ul className="space-y-2.5">
+    <ul className={grid ? "grid grid-cols-1 gap-2.5 md:grid-cols-2 xl:grid-cols-3" : "space-y-2.5"}>
       {products.map((p) => {
         const has = owned.includes(`${p.brand} ${p.name}`);
         return (

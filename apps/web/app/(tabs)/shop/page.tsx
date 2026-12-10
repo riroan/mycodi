@@ -1,11 +1,12 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { TPO_LABEL, budgetPlan, findGaps, impactOf, outfitItems, previewWith, productToItem, type BudgetPick, type Category, type Gap, type Item, type Profile } from "@mycodi/engine";
+import { STEP_LABEL, TPO_LABEL, beautyFor, beautyToSkinProduct, budgetPlan, skinPlan, type Step, findGaps, impactOf, outfitItems, previewWith, productToItem, type BudgetPick, type Category, type Gap, type Item, type Profile } from "@mycodi/engine";
 import { Garment } from "@/components/Garment";
 import { OutfitBoard, itemToPiece } from "@/components/OutfitBoard";
 import { ProductCard, ProductDetail, discountOf, won } from "@/components/Product";
 import { Button, Card, Chip, Empty, Page, Seg, Sheet, inputCls } from "@/components/ui";
-import { useCloset, useProfile, useRecentProducts, useWishProducts } from "@/lib/data";
+import { useCloset, useProfile, useRecentProducts, useSkinProducts, useSkinType, useWishProducts } from "@/lib/data";
+import { BeautyList } from "@/components/Beauty";
 import { searchProducts } from "@/lib/shop-client";
 import { catalogToProduct, type Product, type SearchResult } from "@/lib/shop-types";
 import { useToast } from "@/components/Toast";
@@ -165,6 +166,47 @@ function BudgetCard({ closet, profile, onOpen, wishIds }: { closet: Item[]; prof
         </div>
       ))}
     </Card>
+  );
+}
+
+/** 피부 루틴에서 빠진 단계와, 그 단계에 맞는 예시 제품 */
+function GroomGaps() {
+  const [skin] = useSkinType();
+  const [products, setProducts, ready] = useSkinProducts();
+  const toast = useToast();
+  const [step, setStep] = useState<Step | null>(null);
+  const missing = useMemo(() => {
+    if (!ready) return [];
+    const plan = skinPlan(skin, products);
+    return [...new Set([...plan.am, ...plan.pm].filter((s) => !s.product).map((s) => s.step))];
+  }, [skin, products, ready]);
+  const cur = step && missing.includes(step) ? step : missing[0];
+  if (!cur) return null;
+  return (
+    <section className="mt-8">
+      <h2 className="mb-1 text-[18px] font-bold">그루밍에서 빠진 것</h2>
+      <p className="mb-3 text-[14px] text-mute">피부 루틴에 비어 있는 단계예요. 넣으면 관리 탭 루틴에 바로 들어가요.</p>
+      <div className="mb-3 flex flex-wrap gap-2">
+        {missing.map((m) => (
+          <Chip key={m} on={m === cur} onClick={() => setStep(m)}>
+            {STEP_LABEL[m]}
+          </Chip>
+        ))}
+      </div>
+      <div>
+        <BeautyList
+          grid
+          products={beautyFor(cur, skin).slice(0, 3)}
+          owned={products.map((p) => p.name)}
+          onAdd={(bp) => {
+            const sp = beautyToSkinProduct(bp, uid());
+            setProducts((ps) => [...ps, sp]);
+            toast(`루틴에 넣었어요: ${bp.name}`, { label: "되돌리기", run: () => setProducts((ps) => ps.filter((x) => x.id !== sp.id)) });
+          }}
+        />
+      </div>
+      <p className="mt-2 text-[11px] text-mute">예시 상품 · 무신사 뷰티 연결 전 가상 데이터</p>
+    </section>
   );
 }
 
@@ -389,6 +431,8 @@ export default function ShopPage() {
           )}
         </>
       )}
+
+      {tab === "pick" && <GroomGaps />}
 
       {tab === "browse" && <Browse onOpen={openP} wishIds={wishIds} closet={closet} profile={profile} />}
 
