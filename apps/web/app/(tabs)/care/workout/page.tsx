@@ -22,6 +22,7 @@ import { ProductCard, ProductDetail } from "@/components/Product";
 import { catalogToProduct, type Product } from "@/lib/shop-types";
 import { CareNav } from "@/components/CareNav";
 import { Button, Card, Page, Seg, Sheet } from "@/components/ui";
+import { ConsistencyGrid } from "@/components/ConsistencyGrid";
 import { useCloset, useLiftLog, useWorkoutLog, useWorkoutProfile } from "@/lib/data";
 import { LiftSheet } from "@/components/LiftSheet";
 import { RestTimer, type Rest } from "@/components/RestTimer";
@@ -120,17 +121,6 @@ export default function WorkoutPage() {
     }
   }
 
-  // 최근 4주 동안 주별 완료 수
-  const recent = useMemo(() => {
-    const out: number[] = [];
-    for (let w = 3; w >= 0; w--) {
-      const ref = new Date();
-      ref.setDate(ref.getDate() - w * 7);
-      out.push(thisWeek(ref).filter((d) => log.done[d]).length);
-    }
-    return out;
-  }, [log]);
-
   function toggle(date: string, title: string) {
     setLog((l) => {
       const done = { ...l.done };
@@ -173,29 +163,7 @@ export default function WorkoutPage() {
                 {weekStats.volume > 0 && ` · 볼륨 ${weekStats.volume.toLocaleString()}kg`}
               </p>
             )}
-            <div
-              className="mt-3 flex items-end gap-1.5"
-              aria-label="최근 4주 완료 횟수"
-            >
-              {recent.map((n, i) => (
-                <div
-                  key={i}
-                  className="flex flex-1 flex-col items-center gap-1"
-                >
-                  <div className="flex h-12 w-full items-end rounded-lg bg-panel">
-                    <div
-                      className={`w-full rounded-lg ${i === 3 ? "bg-ac" : "bg-ink/30"}`}
-                      style={{
-                        height: `${Math.min(100, (n / wp.daysPerWeek) * 100)}%`,
-                      }}
-                    />
-                  </div>
-                  <span className="text-[11px] text-mute">
-                    {i === 3 ? "이번 주" : `${3 - i}주 전`}
-                  </span>
-                </div>
-              ))}
-            </div>
+            <ConsistencyGrid done={log.done} today={today} perWeek={wp.daysPerWeek} />
           </Card>
 
           <ul className="mb-3 grid grid-cols-7 gap-1 lg:mb-0 lg:grid-cols-1 lg:gap-2">
