@@ -13,6 +13,7 @@ import {
 } from "@/components/ui";
 import { useCloset, useProfile } from "@/lib/data";
 import { ToneCard } from "@/components/ToneCard";
+import { FitCard } from "@/components/FitCard";
 import { exportAll, importAll, todayStr } from "@/lib/store";
 import { useToast } from "@/components/Toast";
 
@@ -79,8 +80,9 @@ export default function MePage() {
         </Link>
       }
     >
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 lg:items-start lg:gap-5">
-        <Card className="space-y-3 lg:row-span-3">
+      {/* 데스크톱: 카드 높이가 제각각이라 그리드 대신 두 단 흐름으로 */}
+      <div className="grid grid-cols-1 gap-3 lg:block lg:columns-2 lg:gap-5 lg:[&>*]:mb-5 [&>*]:break-inside-avoid">
+        <Card className="space-y-3">
           <div className="grid grid-cols-2 gap-2">
             <Field label="키 (cm)">
               <input
@@ -150,6 +152,7 @@ export default function MePage() {
         </Card>
 
         <ToneCard />
+        <FitCard />
 
         <Card>
           <h2 className="font-bold">아이폰 홈 화면에 설치</h2>

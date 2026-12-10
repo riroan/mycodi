@@ -31,3 +31,4 @@ export * from "./laundry";
 export * from "./recovery";
 export * from "./morning";
 export * from "./tone";
+export * from "./fit";
