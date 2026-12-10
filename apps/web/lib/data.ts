@@ -66,6 +66,13 @@ export const useSkinLog = () => useStored<SkinLog>("skinLog", {});
 export const useBodyLog = () => useStored<BodyLog>("bodyLog", {});
 export const useLiftLog = () => useStored<LiftLog>("liftLog", {});
 export const useCycleLog = () => useStored<CycleLog>("cycles", {});
+export interface BodyPhoto {
+  id: string;
+  date: string;
+  /** data URL (JPEG) */
+  src: string;
+}
+export const useBodyPhotos = () => useStored<BodyPhoto[]>("bodyPhotos", []);
 export const useOnboarded = () => useStored<boolean>("onboarded", false);
 
 /** 착용 기록: 날짜별 로그와 아이템의 wornDates를 함께 갱신한다. */

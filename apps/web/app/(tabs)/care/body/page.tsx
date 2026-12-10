@@ -4,6 +4,7 @@ import { GOAL_LABEL, bmiLabel, bodyTrend, type BodyEntry } from "@mycodi/engine"
 import { CareNav } from "@/components/CareNav";
 import { useToast } from "@/components/Toast";
 import { TrendChart } from "@/components/TrendChart";
+import { ProgressPhotos } from "@/components/ProgressPhotos";
 import { Button, Card, Empty, Field, Page, Seg, inputCls } from "@/components/ui";
 import { useBodyLog, useProfile, useWorkoutProfile } from "@/lib/data";
 import { addDays, todayStr } from "@/lib/store";
@@ -170,6 +171,8 @@ export default function BodyPage() {
             <Empty title="아직 기록이 없어요" body={`${range ? `최근 ${range}일 동안 ` : ""}${metric === "weight" ? "몸무게" : "허리둘레"} 기록이 없어요. 위에서 오늘 것부터 넣어 보세요.`} />
           )}
         </Card>
+
+        <ProgressPhotos body={log} />
 
         {entries.length > 0 && (
           <Card className="lg:col-span-2">
