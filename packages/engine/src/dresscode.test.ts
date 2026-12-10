@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { dressCodeLooks, guessDressCode } from "./dresscode";
-import { sampleCloset } from "./sample";
-import { DEFAULT_PROFILE } from "./prefs";
+import { DEFAULT_PROFILE, sampleCloset } from "./sample";
 
 const w = { tMin: 8, tMax: 15, rainProb: 0 };
 
