@@ -105,7 +105,16 @@ export default function CareHome() {
       return { done };
     });
 
-  const tasks = [!!t.am, !!t.pm, ...(session ? [workoutDone] : []), !!wear[today]];
+  const dueCycles = cycleList(cycles.log, today).filter((c) => c.state === "overdue" || c.state === "due");
+  const todo: { label: string; done: boolean }[] = [
+    { label: "아침 스킨케어", done: !!t.am },
+    { label: "저녁 스킨케어", done: !!t.pm },
+    ...(session ? [{ label: session.title, done: workoutDone }] : []),
+    { label: "착용 기록", done: !!wear[today] },
+    ...(Object.keys(sleep).length ? [{ label: "수면 기록", done: !!sleep[today] }] : []),
+    ...dueCycles.map((c) => ({ label: c.def.label, done: false })),
+  ];
+  const tasks = todo.map((x) => x.done);
   const doneCount = tasks.filter(Boolean).length;
 
   let skinStreak = 0;
@@ -131,15 +140,21 @@ export default function CareHome() {
               {doneCount === tasks.length ? "오늘 할 일을 모두 끝냈어요" : `오늘 할 일 ${tasks.length - doneCount}개 남았어요`}
             </p>
             {skinStreak > 1 && <p className="mt-0.5 text-[13px] text-ac">스킨케어 {skinStreak}일 연속</p>}
+            {doneCount < tasks.length && (
+              <p className="mt-1 truncate text-[13px] text-mute">
+                남은 것: {todo.filter((x) => !x.done).map((x) => x.label).join(" · ")}
+              </p>
+            )}
           </div>
           <Link
             href="/report"
-            className="ml-auto flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-panel px-3.5 text-[13px] font-medium transition hover:bg-line/60"
+            aria-label="주간 리포트"
+            className="ml-auto flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 self-start rounded-full bg-panel text-[13px] font-medium transition hover:bg-line/60 sm:self-center sm:px-3.5"
           >
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden>
               <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
             </svg>
-            <span className="hidden sm:inline">주간 </span>리포트
+            <span className="hidden sm:inline">주간 리포트</span>
           </Link>
         </Card>
 
