@@ -6,6 +6,7 @@ import { Garment } from "@/components/Garment";
 import { ItemThumb } from "@/components/ItemThumb";
 import { OutfitBoard, itemToPiece } from "@/components/OutfitBoard";
 import { RateOutfit } from "@/components/RateOutfit";
+import { OotdPanel } from "@/components/Ootd";
 import { useToast } from "@/components/Toast";
 import {
   Button,
@@ -15,7 +16,7 @@ import {
   SectionTitle,
   Sheet,
 } from "@/components/ui";
-import { useCloset, useOutfits, useWear, type WearEntry } from "@/lib/data";
+import { useCloset, useOotd, useOutfits, useWear, type WearEntry } from "@/lib/data";
 import { addDays, todayStr } from "@/lib/store";
 
 const DOW = ["월", "화", "수", "목", "금", "토", "일"];
@@ -48,6 +49,7 @@ export default function HistoryPage() {
   const now = new Date();
   const [ym, setYm] = useState({ y: now.getFullYear(), m: now.getMonth() });
   const [sel, setSel] = useState(today);
+  const [ootd] = useOotd();
   const [picking, setPicking] = useState(false);
 
   const byId = useMemo(() => new Map(closet.map((i) => [i.id, i])), [closet]);
@@ -179,11 +181,14 @@ export default function HistoryPage() {
                   aria-pressed={on}
                 >
                   <span
-                    className={`absolute left-1.5 top-1 text-[11px] font-semibold tabular-nums ${d === today ? "rounded-full bg-ac px-1.5 text-white" : ""}`}
+                    className={`absolute left-1.5 top-1 z-10 text-[11px] font-semibold tabular-nums ${ootd[d] && d !== today ? "rounded-full bg-black/45 px-1.5 text-white" : ""} ${d === today ? "rounded-full bg-ac px-1.5 text-white" : ""}`}
                   >
                     {Number(d.slice(8))}
                   </span>
-                  {hero &&
+                  {ootd[d] ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={ootd[d]} alt="" className="absolute inset-0 h-full w-full object-cover" />
+                  ) : hero &&
                     (hero.image ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
@@ -240,6 +245,7 @@ export default function HistoryPage() {
                   {selItems.map((i) => i.name).join(" · ")}
                 </p>
                 <RateOutfit date={sel} className="mt-3" />
+                <OotdPanel date={sel} className="mt-3" />
                 <div className="mt-3 flex gap-2">
                   <Button
                     variant="ghost"

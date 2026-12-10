@@ -25,6 +25,7 @@ import { Button, Card, Chip, Field, Page, SectionTitle, Sheet, inputCls } from "
 import { useCloset, useManualWeather, useOutfits, usePrefs, useProfile, useWear } from "@/lib/data";
 import { RateOutfit } from "@/components/RateOutfit";
 import { ScentCard } from "@/components/ScentCard";
+import { OotdButton } from "@/components/Ootd";
 import { MorningCard, useMorningWindow } from "@/components/Morning";
 import { addDays, todayStr, uid } from "@/lib/store";
 import { loadForecastOnce, type Forecast } from "@/lib/weather";
@@ -251,6 +252,7 @@ export default function TodayPage() {
             <p className="truncate text-[17px] font-bold">{todayEntry?.title ?? "기록됨"}</p>
             <p className="truncate text-[13px] text-mute">{todayItems.map((i) => i.name).join(" · ")}</p>
             <RateOutfit date={today} className="mt-2" />
+            <OotdButton date={today} className="mt-1" />
           </div>
           <Button variant="ghost" onClick={() => wearPick(todayEntry!.itemIds, todayEntry!.title ?? "")} className="shrink-0">
             취소

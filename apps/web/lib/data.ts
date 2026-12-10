@@ -81,6 +81,8 @@ export const useMorningPrep = () => useStored<MorningPrep>("morningPrep", DEFAUL
 export const useMorningOn = () => useStored<boolean>("morningOn", false);
 /** 날짜 → 끝낸 단계 id */
 export const usePrepLog = () => useStored<Record<string, string[]>>("prepLog", {});
+/** 날짜 → 그날 착장 사진 (줄인 JPEG data URL) */
+export const useOotd = () => useStored<Record<string, string>>("ootd", {});
 export const useGoals = () => useStored<UserGoal[]>("goals", []);
 export const useFuelLog = () => useStored<FuelLog>("fuelLog", {});
 /** 날짜 → 그날 마친 스트레칭 루틴 키 */
