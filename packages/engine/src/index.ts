@@ -12,3 +12,4 @@ export * from "./beauty";
 export * from "./size";
 export * from "./spend";
 export * from "./body";
+export * from "./lift";

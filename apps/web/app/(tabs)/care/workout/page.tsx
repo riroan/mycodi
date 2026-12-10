@@ -3,6 +3,12 @@ import { useMemo, useState } from "react";
 import {
   GOAL_LABEL,
   WEEKDAY,
+  fmtKg,
+  formatSets,
+  liftKind,
+  liftStats,
+  nextTarget,
+  prsOn,
   mondayIndex,
   weeklyPlan,
   workoutKit,
@@ -13,7 +19,9 @@ import { ProductCard, ProductDetail } from "@/components/Product";
 import { catalogToProduct, type Product } from "@/lib/shop-types";
 import { CareNav } from "@/components/CareNav";
 import { Button, Card, Page, Seg, Sheet } from "@/components/ui";
-import { useCloset, useWorkoutLog, useWorkoutProfile } from "@/lib/data";
+import { useCloset, useLiftLog, useWorkoutLog, useWorkoutProfile } from "@/lib/data";
+import { LiftSheet } from "@/components/LiftSheet";
+import { useToast } from "@/components/Toast";
 import { todayStr } from "@/lib/store";
 
 /** 이번 주 월~일 날짜 */
@@ -30,6 +38,9 @@ function thisWeek(now = new Date()): string[] {
 export default function WorkoutPage() {
   const [wp, setWp] = useWorkoutProfile();
   const [log, setLog] = useWorkoutLog();
+  const [lifts, setLifts] = useLiftLog();
+  const [lift, setLift] = useState<string | null>(null);
+  const toast = useToast();
   const [settings, setSettings] = useState(false);
   const [closet] = useCloset();
   const kit = useMemo(() => workoutKit(closet), [closet]);
@@ -42,6 +53,20 @@ export default function WorkoutPage() {
   const session = plan.find((s) => s.weekday === sel);
   const next = plan.find((p) => p.weekday > sel) ?? plan[0];
   const doneThisWeek = week.filter((d) => log.done[d]).length;
+  const weekStats = useMemo(() => liftStats(lifts, week[0]!, week[6]!), [lifts, week[0]]); // eslint-disable-line react-hooks/exhaustive-deps
+  const selDate = week[sel]!;
+  const dayLifts = lifts[selDate] ?? {};
+  const dayPRs = useMemo(() => new Set(prsOn(lifts, selDate).map((p) => p.name)), [lifts, selDate]);
+  const liftPlan = session?.exercises.find((e) => e.name === lift);
+
+  function closeLift() {
+    setLift(null);
+    // 계획한 종목을 모두 목표 세트만큼 기록했으면 완료로 표시
+    if (session && !log.done[selDate] && session.exercises.every((e) => (dayLifts[e.name]?.length ?? 0) >= e.sets)) {
+      setLog((l) => ({ done: { ...l.done, [selDate]: session.title } }));
+      toast("모든 종목을 마쳤어요. 운동 완료로 표시했어요");
+    }
+  }
 
   // 최근 4주 동안 주별 완료 수
   const recent = useMemo(() => {
@@ -90,6 +115,12 @@ export default function WorkoutPage() {
                 이번 주
               </span>
             </p>
+            {weekStats.sets > 0 && (
+              <p className="mt-2 text-[13px] text-mute tabular-nums">
+                이번 주 {weekStats.sets}세트
+                {weekStats.volume > 0 && ` · 볼륨 ${weekStats.volume.toLocaleString()}kg`}
+              </p>
+            )}
             <div
               className="mt-3 flex items-end gap-1.5"
               aria-label="최근 4주 완료 횟수"
@@ -160,18 +191,55 @@ export default function WorkoutPage() {
                 </span>
               </div>
               <ol className="mt-3 divide-y divide-line">
-                {session.exercises.map((e) => (
-                  <li
-                    key={e.name}
-                    className="flex items-baseline justify-between gap-3 py-2.5"
-                  >
-                    <span>{e.name}</span>
-                    <span className="shrink-0 text-[14px] text-mute tabular-nums">
-                      {e.sets}세트 × {e.reps}
-                    </span>
-                  </li>
-                ))}
+                {session.exercises.map((e) => {
+                  const done = dayLifts[e.name] ?? [];
+                  const kind = liftKind(e.name);
+                  const t = nextTarget(lifts, e.name, e, selDate);
+                  const full = done.length >= e.sets;
+                  const future = selDate > today;
+                  return (
+                    <li key={e.name}>
+                      <button
+                        onClick={() => setLift(e.name)}
+                        disabled={future}
+                        className="-mx-2 flex w-[calc(100%+16px)] items-center gap-3 rounded-xl px-2 py-2.5 text-left transition hover:bg-panel disabled:hover:bg-transparent"
+                      >
+                        <span
+                          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold tabular-nums ${full ? "bg-ac text-white" : done.length ? "bg-acbg text-ac" : "bg-panel text-mute"}`}
+                          aria-hidden
+                        >
+                          {full ? "✓" : done.length || ""}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="flex items-center gap-1.5">
+                            <span className="truncate">{e.name}</span>
+                            {dayPRs.has(e.name) && (
+                              <span className="shrink-0 rounded-full bg-acbg px-1.5 text-[11px] font-semibold text-ac">PR</span>
+                            )}
+                          </span>
+                          <span className="block truncate text-[13px] text-mute tabular-nums">
+                            {done.length
+                              ? formatSets(done, kind)
+                              : future
+                                ? `${e.sets}세트 × ${e.reps}`
+                                : t.weight !== undefined && t.tone !== "start"
+                                  ? `목표 ${fmtKg(t.weight)}kg × ${t.reps}회${t.tone === "up" ? " ↑" : t.tone === "down" ? " ↓" : ""}`
+                                  : t.tone === "start"
+                                    ? `${e.sets}세트 × ${e.reps} · 첫 기록`
+                                    : `목표 ${t.reps}${kind === "time" ? "초" : "회"}${t.tone === "up" ? " ↑" : ""}`}
+                          </span>
+                        </span>
+                        <span className="shrink-0 text-[14px] text-mute tabular-nums">
+                          {done.length}/{e.sets}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
               </ol>
+              {selDate <= today && Object.keys(dayLifts).length === 0 && (
+                <p className="mt-1 text-[12px] text-mute">종목을 누르면 세트를 기록하고, 지난번 기록으로 오늘 목표를 알려 드려요.</p>
+              )}
               {session.cardio && (
                 <p className="mt-2 rounded-2xl bg-panel p-3 text-[14px]">
                   {session.cardio}
@@ -286,6 +354,19 @@ export default function WorkoutPage() {
             완료
           </Button>
         </div>
+      </Sheet>
+      <Sheet open={lift !== null} onClose={closeLift} title={lift ?? ""}>
+        {lift && liftPlan && (
+          <LiftSheet
+            key={`${lift}-${selDate}`}
+            name={lift}
+            plan={liftPlan}
+            date={selDate}
+            log={lifts}
+            setLog={setLifts}
+            onPR={(t) => toast(t)}
+          />
+        )}
       </Sheet>
       <Sheet wide open={product !== null} onClose={() => setProduct(null)} title="상품 정보">
         {product && <ProductDetail key={product.id} p={product} mock onAdded={() => setProduct(null)} onOpenOther={setProduct} />}

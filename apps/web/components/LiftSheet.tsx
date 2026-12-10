@@ -1,0 +1,201 @@
+"use client";
+import { useMemo, useState } from "react";
+import {
+  fmtKg,
+  formatSets,
+  liftHistory,
+  liftKind,
+  nextTarget,
+  prsOn,
+  stepFor,
+  type LiftLog,
+  type SetEntry,
+} from "@mycodi/engine";
+import { Button } from "@/components/ui";
+
+const TONE: Record<string, { icon: string; cls: string }> = {
+  up: { icon: "M12 19V5M5 12l7-7 7 7", cls: "bg-acbg text-ac" },
+  same: { icon: "M5 12h14", cls: "bg-panel text-ink" },
+  down: { icon: "M12 5v14M5 12l7 7 7-7", cls: "bg-panel text-warn" },
+  start: { icon: "M12 5v14M5 12h14", cls: "bg-panel text-ink" },
+};
+
+function Stepper({
+  label,
+  value,
+  step,
+  unit,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  step: number;
+  unit: string;
+  onChange: (v: number) => void;
+}) {
+  const btn =
+    "flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-panel text-[22px] font-medium active:scale-95 transition";
+  return (
+    <div className="min-w-0 flex-1">
+      <p className="mb-1.5 text-[13px] text-mute">{label}</p>
+      <div className="flex items-center gap-1.5">
+        <button type="button" className={btn} onClick={() => onChange(Math.max(0, +(value - step).toFixed(2)))} aria-label={`${label} ${step} 줄이기`}>
+          −
+        </button>
+        <div className="relative min-w-0 flex-1">
+          <input
+            inputMode="decimal"
+            value={Number.isFinite(value) ? fmtKg(value) : ""}
+            onChange={(e) => {
+              const n = parseFloat(e.target.value.replace(",", "."));
+              onChange(Number.isFinite(n) ? Math.max(0, n) : 0);
+            }}
+            aria-label={label}
+            className="h-12 w-full rounded-2xl border border-line bg-card pr-7 text-center text-[20px] font-semibold tabular-nums outline-none focus:border-ac"
+          />
+          <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[12px] text-mute">{unit}</span>
+        </div>
+        <button type="button" className={btn} onClick={() => onChange(+(value + step).toFixed(2))} aria-label={`${label} ${step} 늘리기`}>
+          +
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** 한 종목의 세트 기록 — 목표 안내, 입력, 오늘 기록, 지난 기록 */
+export function LiftSheet({
+  name,
+  plan,
+  date,
+  log,
+  setLog,
+  onPR,
+}: {
+  name: string;
+  plan: { sets: number; reps: string };
+  date: string;
+  log: LiftLog;
+  setLog: (fn: (l: LiftLog) => LiftLog) => void;
+  onPR?: (text: string) => void;
+}) {
+  const kind = liftKind(name);
+  const target = useMemo(() => nextTarget(log, name, plan, date), [log, name, plan, date]);
+  const history = useMemo(() => liftHistory(log, name).filter((s) => s.date < date).slice(-6).reverse(), [log, name, date]);
+  const sets = log[date]?.[name] ?? [];
+  const lastSet = sets[sets.length - 1];
+  const [w, setW] = useState(lastSet?.w ?? target.weight ?? (kind === "weight" ? 20 : 0));
+  const [r, setR] = useState(lastSet?.r ?? target.reps);
+  const unit = kind === "time" ? "초" : "회";
+  const tone = TONE[target.tone]!;
+  const scoreOf = (h: (typeof history)[number]) => (kind === "weight" ? h.best : Math.max(...h.sets.map((s) => s.r)));
+  const scores = history.map(scoreOf);
+  const hiS = Math.max(1, ...scores);
+  const loS = Math.min(hiS, ...scores);
+  // 막대는 기록들 사이 차이가 보이도록 최저~최고 범위로 그린다 (최저 = 35%)
+  const barPct = (v: number) => (hiS === loS ? 100 : 35 + (65 * (v - loS)) / (hiS - loS));
+
+  function add() {
+    if (r <= 0) return;
+    const entry: SetEntry = { w: kind === "weight" ? w : 0, r };
+    const withSet = (l: LiftLog): LiftLog => {
+      const day = { ...(l[date] ?? {}) };
+      day[name] = [...(day[name] ?? []), entry];
+      return { ...l, [date]: day };
+    };
+    const before = prsOn(log, date).some((p) => p.name === name);
+    if (!before && onPR && prsOn(withSet(log), date).some((p) => p.name === name)) onPR(`${name} 최고 기록 경신!`);
+    setLog(withSet);
+  }
+
+  function remove(i: number) {
+    setLog((l) => {
+      const day = { ...(l[date] ?? {}) };
+      const list = (day[name] ?? []).filter((_, j) => j !== i);
+      if (list.length) day[name] = list;
+      else delete day[name];
+      const next = { ...l };
+      if (Object.keys(day).length) next[date] = day;
+      else delete next[date];
+      return next;
+    });
+  }
+
+  return (
+    <div>
+      <div className={`flex gap-2.5 rounded-2xl p-3.5 ${tone.cls}`}>
+        <svg viewBox="0 0 24 24" className="mt-0.5 h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <path d={tone.icon} />
+        </svg>
+        <div className="min-w-0">
+          <p className="text-[15px] font-semibold leading-snug">{target.text}</p>
+          {target.last && (
+            <p className="mt-0.5 text-[13px] text-mute">
+              지난번 {target.lastDate?.slice(5).replace("-", "/")} · {target.last}
+            </p>
+          )}
+        </div>
+      </div>
+
+      <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+        {kind === "weight" && <Stepper label="무게" value={w} step={stepFor(name)} unit="kg" onChange={setW} />}
+        <Stepper label={kind === "time" ? "시간" : "반복"} value={r} step={kind === "time" ? 5 : 1} unit={unit} onChange={(v) => setR(Math.round(v))} />
+      </div>
+      <Button variant="accent" className="mt-3 w-full" onClick={add}>
+        {sets.length + 1}세트 기록
+      </Button>
+
+      <div className="mt-5">
+        <div className="mb-1.5 flex items-baseline justify-between">
+          <h3 className="text-[15px] font-bold">이번 기록</h3>
+          <span className={`text-[13px] tabular-nums ${sets.length >= plan.sets ? "font-semibold text-ac" : "text-mute"}`}>
+            {sets.length}/{plan.sets}세트
+          </span>
+        </div>
+        {sets.length === 0 ? (
+          <p className="rounded-2xl bg-panel p-3 text-[14px] text-mute">세트를 마칠 때마다 눌러 기록하세요. 목표는 {plan.sets}세트 × {plan.reps}.</p>
+        ) : (
+          <ol className="divide-y divide-line">
+            {sets.map((s, i) => (
+              <li key={i} className="flex items-center gap-3 py-1.5">
+                <span className="w-12 text-[13px] text-mute">{i + 1}세트</span>
+                <span className="flex-1 text-[16px] font-semibold tabular-nums">
+                  {kind === "weight" ? `${fmtKg(s.w)}kg × ${s.r}` : `${s.r}${unit}`}
+                </span>
+                <button onClick={() => remove(i)} className="min-h-10 px-2 text-[13px] text-mute" aria-label={`${i + 1}세트 지우기`}>
+                  지우기
+                </button>
+              </li>
+            ))}
+          </ol>
+        )}
+      </div>
+
+      {history.length > 0 && (
+        <div className="mt-5">
+          <h3 className="mb-1.5 text-[15px] font-bold">지난 기록</h3>
+          <ul className="space-y-2">
+            {history.map((h) => {
+              const v = scoreOf(h);
+              return (
+                <li key={h.date} className="text-[14px]">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="w-12 shrink-0 text-[13px] text-mute tabular-nums">{h.date.slice(5).replace("-", "/")}</span>
+                    <span className="min-w-0 flex-1 truncate tabular-nums">{formatSets(h.sets, kind)}</span>
+                    <span className="shrink-0 text-[13px] text-mute tabular-nums">
+                      {kind === "weight" ? `1RM ${fmtKg(Math.round(h.best))}kg` : `최고 ${v}${unit}`}
+                    </span>
+                  </div>
+                  <div className="mt-1 h-1 rounded-full bg-panel">
+                    <div className="h-1 rounded-full" style={{ width: `${barPct(v)}%`, background: "var(--chart)" }} />
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+          {kind === "weight" && <p className="mt-2 text-[11px] text-mute">1RM은 무게와 반복수로 추정한 값이에요 (Epley 공식).</p>}
+        </div>
+      )}
+    </div>
+  );
+}
