@@ -79,8 +79,8 @@ export default function PlanPage() {
       title="이번 주 코디"
       sub={<p className="text-[14px] text-mute">일주일 예보와 요일별 일정에 맞춰, 같은 상의가 겹치지 않게 짰어요. 자리를 바꾸거나 다른 코디로 돌려 보세요.</p>}
       right={
-        <Link href="/today" className="flex min-h-11 items-center rounded-full bg-panel px-3.5 text-sm lg:hidden">
-          오늘
+        <Link href="/trip" className="flex min-h-11 items-center rounded-full bg-panel px-3.5 text-sm">
+          여행 짐 싸기
         </Link>
       }
     >

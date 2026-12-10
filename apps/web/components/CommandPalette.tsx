@@ -35,6 +35,7 @@ const ACTIONS: Entry[] = [
   { key: "a-lift", label: "운동 세트 기록", href: "/care/workout", icon: ICONS.workout, words: "헬스 벤치 스쿼트" },
   { key: "a-wear", label: "오늘 입은 옷 기록", href: "/today", icon: ICONS.today, words: "착용 코디" },
   { key: "a-add", label: "옷 추가하기", href: "/closet?add=1", icon: ICONS.closet, words: "등록" },
+  { key: "a-trip", label: "여행 짐 싸기", href: "/trip", icon: ICONS.plan, words: "출장 캐리어 패킹" },
   { key: "a-report", label: "주간 리포트 공유", href: "/report", icon: ICONS.report, words: "점수" },
   { key: "a-backup", label: "백업 파일 만들기", href: "/me", icon: ICONS.me, words: "내보내기 복원 설정" },
 ];
