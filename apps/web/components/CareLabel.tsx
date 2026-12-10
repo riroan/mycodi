@@ -72,7 +72,6 @@ export function CareLabel() {
 
   return (
     <div className="space-y-4">
-      <p className="text-[13px] text-mute">옷 안쪽 라벨에 있는 기호를 눌러 보세요.</p>
       {GROUPS.map((g) => (
         <section key={g}>
           <h3 className="mb-1.5 text-[14px] font-semibold">{CARE_GROUP[g]}</h3>

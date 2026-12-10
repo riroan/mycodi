@@ -6,13 +6,13 @@ const won = (n: number) => n.toLocaleString("ko-KR");
 
 /** 오래 안 입은 옷을 정리 후보로 보여 주고 중고 예상 시세(예시)를 붙인다 */
 export function ResalePanel({ cands, onSold }: { cands: ResaleCandidate[]; onSold: (id: string) => void }) {
-  if (!cands.length) return <p className="rounded-2xl bg-panel p-3 text-[13px] text-mute">지금은 정리할 옷이 없어요. 다 잘 입고 계세요.</p>;
+  if (!cands.length) return <p className="rounded-2xl bg-panel p-3 text-[13px] text-mute">정리할 옷이 없어요.</p>;
   return (
     <div className="space-y-4">
       <div className="rounded-2xl border border-line p-4">
         <p className="text-[13px] text-mute">다 팔면 대략</p>
         <p className="text-2xl font-bold tabular-nums">{won(resaleTotal(cands))}원</p>
-        <p className="mt-1 text-[12px] text-mute">예시 시세예요. 정가·보유 기간·입은 횟수로 어림한 값이라 실제 거래가와 달라요.</p>
+        <p className="mt-1 text-[12px] text-mute">예시 시세</p>
       </div>
       <ul className="space-y-2">
         {cands.map(({ item, reason, estimate }) => (

@@ -156,7 +156,7 @@ export function ProductDetail({ p, mock, onAdded, narrow, onOpenOther }: { p: Pr
     <div ref={root} className={`grid grid-cols-1 gap-5 ${narrow ? "" : "lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-7"}`}>
       <div className={narrow ? "" : "lg:sticky lg:top-0 lg:self-start"}>
         <ProductImage p={p} className={`mx-auto aspect-[4/5] w-full max-w-[200px] ${narrow ? "" : "lg:max-w-none"}`} />
-        {mock && <p className="mt-2 text-center text-[12px] text-mute">예시 상품이에요. 무신사 연결 전까지 보여 주는 가상 데이터입니다.</p>}
+        {mock && <p className="mt-2 text-center text-[12px] text-mute">예시 상품</p>}
       </div>
 
       <div className="min-w-0 space-y-5">
@@ -323,7 +323,7 @@ export function ProductDetail({ p, mock, onAdded, narrow, onOpenOther }: { p: Pr
             </ul>
           </section>
         )}
-        {item && fits.length === 0 && <p className="rounded-2xl bg-panel p-3 text-[13px] text-mute">지금 옷장에는 이 옷과 맞는 조합이 없어요. 함께 입을 옷이 더 필요해요.</p>}
+        {item && fits.length === 0 && <p className="rounded-2xl bg-panel p-3 text-[13px] text-mute">맞는 조합이 없어요.</p>}
 
         {pairs.length > 0 && (
           <section>

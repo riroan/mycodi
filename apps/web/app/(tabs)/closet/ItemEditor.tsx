@@ -69,7 +69,6 @@ export function ItemEditor({
   const [d, setD] = useState<Draft>(initial);
   const [tagging, setTagging] = useState<"idle" | "loading" | "done" | "error">("idle");
   const [msg, setMsg] = useState("");
-  const [mockTag, setMockTag] = useState(false);
   const [confirmDel, setConfirmDel] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const set = (patch: Partial<Draft>) => setD((p) => ({ ...p, ...patch }));
@@ -118,7 +117,6 @@ export function ItemEditor({
         material: t.material || undefined,
         tags: t.tags,
       }));
-      setMockTag(!!t.mock);
       setTagging("done");
     } catch (e) {
       setTagging("error");
@@ -155,12 +153,10 @@ export function ItemEditor({
             {tagging === "loading"
               ? "사진을 보고 분류하는 중…"
               : tagging === "done"
-                ? mockTag
-                  ? "예시 분류예요: 이름과 사진 색으로 어림했어요. 틀린 곳만 고쳐 주세요."
-                  : "자동으로 채웠습니다. 틀린 곳만 고쳐 주세요."
+                ? "틀린 곳만 고쳐 주세요."
                 : aiOn
-                  ? "사진을 찍으면 종류·색·두께를 자동으로 채웁니다."
-                  : "자동 분류는 API 키 설정 후 쓸 수 있습니다."}
+                  ? "사진을 찍으면 종류·색을 자동으로 채워요."
+                  : ""}
           </p>
           {msg && <p className="text-[13px] text-warn">{msg}</p>}
         </div>
@@ -187,7 +183,6 @@ export function ItemEditor({
       </div>
 
       <div>
-        <p className="mb-1.5 text-[13px] text-mute">색 (먼저 고른 색이 주색, 최대 3개)</p>
         <div className="grid grid-cols-8 gap-2">
           {COLOR_KEYS.map((c) => {
             const idx = d.colors.indexOf(c);

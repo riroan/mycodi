@@ -33,7 +33,7 @@ export function SalonCard({ style }: { style: HairStyle }) {
           지도에서 찾기 ↗
         </a>
       </div>
-      <p className="mb-3 text-[12px] text-mute">예시 매장이에요. 지도·예약 서비스를 연결하면 실제 매장과 빈 시간으로 바뀝니다.</p>
+      <p className="mb-3 text-[12px] text-mute">예시 매장</p>
 
       {booked && (
         <div className="mb-3 flex items-center gap-3 rounded-2xl bg-acbg p-3">
@@ -103,7 +103,6 @@ export function SalonCard({ style }: { style: HairStyle }) {
               )}
               {sel?.salonId === salon.id && (
                 <div className="mt-3 rounded-xl bg-panel p-3">
-                  <p className="text-[12px] text-mute">디자이너에게 보여 줄 문구</p>
                   <p className="mt-0.5 text-[14px]">“{style.request}”</p>
                   <Button
                     className="mt-2 w-full"

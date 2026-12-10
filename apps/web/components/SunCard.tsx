@@ -71,7 +71,6 @@ export function SunCard({ weather, className = "" }: { weather?: Weather; classN
         {applied.length > 0 && <span className="text-[13px] text-mute tabular-nums">오늘 {applied.join(", ")}</span>}
       </div>
       {plan.next.length > 1 && <p className="mt-2 text-[13px] text-mute tabular-nums">이어서 {plan.next.slice(1).join(" → ")}</p>}
-      <p className="mt-2 text-[12px] text-mute">덧바를 땐 선스틱·쿠션처럼 손에 안 묻는 제품이 편해요. 자외선은 예보 최고치로 그린 근사치예요.</p>
     </Card>
   );
 }

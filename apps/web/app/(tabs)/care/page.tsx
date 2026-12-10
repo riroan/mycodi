@@ -410,9 +410,6 @@ export default function CareHome() {
                 <p className="text-[15px] font-semibold">
                   얼굴형에 맞는 스타일 고르기
                 </p>
-                <p className="text-[12px] text-mute">
-                  고르면 다음 커트 시점을 알려 드려요
-                </p>
               </Link>
             )}
           </Card>
@@ -500,9 +497,6 @@ export default function CareHome() {
                       <p className="text-[14px] font-semibold">
                         수면 기록 시작하기
                       </p>
-                      <p className="mt-0.5 text-[12px] text-mute">
-                        잠든·일어난 시각만 넣으면 평균과 규칙성을 봐 드려요
-                      </p>
                     </Link>
                   )}
                 </>
@@ -578,9 +572,6 @@ export default function CareHome() {
                   <p className="text-[12px] text-mute">7일 평균</p>
                   <p className="text-[26px] font-bold tabular-nums leading-tight">
                     {bt.latest.smooth}
-                    <span className="text-[14px] font-semibold text-mute">
-                      kg
-                    </span>
                   </p>
                   <p className="text-[13px] tabular-nums text-mute">
                     {bt.weekChange !== undefined
@@ -599,9 +590,6 @@ export default function CareHome() {
               >
                 <p className="text-[15px] font-semibold">
                   몸무게 기록 시작하기
-                </p>
-                <p className="text-[12px] text-mute">
-                  운동 목표에 맞는 속도인지 알려 드려요
                 </p>
               </Link>
             )}
@@ -639,9 +627,6 @@ export default function CareHome() {
                 <span>
                   <span className="block text-[15px] font-semibold">
                     오늘의 코디 고르기
-                  </span>
-                  <span className="text-[12px] text-mute">
-                    날씨에 맞춰 추천해 드려요
                   </span>
                 </span>
               </Link>

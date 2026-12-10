@@ -87,7 +87,6 @@ export function Onboarding() {
     <div key="1" className="flex-1">
       <p className="text-[13px] font-semibold text-ac">1 / 4</p>
       <h2 className="mt-1 text-[26px] font-bold leading-tight">더위와 추위, 어느 쪽이에요?</h2>
-      <p className="mt-2 text-[14px] text-mute">같은 기온이라도 체감은 사람마다 달라요. 옷 두께를 고를 때 반영해요.</p>
       <div className="mt-6 space-y-2">
         {COLD.map((o) => (
           <Option key={o.v} on={p.coldSensitivity === o.v} title={o.label} hint={o.hint} onClick={() => setP({ ...p, coldSensitivity: o.v })} />
@@ -97,13 +96,11 @@ export function Onboarding() {
     <div key="2" className="flex-1">
       <p className="text-[13px] font-semibold text-ac">2 / 4</p>
       <h2 className="mt-1 text-[26px] font-bold leading-tight">평소 어디에 입고 가요?</h2>
-      <p className="mt-2 text-[14px] text-mute">출근 복장 기준에 맞춰 격식을 맞춰요.</p>
       <div className="mt-6 space-y-2">
         {DRESS.map((o) => (
           <Option key={o.v} on={p.dressCode === o.v} title={o.label} hint={o.hint} onClick={() => setP({ ...p, dressCode: o.v })} />
         ))}
       </div>
-      <p className="mb-2 mt-6 text-[13px] text-mute">자주 있는 자리 (여러 개)</p>
       <div className="flex flex-wrap gap-2">
         {(Object.keys(TPO_LABEL) as Tpo[]).map((t) => (
           <Chip key={t} on={p.mainTpos.includes(t)} onClick={() => toggleTpo(t)}>
@@ -115,7 +112,6 @@ export function Onboarding() {
     <div key="g" className="flex-1">
       <p className="text-[13px] font-semibold text-ac">3 / 4</p>
       <h2 className="mt-1 text-[26px] font-bold leading-tight">몸 관리 목표는요?</h2>
-      <p className="mt-2 text-[14px] text-mute">운동 계획과 몸무게 변화 속도를 이 목표에 맞춰 봐 드려요.</p>
       <div className="mt-6 space-y-2">
         {(Object.keys(GOAL_LABEL) as Goal[]).map((g) => (
           <Option
@@ -127,7 +123,6 @@ export function Onboarding() {
           />
         ))}
       </div>
-      <p className="mb-2 mt-6 text-[13px] text-mute">일주일에 운동할 수 있는 날</p>
       <Seg value={wp.daysPerWeek} options={[2, 3, 4, 5].map((n) => ({ v: n, label: `${n}일` }))} onChange={(daysPerWeek) => setWp({ ...wp, daysPerWeek })} />
       <div className="mt-6 grid grid-cols-2 gap-2">
         <label className="block">
@@ -143,7 +138,6 @@ export function Onboarding() {
           />
         </label>
         <label className="block">
-          <span className="mb-1 block text-[13px] text-mute">몸무게 (kg, 선택)</span>
           <input
             inputMode="numeric"
             className={inputCls}
@@ -155,12 +149,10 @@ export function Onboarding() {
           />
         </label>
       </div>
-      <p className="mt-2 text-[12px] text-mute">사이즈 추천과 BMI 계산에만 쓰고, 이 기기 밖으로 나가지 않아요.</p>
     </div>,
     <div key="3" className="flex-1">
       <p className="text-[13px] font-semibold text-ac">4 / 4</p>
       <h2 className="mt-1 text-[26px] font-bold leading-tight">옷장은 어떻게 시작할까요?</h2>
-      <p className="mt-2 text-[14px] text-mute">예시 옷 17벌과 기본 코디 8개로 먼저 둘러보고, 내 옷을 등록하면서 하나씩 지워도 돼요.</p>
       <div className="mt-6 space-y-2">
         <button onClick={() => finish(true)} className="lift flex w-full items-center gap-4 rounded-2xl border border-ink bg-ink p-4 text-left text-bg">
           <span className="grid size-12 shrink-0 grid-cols-2 gap-0.5 rounded-xl bg-bg/10 p-1">
@@ -177,7 +169,6 @@ export function Onboarding() {
           <span className="grid size-12 shrink-0 place-items-center rounded-xl border border-dashed border-line text-xl text-mute">+</span>
           <span>
             <span className="block text-[16px] font-semibold">빈 옷장에서 시작</span>
-            <span className="text-[13px] text-mute">내 옷을 바로 등록할게요</span>
           </span>
         </button>
       </div>

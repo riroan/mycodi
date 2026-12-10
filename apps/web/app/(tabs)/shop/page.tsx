@@ -129,7 +129,6 @@ function BudgetCard({ closet, profile, onOpen, wishIds }: { closet: Item[]; prof
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <h2 className="text-[18px] font-bold">예산으로 옷장 채우기</h2>
-          <p className="text-[13px] text-mute">정한 돈 안에서, 코디가 가장 많이 늘어나는 조합으로 골라 드려요.</p>
         </div>
         <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:px-0">
           {BUDGETS.map((b) => (
@@ -190,7 +189,6 @@ function GroomGaps() {
   return (
     <section className="mt-8">
       <h2 className="mb-1 text-[18px] font-bold">그루밍에서 빠진 것</h2>
-      <p className="mb-3 text-[14px] text-mute">피부 루틴에 비어 있는 단계예요. 넣으면 관리 탭 루틴에 바로 들어가요.</p>
       <div className="mb-3 flex flex-wrap gap-2">
         {missing.map((m) => (
           <Chip key={m} on={m === cur} onClick={() => setStep(m)}>
@@ -210,7 +208,7 @@ function GroomGaps() {
           }}
         />
       </div>
-      <p className="mt-2 text-[11px] text-mute">예시 상품 · 무신사 뷰티 연결 전 가상 데이터</p>
+      <p className="mt-2 text-[11px] text-mute">예시 상품</p>
     </section>
   );
 }
@@ -326,7 +324,7 @@ function Browse({ onOpen, wishIds, closet, profile }: { onOpen: (p: Product, moc
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <p className="flex items-center gap-2 text-[12px] text-mute">
             {res.mode === "mock" && <MockBadge />}
-            상품 {list.length}개{res.error === "offline" ? " · 오프라인이라 앱에 든 예시 상품" : res.mode === "mock" ? " · 무신사 연결 전 가상 상품" : ""}
+            상품 {list.length}개{res.error === "offline" ? " · 오프라인이라 앱에 든 예시 상품" : res.mode === "mock" ? " · 예시 상품" : ""}
           </p>
           <div className="flex flex-wrap gap-1 text-[13px]">
           <select value={band} onChange={(e) => setBand(Number(e.target.value) as 0 | 1 | 2 | 3)} aria-label="가격대" className="min-h-8 rounded-full bg-panel px-3 text-[13px]">
@@ -477,7 +475,6 @@ export default function ShopPage() {
         <>
           {ready && <BudgetCard closet={closet} profile={profile} onOpen={openP} wishIds={wishIds} />}
           <h2 className="mb-1 text-[18px] font-bold">빠진 기본템</h2>
-          <p className="mb-3 text-[14px] text-mute">옷장에 없는 기본템 중, 하나만 더하면 코디가 가장 많이 늘어나는 순서예요.</p>
           {!ready ? null : gaps.length === 0 ? (
             <Card>
               <p>지금 옷장은 기본템이 잘 갖춰져 있어요. 둘러보기에서 취향대로 골라 보세요.</p>

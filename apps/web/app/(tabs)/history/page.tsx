@@ -131,11 +131,6 @@ export default function HistoryPage() {
           주간 리포트
         </Link>
       }
-      sub={
-        <p className="text-[14px] text-mute">
-          입은 옷을 남기면 자주 입는 옷과 잠자는 옷이 보여요.
-        </p>
-      }
     >
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-start lg:gap-6">
         {/* 달력 */}
@@ -278,9 +273,6 @@ export default function HistoryPage() {
             ) : (
               <div className="py-6 text-center">
                 <p className="text-[15px] font-semibold">기록이 없어요</p>
-                <p className="mt-1 text-[13px] text-mute">
-                  저장한 코디에서 골라 기록할 수 있어요.
-                </p>
                 <Button className="mt-4" onClick={() => setPicking(true)}>
                   코디로 기록하기
                 </Button>
@@ -428,11 +420,7 @@ export default function HistoryPage() {
             )}
           </Card>
         </div>
-      ) : (
-        <Card>
-          <p className="text-[14px] text-mute">옷 정보에서 산 가격을 넣거나 쇼핑 탭에서 &lsquo;샀어요&rsquo;로 넣으면, 회당 가격과 본전 뽑은 옷을 보여 드려요.</p>
-        </Card>
-      )}
+      ) : null}
 
       <SectionTitle
         right={
@@ -445,9 +433,6 @@ export default function HistoryPage() {
       </SectionTitle>
       {stats.idle.length ? (
         <>
-          <p className="-mt-1 mb-3 text-[13px] text-mute">
-            30일 동안 안 입었어요. 오늘 코디에 섞어 보거나 정리할 때예요.
-          </p>
           <ul className="grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-8">
             {stats.idle.map((i) => (
               <li key={i.id}>

@@ -121,10 +121,8 @@ export function ProgressPhotos({ body }: { body: BodyLog }) {
                 {days}일 동안{wa !== undefined && wb !== undefined ? ` · ${wb - wa > 0 ? "+" : ""}${(Math.round((wb - wa) * 10) / 10).toFixed(1)}kg` : ""}
               </p>
             )}
-            {sorted.length === 1 && <p className="mt-2 text-center text-[13px] text-mute">한 장 더 찍으면 나란히 비교할 수 있어요.</p>}
           </div>
           <div>
-            <p className="mb-1.5 text-[13px] text-mute">모든 사진 · 눌러서 비교할 사진 고르기</p>
             <ul className="grid grid-cols-4 gap-2">
               {[...sorted].reverse().map((p) => {
                 const on = p.id === before?.id || p.id === after?.id;

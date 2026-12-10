@@ -132,12 +132,6 @@ export default function TripPage() {
   return (
     <Page
       title="여행 짐 싸기"
-      sub={
-        <p className="text-[14px] text-mute">
-          며칠·날씨·일정만 넣으면 옷장에서 적게 챙겨도 매일 다르게 입을 수 있게
-          짜 드려요.
-        </p>
-      }
       right={
         <Link
           href="/plan"
@@ -226,9 +220,6 @@ export default function TripPage() {
                 </button>
               </div>
             )}
-            <p className="mb-1.5 mt-4 text-[13px] text-mute">
-              날마다 일정 (눌러서 바꾸기)
-            </p>
             <ul className="flex flex-wrap gap-1.5">
               {tpos.map((t, i) => {
                 const d = new Date(addDays(st.start, i) + "T00:00:00");
@@ -265,9 +256,6 @@ export default function TripPage() {
                   <p className="text-[13px] text-mute">가방에 넣을 옷</p>
                   <p className="text-[32px] font-semibold leading-none tabular-nums">
                     {plan.bagCount}
-                    <span className="ml-1 text-[15px] font-normal text-mute">
-                      벌
-                    </span>
                   </p>
                 </div>
                 <p className="text-right text-[13px] text-mute">
@@ -309,9 +297,6 @@ export default function TripPage() {
             <>
               <Card>
                 <h2 className="mb-1 text-[17px] font-bold">챙길 옷</h2>
-                <p className="mb-3 text-[13px] text-mute">
-                  첫날 입고 출발하는 옷은 가방에서 빼도 돼요
-                </p>
                 <ul className="divide-y divide-line">
                   {plan.items.map(({ item, uses, wearOut }) => {
                     const on = wearOut || st.checked.includes(item.id);

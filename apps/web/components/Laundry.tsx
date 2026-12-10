@@ -31,7 +31,7 @@ function DryingHint() {
         )}
       </p>
       {best[0] && <p className="mt-0.5 text-[12px] text-mute">{dayName(best[0].date, today)}: {best[0].why}{fc.mock ? " · 예시 날씨" : ""}</p>}
-      {!best.length && now < 70 && <p className="mt-0.5 text-[12px] text-mute">며칠 동안 잘 안 말라요. 실내 건조나 건조기를 쓰세요.</p>}
+      {!best.length && now < 70 && <p className="mt-0.5 text-[12px] text-mute">며칠 동안 잘 안 말라요.</p>}
     </div>
   );
 }
@@ -52,7 +52,6 @@ export function LaundryPanel({ list, onBasket, onWashed }: { list: LaundryList; 
       <DryingHint />
       <section>
         <h3 className="font-bold">빨 때 된 옷</h3>
-        <p className="mb-2.5 text-[13px] text-mute">마지막으로 빤 뒤 입은 횟수 기준이에요. 바구니에 넣으면 빨 때까지 추천에서 빠져요.</p>
         {list.due.length === 0 ? (
           <p className="rounded-2xl bg-panel p-3 text-[13px] text-mute">지금은 없어요.</p>
         ) : (
@@ -90,7 +89,6 @@ export function LaundryPanel({ list, onBasket, onWashed }: { list: LaundryList; 
       </section>
       <section>
         <h3 className="font-bold">빨래 바구니</h3>
-        <p className="mb-2.5 text-[13px] text-mute">같이 돌려도 되는 것끼리 묶었어요. 다 빨았으면 한 번에 돌려놓으세요.</p>
         {list.basket.length === 0 ? (
           <p className="rounded-2xl bg-panel p-3 text-[13px] text-mute">비어 있어요.</p>
         ) : (

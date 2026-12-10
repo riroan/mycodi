@@ -274,9 +274,8 @@ export function FuelCard({
                   ))}
                 </ul>
               ) : (
-                q.trim() && <p className="px-2 py-3 text-[13px] text-mute">찾는 음식이 없어요. 직접 입력으로 넣어 주세요.</p>
+                q.trim() && <p className="px-2 py-3 text-[13px] text-mute">찾는 음식이 없어요.</p>
               )}
-              <p className="px-2 pt-1 text-[11px] text-mute">예시 영양 정보 (1회 제공량 대략값)</p>
             </div>
           )}
         </div>

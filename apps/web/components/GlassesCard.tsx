@@ -95,7 +95,7 @@ export function GlassesCard({ className = "" }: { className?: string }) {
                 <span className="text-mute"> · 피하기 {colors.avoid.join(", ")}</span>
               </>
             ) : (
-              <span className="text-mute">퍼스널 컬러를 정하면 테 색도 골라 드려요 (피부 탭)</span>
+              <span className="text-mute">—</span>
             )}
           </dd>
         </div>
@@ -107,7 +107,7 @@ export function GlassesCard({ className = "" }: { className?: string }) {
 
       {products.length > 0 && (
         <div className="mt-4">
-          <p className="mb-2 text-[12px] text-mute">예시 상품이에요. 실제 판매 상품이 아닌 가상 데이터입니다.</p>
+          <p className="mb-2 text-[12px] text-mute">예시 상품</p>
           <ul className="grid gap-2 sm:grid-cols-2">
             {products.map((p) => (
               <li key={p.id} className="flex items-center gap-3 rounded-2xl bg-panel p-3">

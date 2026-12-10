@@ -111,9 +111,6 @@ export function EventCard({ className = "" }: { className?: string }) {
           <span className="block text-[15px] font-semibold">
             면접·소개팅이 잡혔나요?
           </span>
-          <span className="block text-[12px] text-mute">
-            날짜만 넣으면 이발은 5일 전, 다림질은 전날처럼 준비를 나눠 드려요
-          </span>
         </button>
       ) : (
         <ul className="space-y-2.5">
@@ -256,9 +253,6 @@ export function EventCard({ className = "" }: { className?: string }) {
             />
           </label>
           <label className="block">
-            <span className="mb-1 block text-[13px] text-mute">
-              이름 (선택)
-            </span>
             <input
               className={inputCls}
               value={title}

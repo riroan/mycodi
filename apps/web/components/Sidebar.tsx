@@ -48,7 +48,6 @@ export function Sidebar() {
           </div>
         ))}
       </nav>
-      <p className="px-3 pt-2 text-[12px] leading-relaxed text-mute [@media(max-height:940px)]:hidden">데이터는 이 기기에만 저장됩니다.</p>
     </aside>
   );
 }

@@ -62,7 +62,6 @@ export function StainGuide({ fabric: initFabric = "cotton", itemName, onBack }: 
         </ul>
         {g.note && <p className="mt-2 text-[13px] text-mute">{g.note}</p>}
       </div>
-      <p className="text-[12px] text-mute">빨기 전에 옷 안쪽 안 보이는 곳에 먼저 시험해 보세요. 세탁 라벨이 우선이에요.</p>
     </div>
   );
 }

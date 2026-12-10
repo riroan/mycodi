@@ -97,10 +97,7 @@ export default function PlanPage() {
     <Page
       title="이번 주 코디"
       sub={
-        <p className="text-[14px] text-mute">
-          일주일 예보와 요일별 일정에 맞춰, 같은 상의가 겹치지 않게 짰어요. 자리를 바꾸거나 다른 코디로 돌려 보세요.
-          {fc?.mock && <span className="mt-1 block font-semibold text-warn">예보를 불러오지 못해 서울 평년 날씨로 만든 예시예요.</span>}
-        </p>
+fc?.mock && <p className="text-[14px] font-semibold text-warn">예보를 못 불러와 평년 날씨로 짰어요.</p>
       }
       right={
         <div className="flex gap-2">
@@ -244,7 +241,6 @@ export default function PlanPage() {
                       <p className="text-[14px] font-semibold">이 날씨·자리에 맞는 조합이 없어요</p>
                       {fixes.get(d.date) ? (
                         <div className="mt-3 w-32 text-left">
-                          <p className="mb-1.5 text-center text-[12px] text-mute">이게 하나 있으면 돼요</p>
                           <ProductCard p={fixes.get(d.date)!} onOpen={() => setProduct(fixes.get(d.date)!)} />
                         </div>
                       ) : (

@@ -36,9 +36,8 @@ export function Insights({ className = "", empty = false, max = 3 }: { className
           ))}
         </ul>
       ) : (
-        <p className="text-[14px] text-mute">피부 상태·수면·운동을 1~2주 기록하면 서로 어떤 관계가 있는지 찾아 드려요.</p>
+        <p className="text-[14px] text-mute">1~2주 기록이 쌓이면 보여요.</p>
       )}
-      {list.length > 0 && <p className="mt-1 text-[11px] text-mute">내 기록끼리 비교한 것이라 원인이라고 단정할 수는 없어요.</p>}
     </Card>
   );
 }

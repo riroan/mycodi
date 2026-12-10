@@ -74,7 +74,6 @@ export function GoalsCard({ className = "" }: { className?: string }) {
       {goals.length === 0 ? (
         <button onClick={open} className="block w-full rounded-2xl bg-panel px-3.5 py-3 text-left">
           <p className="text-[15px] font-semibold">목표 하나 세워 보기</p>
-          <p className="text-[12px] text-mute">몸무게 72kg, 벤치프레스 80kg처럼. 지금 속도로 언제쯤 닿을지 알려 드려요</p>
         </button>
       ) : (
         <ul className="divide-y divide-line">
@@ -128,7 +127,7 @@ export function GoalsCard({ className = "" }: { className?: string }) {
                 ))}
               </div>
             ) : (
-              <p className="rounded-2xl bg-panel p-3 text-[13px] text-mute">운동 탭에서 세트를 한 번이라도 기록하면 종목을 고를 수 있어요.</p>
+              <p className="rounded-2xl bg-panel p-3 text-[13px] text-mute">운동을 한 번 기록하면 고를 수 있어요.</p>
             ))}
           {!(kind === "lift" && !liftNames.length) && (
             <>

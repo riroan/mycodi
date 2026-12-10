@@ -167,9 +167,6 @@ export default function WorkoutPage() {
             <p className="mt-1 text-[32px] font-semibold leading-none tabular-nums">
               {doneThisWeek}
               <span className="text-mute">/{wp.daysPerWeek}</span>
-              <span className="ml-2 text-[15px] font-normal text-mute">
-                이번 주
-              </span>
             </p>
             {weekStats.sets > 0 && (
               <p className="mt-2 text-[13px] text-mute tabular-nums">
@@ -276,9 +273,6 @@ export default function WorkoutPage() {
                   );
                 })}
               </ol>
-              {selDate <= today && Object.keys(dayLifts).length === 0 && (
-                <p className="mt-1 text-[12px] text-mute">종목을 누르면 세트를 기록하고, 지난번 기록으로 오늘 목표를 알려 드려요.</p>
-              )}
               {session.cardio && (
                 <p className="mt-2 rounded-2xl bg-panel p-3 text-[14px]">
                   {session.cardio}
@@ -300,9 +294,6 @@ export default function WorkoutPage() {
           ) : (
             <Card>
               <p className="text-[17px] font-bold">쉬는 날</p>
-              <p className="mt-1 text-[14px] text-mute">
-                가벼운 걷기 20~30분과 스트레칭 정도면 충분합니다.
-              </p>
               {next && (
                 <button
                   onClick={() => setSel(next.weekday)}
@@ -345,14 +336,13 @@ export default function WorkoutPage() {
                 </li>
               ))}
             </ul>
-            {kit.some((k) => k.product) && <p className="mt-2 text-[11px] text-mute">예시 상품 · 무신사 연결 전 가상 데이터</p>}
+            {kit.some((k) => k.product) && <p className="mt-2 text-[11px] text-mute">예시 상품</p>}
           </Card>
           <LiftHistoryCard lifts={lifts} onOpen={setHist} className="mt-3 lg:hidden" />
         </div>
       </div>
       <p className="mt-4 text-[12px] text-mute">
-        처음 2주는 무게보다 자세에 집중하세요. 통증이 있으면 그 운동은 빼고
-        진행합니다.
+        통증이 있으면 그 운동은 빼세요.
       </p>
 
       <Sheet
@@ -396,7 +386,6 @@ export default function WorkoutPage() {
                 );
               })}
             </div>
-            <p className="mt-1 text-[12px] text-mute">요일을 눌러 바꿀 수 있어요. 주 3일 이하면 전신 운동이라 하루씩 띄우는 게 회복에 좋아요.</p>
           </div>
           <Seg
             value={wp.place}
@@ -416,7 +405,6 @@ export default function WorkoutPage() {
           />
           <div className="rounded-2xl bg-panel p-3">
             <p className="text-[14px] font-semibold">캘린더에 운동 요일 넣기</p>
-            <p className="mb-2 text-[12px] text-mute">매주 반복 일정과 30분 전 알림이 들어가요. 요일을 바꾸면 다시 넣어 주세요.</p>
             <div className="flex gap-2">
               <input
                 type="time"
@@ -481,7 +469,6 @@ export default function WorkoutPage() {
       <Sheet open={guide !== null} onClose={() => setGuide(null)} title={guide ?? ""}>
         {guide && (
           <>
-            <p className="text-[13px] text-mute">아직 할 날이 아니라 기록은 그날 할 수 있어요. 자세를 미리 봐 두세요.</p>
             <FormGuideBox name={guide} defaultOpen />
           </>
         )}

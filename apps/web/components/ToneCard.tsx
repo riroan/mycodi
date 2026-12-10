@@ -58,7 +58,6 @@ function Quiz({ onDone }: { onDone: (t: Tone) => void }) {
           ← 이전 문항
         </button>
       )}
-      <p className="mt-4 text-[12px] text-mute">자연광 아래에서 보면 더 정확해요. 전문 진단이 아니라 옷 고를 때 참고할 정도예요.</p>
     </div>
   );
 }
@@ -91,7 +90,7 @@ function PhotoTone({ onDone }: { onDone: (t: Tone) => void }) {
       {!res ? (
         <>
           <p className="text-[14px] font-semibold">셀카로 보기</p>
-          <p className="mt-0.5 text-[12px] text-mute">자연광에서 화장·필터 없이 정면으로. 사진은 분석에만 쓰고 저장하지 않아요.</p>
+          <p className="mt-0.5 text-[12px] text-mute">사진은 저장하지 않아요.</p>
           <label className={`mt-2.5 flex min-h-11 cursor-pointer items-center justify-center rounded-xl bg-panel text-[14px] font-semibold focus-within:ring-2 focus-within:ring-ac ${busy ? "opacity-60" : ""}`}>
             {busy ? "보는 중…" : "사진 고르기"}
             <input type="file" accept="image/*" capture="user" className="sr-only" disabled={busy} onChange={(e) => pick(e.target.files?.[0])} />
@@ -139,7 +138,6 @@ export function ToneCard({ className = "" }: { className?: string }) {
       </div>
       {!info ? (
         <>
-          <p className="mb-3 text-[14px] text-mute">셀카 한 장이나 질문 6개로 웜·쿨과 선명·부드러움을 어림해요. 결과는 상의·아우터 색 추천에 반영돼요.</p>
           <Button className="w-full" onClick={() => setQuiz(true)}>
             1분 체크하기
           </Button>

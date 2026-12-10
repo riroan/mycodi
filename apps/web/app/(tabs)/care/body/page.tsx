@@ -153,7 +153,6 @@ export default function BodyPage() {
               {log[date] ? "고치기" : "저장"}
             </Button>
           </div>
-          <p className="mt-3 text-[12px] text-mute">아침에 일어나 화장실 다녀온 뒤, 같은 시간에 재면 흐름이 정확해요. 하루하루 오르내리는 건 물 때문이라 7일 평균을 보세요.</p>
         </Card>
 
         <Card>
@@ -201,7 +200,6 @@ export default function BodyPage() {
             </p>
           )}
           {(metric === "muscle" || metric === "fat") && recomp && <p className="mt-2 text-[13px]">{recomp}</p>}
-          {metric === "weight" && !profile.height && latest && <p className="mt-2 text-[12px] text-mute">내 정보에 키를 넣으면 BMI도 보여 드려요.</p>}
         </Card>
 
         <Card className="lg:col-span-2">

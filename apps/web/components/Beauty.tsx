@@ -100,4 +100,4 @@ export function BeautyList({ products, onAdd, owned = [], grid }: { products: Be
   );
 }
 
-export const MockNote = () => <p className="mb-3 text-[12px] text-mute">예시 상품이에요. 무신사 뷰티 연결 전까지 보여 주는 가상 데이터입니다.</p>;
+export const MockNote = () => <p className="mb-3 text-[12px] text-mute">예시 상품</p>;

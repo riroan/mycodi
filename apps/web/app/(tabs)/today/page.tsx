@@ -76,7 +76,6 @@ export default function TodayPage() {
     if (e) setTpo(EVENT_INFO[e.kind].tpo);
   }, [events, eventsReady]);
   const [ai, setAi] = useState<{ key: string; picks: AiPick[] } | null>(null);
-  const [aiMock, setAiMock] = useState(false);
   const [aiState, setAiState] = useState<"idle" | "loading" | "error" | "off">("idle");
   const [aiMsg, setAiMsg] = useState("");
   const [editWeather, setEditWeather] = useState(false);
@@ -91,8 +90,7 @@ export default function TodayPage() {
       .then((r) => r.json())
       .then((s: { claude: boolean; claudeMock?: boolean }) => {
         if (!alive) return;
-        if (s.claudeMock) setAiMock(true);
-        else if (!s.claude) setAiState("off");
+        if (!s.claude && !s.claudeMock) setAiState("off");
       })
       .catch(() => undefined);
     return () => {
@@ -284,7 +282,6 @@ export default function TodayPage() {
         <Card className="mb-5 flex items-center gap-4">
           <OutfitBoard pieces={yItems.map(itemToPiece)} className="w-20 shrink-0 sm:w-24" />
           <div className="min-w-0 flex-1">
-            <p className="text-[13px] text-mute">어제 입은 코디, 어땠어요?</p>
             <p className="truncate text-[15px] font-semibold">{log[yesterday]?.title || yItems.map((i) => i.name).join(" · ")}</p>
             <RateOutfit date={yesterday} className="mt-2" onRate={() => setKeepY(true)} />
           </div>
@@ -292,23 +289,25 @@ export default function TodayPage() {
       )}
 
       {todayItems.length >= 2 && (
-        <Card className="mb-5 flex items-center gap-4">
-          <div ref={todayBoard} className="w-28 shrink-0 sm:w-36">
-            <OutfitBoard pieces={todayItems.map(itemToPiece)} />
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="text-[13px] font-semibold text-ac">오늘 입은 코디</p>
-            <p className="truncate text-[17px] font-bold">{todayEntry?.title ?? "기록됨"}</p>
-            <p className="truncate text-[13px] text-mute">{todayItems.map((i) => i.name).join(" · ")}</p>
-            <RateOutfit date={today} className="mt-2" />
-            <div className="mt-1 flex flex-wrap gap-x-4">
-              <OotdButton date={today} />
-              <ShareOutfitButton boardRef={todayBoard} title={todayEntry?.title || "오늘의 코디"} sub={todayItems.map((i) => i.name).join(" · ")} />
+        <Card className="mb-5">
+          <div className="flex items-center gap-4">
+            <div ref={todayBoard} className="w-24 shrink-0 sm:w-36">
+              <OutfitBoard pieces={todayItems.map(itemToPiece)} />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-[13px] font-semibold text-ac">오늘 입은 코디</p>
+              <p className="truncate text-[17px] font-bold">{todayEntry?.title ?? "기록됨"}</p>
+              <p className="line-clamp-2 text-[13px] text-mute">{todayItems.map((i) => i.name).join(" · ")}</p>
             </div>
           </div>
-          <Button variant="ghost" onClick={() => wearPick(todayEntry!.itemIds, todayEntry!.title ?? "")} className="shrink-0">
-            취소
-          </Button>
+          <RateOutfit date={today} className="mt-3" />
+          <div className="mt-1 flex flex-wrap items-center gap-x-4">
+            <OotdButton date={today} />
+            <ShareOutfitButton boardRef={todayBoard} title={todayEntry?.title || "오늘의 코디"} sub={todayItems.map((i) => i.name).join(" · ")} />
+            <button onClick={() => wearPick(todayEntry!.itemIds, todayEntry!.title ?? "")} className="ml-auto min-h-9 text-[13px] text-mute">
+              취소
+            </button>
+          </div>
         </Card>
       )}
 
@@ -330,7 +329,6 @@ export default function TodayPage() {
                   </li>
                 ))}
               </ul>
-              <p className="mt-1.5 text-[11px] text-mute">예시 상품 · 무신사 연결 전 가상 데이터</p>
             </div>
           )}
           <div className="mt-3 flex gap-2">
@@ -399,10 +397,8 @@ export default function TodayPage() {
             {aiState === "loading" ? "스타일리스트가 고르는 중…" : ai?.key === planKey ? "다시 골라 달라고 하기" : "AI 스타일리스트에게 골라 달라고 하기"}
           </Button>
           {aiState === "error" && <p className="mt-2 text-sm text-warn">{aiMsg}</p>}
-          {aiMock && <p className="mt-2 text-[12px] text-mute">예시 스타일리스트예요. 서버에 ANTHROPIC_API_KEY를 넣으면 Claude가 직접 골라요.</p>}
         </div>
       )}
-      {aiState === "off" && <p className="mt-3 text-[12px] text-mute">AI 스타일리스트는 서버에 ANTHROPIC_API_KEY를 넣으면 켜져요. 지금은 규칙 엔진 추천입니다.</p>}
 
       <div className="mb-3 mt-4 grid grid-cols-1 gap-3 lg:grid-cols-2 lg:items-start lg:gap-5">
         <StartChecklist />
@@ -417,7 +413,6 @@ export default function TodayPage() {
         </span>
         <span className="min-w-0 flex-1">
           <span className="block text-[16px] font-bold">이번 주 코디 미리 짜기</span>
-          <span className="block text-[13px] text-mute">일주일 예보에 맞춰 겹치지 않게 7일 치를 한 번에</span>
         </span>
         <span className="text-mute" aria-hidden>
           →
@@ -443,7 +438,6 @@ export default function TodayPage() {
                   <div className="rounded-[22px] border border-line/70 bg-card p-2.5">
                     <OutfitBoard pieces={m.pieces.map((p) => itemToPiece(p.item!))} />
                     <p className="mt-2 truncate px-1 font-semibold">{m.look.title}</p>
-                    <p className="line-clamp-2 px-1 text-[13px] text-mute">{m.look.summary}</p>
                     <Button variant="ghost" className="mt-2 w-full" onClick={() => wearPick(ids, m.look.title)}>
                       {todayEntry && sameSet(todayEntry.itemIds, ids) ? "오늘 입는 중 ✓" : "이거 입을게"}
                     </Button>

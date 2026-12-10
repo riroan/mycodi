@@ -41,7 +41,6 @@ export function CalendarImport({ onApply }: { onApply: (g: CalGuess[], addEvents
 
   return (
     <div className="space-y-4">
-      <p className="text-[13px] text-mute">일정 제목으로 그날 자리(출근·미팅·데이트·운동…)를 어림해 이번 주 코디에 반영해요. 일정은 이 기기 밖으로 나가지 않아요.</p>
       <div className="grid grid-cols-2 gap-2">
         <Button variant="ghost" onClick={() => load(sampleCalendar(today), "sample")}>
           예시 캘린더 불러오기
@@ -96,7 +95,6 @@ export function CalendarImport({ onApply }: { onApply: (g: CalGuess[], addEvents
               <input type="checkbox" checked={addEvents} onChange={(e) => setAddEvents(e.target.checked)} className="mt-0.5 size-4 accent-[var(--ac)]" />
               <span>
                 중요한 날 {newEvents.length}개({newEvents.map((g) => EVENT_INFO[g.event!].label).join(", ")})도 준비 일정에 넣기
-                <span className="block text-mute">며칠 전부터 이발·옷 준비를 나눠 알려 드려요</span>
               </span>
             </label>
           )}

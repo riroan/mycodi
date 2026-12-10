@@ -117,7 +117,6 @@ export function CaffeineCard({ bed, className = "" }: { bed: string; className?:
           ))}
         </ul>
       )}
-      <p className="mt-3 text-[12px] text-mute">반감기 5시간(성인 평균)으로 계산해요. 사람마다 2~10시간으로 달라요. 카페인 양은 흔한 한 잔 기준 예시예요.</p>
     </Card>
   );
 }

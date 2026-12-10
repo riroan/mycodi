@@ -44,11 +44,11 @@ export function OrdersPanel() {
     toast("반품으로 기록했어요", { label: "되돌리기", run: () => setOrders(prev) });
   }
 
-  if (!orders.length) return <p className="rounded-2xl bg-panel p-3 text-[13px] text-mute">아직 주문이 없어요. 상품을 열어 "주문했어요"를 누르면 배송을 따라가요.</p>;
+  if (!orders.length) return <p className="rounded-2xl bg-panel p-3 text-[13px] text-mute">아직 주문이 없어요.</p>;
 
   return (
     <div className="space-y-5">
-      <p className="text-[12px] text-mute">예시 배송 정보예요. 실제 택배 조회 대신 주문일로 단계를 어림해요.</p>
+      <p className="text-[12px] text-mute">예시 배송 정보</p>
       {open.length > 0 && (
         <ul className="space-y-3">
           {open.map((o) => {

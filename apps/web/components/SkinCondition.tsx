@@ -21,7 +21,6 @@ export function SkinCondition({ compact = false }: { compact?: boolean }) {
 
   return (
     <div>
-      {!compact && <p className="mb-2 text-[13px] text-mute">아침 거울 보고 한 번 눌러 두면, 잠·스킨케어와의 관계를 찾아 드려요.</p>}
       <div className="flex gap-1.5" role="group" aria-label="오늘 피부 상태">
         {COND.map((c) => {
           const on = t.cond === c.v;

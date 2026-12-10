@@ -46,7 +46,6 @@ function Plates({ total }: { total: number }) {
           <>
             <span className="text-mute">한쪽 </span>
             <b>{side.map(fmtKg).join(" + ")}kg</b>
-            <span className="text-mute"> · 바 20kg 포함</span>
           </>
         ) : (
           <span className="text-mute">빈 바 20kg</span>
@@ -203,7 +202,6 @@ export function LiftSheet({
       {kind === "weight" && usesBarbell(name) && <Plates total={w} />}
       {kind === "weight" && sets.length === 0 && warmupSets(w, usesBarbell(name)).length > 0 && (
         <div className="mt-3 rounded-2xl border border-dashed border-line px-3.5 py-2.5">
-          <p className="text-[12px] text-mute">먼저 워밍업 (기록 안 해도 돼요)</p>
           <p className="mt-0.5 text-[14px] tabular-nums">
             {warmupSets(w, usesBarbell(name))
               .map((x) => `${fmtKg(x.w)}kg×${x.r}`)
@@ -263,13 +261,11 @@ export function LiftSheet({
               );
             })}
           </ul>
-          {kind === "weight" && <p className="mt-2 text-[11px] text-mute">1RM은 무게와 반복수로 추정한 값이에요 (Epley 공식).</p>}
         </div>
       )}
       {onSwap && alternativesFor(orig ?? name).length > 0 && (
         <div className="mt-5 border-t border-line pt-4">
           <h3 className="text-[15px] font-bold">다른 운동으로 바꾸기</h3>
-          <p className="mt-0.5 text-[12px] text-mute">기구가 없거나 자리가 찼을 때, 아플 때. 바꾸면 다음 주 계획에도 유지돼요.</p>
           <ul className="mt-2 flex flex-wrap gap-1.5">
             {orig && (
               <li>

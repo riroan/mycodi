@@ -35,7 +35,6 @@ export function FitCard({ className = "" }: { className?: string }) {
           </li>
         ))}
       </ul>
-      <p className="mt-2 text-[12px] text-mute">키와 최근 몸무게 기준이에요. 몸무게를 기록하면 따라 바뀌어요.</p>
     </Card>
   );
 }

@@ -47,7 +47,7 @@ export function SalesCard({ wish, className = "" }: { wish: Product[]; className
           );
         })}
       </ul>
-      <p className="mt-1 text-[12px] text-mute">급하지 않은 건 세일까지 기다려도 좋아요. 흔한 시즌 세일 시기로 만든 예시예요.</p>
+      <p className="mt-1 text-[12px] text-mute">예시 세일 일정</p>
     </Card>
   );
 }

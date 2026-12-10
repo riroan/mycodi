@@ -99,7 +99,6 @@ export function DressCodePanel() {
             지금 옷장으로는 맞추기 어려워요. 모자란 것: <b className="font-semibold">{res.missing.join(", ")}</b>
           </p>
         )}
-        <p className="mt-2 text-[12px] text-mute">오늘 날씨 기준으로 골랐어요. 빨래 바구니·보관 중인 옷은 빼고 봐요.</p>
       </section>
     </div>
   );

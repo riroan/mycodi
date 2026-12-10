@@ -246,8 +246,7 @@ export function Skin() {
       <SunCard weather={weather} />
       <CreamCard skin={skin} weather={weather} />
       <p className="text-[12px] text-mute">
-        피부 질환이 의심되는 증상(심한 염증, 오래가는 발진)은 피부과 진료를
-        받으세요. 이 탭은 루틴 정리용입니다.
+        증상이 심하면 피부과 진료를 받으세요.
       </p>
 
       <Sheet open={picking !== null} onClose={() => setPicking(null)} title={picking ? `${STEP_LABEL[picking]} 고르기` : ""}>
@@ -274,7 +273,6 @@ export function Skin() {
       <Sheet open={!!openingP} onClose={() => setOpening(null)} title={openingP ? `${openingP.name} 개봉일` : ""}>
         {openingP && (
           <div className="space-y-3">
-            <p className="text-[14px] text-mute">뜯은 날을 알려 주면 보통 쓰는 양으로 언제쯤 다 쓸지 어림해요. 다 써 갈 때 관리 화면에서 알려 드려요.</p>
             <Button
               className="w-full"
               onClick={() => {
@@ -507,11 +505,7 @@ export function Hair() {
                 </b>
               )}
             </p>
-          ) : (
-            <p className="mt-1 text-[14px] text-mute">
-              마지막 커트 날짜를 넣으면 다음 커트 시점을 알려 줍니다.
-            </p>
-          )}
+          ) : null}
           <div className="mt-2 flex items-end gap-2">
             <Field label="마지막 커트">
               <input
@@ -537,7 +531,7 @@ export function Hair() {
         <Card className="lg:max-w-3xl">
           <h2 className="text-[17px] font-bold">{chosen.name} 손질 제품</h2>
           <p className="mb-3 text-[13px] text-mute">
-            {hair.thickness === "thin" || hair.density === "low" ? "숱이 적은 편이라 볼륨 제품을 함께 넣었어요. " : ""}예시 상품이에요. 무신사 뷰티 연결 전까지 보여 주는 가상 데이터입니다.
+            {hair.thickness === "thin" || hair.density === "low" ? "숱이 적은 편이라 볼륨 제품을 함께 넣었어요. " : ""}예시 상품
           </p>
           <BeautyList products={hairProductsFor(chosen.key, hair.thickness === "thin" || hair.density === "low")} />
         </Card>

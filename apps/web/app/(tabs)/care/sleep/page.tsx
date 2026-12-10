@@ -116,7 +116,6 @@ export default function SleepPage() {
               {exists ? "고치기" : "저장"}
             </Button>
           </div>
-          <p className="mt-2 text-[12px] text-mute">날짜는 일어난 날 기준이에요.</p>
           <button
             onClick={() => {
               const before = log;

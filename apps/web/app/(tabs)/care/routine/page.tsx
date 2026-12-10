@@ -84,7 +84,6 @@ export default function RoutinePage() {
           {never.length > 0 && (
             <Card>
               <h2 className="text-[17px] font-bold">처음 기록하기</h2>
-              <p className="mt-0.5 text-[13px] text-mute">마지막으로 한 날을 넣거나, 오늘 했다면 바로 눌러요. 안 하는 건 꺼 두세요.</p>
               <ul className="mt-2 divide-y divide-line">
                 {never.map((s) => (
                   <li key={s.def.key} className="flex items-center gap-2 py-2">

@@ -21,7 +21,7 @@ test("옷장: 오래 안 입은 옷을 정리하고 되돌린다", async ({ page
   await expect(sheet.getByText("네이비 울 코트")).toBeVisible();
   await expect(sheet.getByText(/\d+~[\d,]+원/)).toBeVisible();
   await sheet.getByRole("button", { name: "정리했어요" }).click();
-  await expect(sheet.getByText("지금은 정리할 옷이 없어요", { exact: false })).toBeVisible();
+  await expect(sheet.getByText("정리할 옷이 없어요", { exact: false })).toBeVisible();
   await page.getByRole("button", { name: "되돌리기" }).click();
   await expect(sheet.getByText("네이비 울 코트")).toBeVisible();
   expect(errors).toEqual([]);

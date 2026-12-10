@@ -309,7 +309,7 @@ export default function ClosetPage() {
         </ul>
       )}
       {closet.some((i) => i.id.startsWith("s-")) && (
-        <p className="mt-6 text-[12px] text-mute">처음 보이는 옷들은 예시입니다. 눌러서 지우거나 내 옷으로 바꿔 주세요. 한 번에 지우려면 내 정보 → 예시 옷 지우기.</p>
+        <p className="mt-6 text-[12px] text-mute">예시 옷이에요. 내 정보 → 예시 옷 지우기</p>
       )}
 
       <Sheet open={viewing !== null} onClose={() => setViewing(null)} title="옷 정보">
@@ -339,7 +339,6 @@ export default function ClosetPage() {
       </Sheet>
 
       <Sheet open={lifeOpen} onClose={() => setLifeOpen(false)} title="곧 바꿀 옷">
-        <p className="mb-3 text-[13px] text-mute">종류별 평균 수명(입은 횟수·햇수)으로 계산했어요. 바꾸기 전에 오래 입는 관리법도 같이 보세요.</p>
         <ul className="space-y-2">
           {worn.map(({ item, life }) => (
             <li key={item.id}>

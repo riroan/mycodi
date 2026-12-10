@@ -75,7 +75,6 @@ export function HairlineCard({ className = "" }: { className?: string }) {
         {r.text}
       </p>
 
-      <p className="mt-3 text-[13px] text-mute">거울 두 개로 위에서 본 모습과 가장 비슷한 그림을 고르세요.</p>
       <div className="no-scrollbar -mx-1 mt-2 flex gap-1.5 overflow-x-auto px-1 pb-1" role="group" aria-label="헤어라인 단계">
         {STAGES.map((s) => (
           <button key={s} onClick={() => setStage(s)} aria-pressed={stage === s} className={`flex w-16 shrink-0 flex-col items-center rounded-2xl border p-1.5 ${stage === s ? "border-ac bg-acbg" : "border-line hover:bg-panel"}`}>
@@ -124,7 +123,6 @@ export function HairlineCard({ className = "" }: { className?: string }) {
           ))}
         </ul>
       </details>
-      <p className="mt-2 text-[12px] text-mute">진단이 아닌 변화 기록용이에요. 기록은 이 기기에만 저장돼요.</p>
     </Card>
   );
 }

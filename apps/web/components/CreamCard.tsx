@@ -72,7 +72,6 @@ export function CreamCard({ skin, weather, className = "" }: { skin: SkinType; w
           <dd>{info.keys.join(" · ")}</dd>
         </dl>
         <p className="mt-2.5 rounded-xl bg-panel p-2.5 text-[13px]">{info.how}</p>
-        {!info.face && <p className="mt-2 text-[12px] text-mute">얼굴 루틴 단계가 아니라 내 제품엔 넣지 않아요.</p>}
       </div>
 
       <div className="mt-3">

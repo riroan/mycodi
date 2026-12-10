@@ -132,9 +132,6 @@ export default function MePage() {
             />
           </div>
           <div>
-            <p className="mb-1.5 text-[13px] text-mute">
-              자주 가는 자리 (쇼핑 추천 기준)
-            </p>
             <div className="flex flex-wrap gap-2">
               {(Object.keys(TPO_LABEL) as Tpo[])
                 .filter((t) => t !== "workout")
@@ -159,16 +156,14 @@ export default function MePage() {
         <Card>
           <h2 className="font-bold">아이폰 홈 화면에 설치</h2>
           <p className="mt-1 text-[14px] text-mute">
-            Safari에서 공유 버튼 → “홈 화면에 추가”. 설치하면 주소창 없이 앱처럼
-            열립니다.
+            Safari 공유 → 홈 화면에 추가
           </p>
         </Card>
 
         <Card>
           <h2 className="font-bold">백업과 복원</h2>
           <p className="mt-1 text-[14px] text-mute">
-            옷장·코디·기록은 이 기기에만 저장돼요. 아이폰은 오래 열지 않은
-            사이트 데이터를 지울 수 있으니 가끔 백업해 두세요.
+            데이터는 이 기기에만 있어요. 가끔 백업하세요.
           </p>
           <div className="mt-3 flex gap-2">
             <Button className="flex-1" onClick={() => void backup()}>
@@ -201,9 +196,6 @@ export default function MePage() {
         {samples > 0 && (
           <Card>
             <h2 className="font-bold">예시 옷 {samples}벌</h2>
-            <p className="mt-1 text-[14px] text-mute">
-              처음에 넣어 둔 예시입니다. 내 옷을 등록했다면 지워 주세요.
-            </p>
             <Button
               variant="ghost"
               className="mt-2 w-full text-warn"
@@ -244,7 +236,6 @@ function AlertsCard() {
   return (
     <Card>
       <h2 className="font-bold">오늘 화면 알림</h2>
-      <p className="mb-3 mt-0.5 text-[13px] text-mute">오늘 화면 위쪽에 띄울 것만 켜 두세요.</p>
       <div className="flex flex-wrap gap-2">
         {ALERTS.map(([k, label]) => (
           <Chip key={k} on={!off.includes(k)} onClick={() => setOff((o) => (o.includes(k) ? o.filter((x) => x !== k) : [...o, k]))}>
