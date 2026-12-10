@@ -55,3 +55,36 @@ test("이번 주 코디: 예시 캘린더를 반영한다", async ({ page }) => 
   await expect(page.getByText("7일 일정을 반영했어요")).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test("수면: 카페인을 기록하면 잠들 때 남는 양을 알려준다", async ({ page }) => {
+  const errors = collectErrors(page);
+  await prepare(page, {});
+  await page.goto("/care/sleep");
+  await page.locator("#caf-t").fill("21:30");
+  await page.getByRole("button", { name: /^콜드브루/ }).click();
+  await expect(page.getByText(/잠들 때 약 \d+mg 남아요/)).toBeVisible();
+  await expect(page.getByText(/디카페인으로/)).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("옷장: 세탁 기호를 고르면 세탁 방법을 정리한다", async ({ page }) => {
+  const errors = collectErrors(page);
+  await prepare(page, {});
+  await page.goto("/closet?label=1");
+  const sheet = page.getByRole("dialog");
+  await sheet.getByRole("button", { name: "손세탁", exact: true }).click();
+  await sheet.getByRole("button", { name: "건조기 금지", exact: true }).click();
+  await expect(sheet.getByText(/^손세탁 \(세탁기라면/)).toBeVisible();
+  await expect(sheet.getByText("건조기 금지", { exact: true }).last()).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("코디: 드레스코드 문구로 뜻과 조합을 보여준다", async ({ page }) => {
+  const errors = collectErrors(page);
+  await prepare(page, {});
+  await page.goto("/looks?code=1");
+  await page.getByLabel("초대장·공지에 적힌 드레스코드").fill("세미 포멀로 와 주세요");
+  await expect(page.getByRole("heading", { name: "세미 포멀" })).toBeVisible();
+  await expect(page.getByText("내 옷장에서 맞춰 보면")).toBeVisible();
+  expect(errors).toEqual([]);
+});
