@@ -8,6 +8,8 @@ export interface TripInput {
   /** 며칠 동안 (1~10) */
   days: number;
   weather: Weather;
+  /** 날마다 예보 (있으면 weather 대신 씀) */
+  weathers?: (Weather | undefined)[];
   /** 날마다 자리 (없으면 casual) */
   tpos?: Tpo[];
 }
@@ -34,18 +36,24 @@ export interface TripPlan {
  */
 export function planTrip(closet: Item[], input: TripInput, profile: Profile): TripPlan {
   const n = Math.max(1, Math.min(10, Math.round(input.days)));
-  const temp = effectiveTemp(input.weather, profile.coldSensitivity);
+  const ws = Array.from({ length: n }, (_, i) => input.weathers?.[i] ?? input.weather);
+  // 짐 목록은 가장 추운 날·비 올 확률이 가장 높은 날 기준
+  const worst: Weather = { ...input.weather, tMin: Math.min(...ws.map((w) => w.tMin)), tMax: Math.max(...ws.map((w) => w.tMax)), rainProb: Math.max(...ws.map((w) => w.rainProb)), uvIndex: Math.max(...ws.map((w) => w.uvIndex ?? 0)) };
+  const temp = effectiveTemp({ ...worst, tMax: Math.min(...ws.map((w) => w.tMax)) }, profile.coldSensitivity);
+  const hot = Math.max(...ws.map((w) => effectiveTemp(w, profile.coldSensitivity)));
   const band = bandFor(temp);
   const packed = new Map<string, { item: Item; uses: number }>();
   const topUses = new Map<string, number>();
-  const cache = new Map<Tpo, OutfitPick[]>();
+  const cache = new Map<string, OutfitPick[]>();
   const days: TripDay[] = [];
 
   for (let i = 0; i < n; i++) {
     const date = addDays(input.start, i);
     const tpo = input.tpos?.[i] ?? "casual";
-    if (!cache.has(tpo)) cache.set(tpo, rankOutfits(closet, { weather: input.weather, tpo, today: input.start }, profile).slice(0, 120));
-    const ranked = cache.get(tpo)!;
+    const w = input.weathers?.[i] ?? input.weather;
+    const key = `${tpo}|${w.tMin}|${w.tMax}|${w.rainProb}`;
+    if (!cache.has(key)) cache.set(key, rankOutfits(closet, { weather: w, tpo, today: input.start }, profile).slice(0, 120));
+    const ranked = cache.get(key)!;
     let best: { o: OutfitPick; s: number } | undefined;
     for (const o of ranked) {
       let s = o.score;
@@ -73,9 +81,9 @@ export function planTrip(closet: Item[], input: TripInput, profile: Profile): Tr
 
   const extras = [`속옷·양말 ${n + 1}벌`];
   if (n >= 2) extras.push("잠옷");
-  if (input.weather.rainProb >= 40) extras.push("접이식 우산");
+  if (worst.rainProb >= 40) extras.push("접이식 우산");
   if (temp <= 5) extras.push("목도리·장갑");
-  if ((input.weather.uvIndex ?? 0) >= 6 || temp >= 25) extras.push("선글라스·모자");
+  if ((worst.uvIndex ?? 0) >= 6 || hot >= 25) extras.push("선글라스·모자");
   if (input.tpos?.includes("workout")) extras.push("운동복 한 벌");
   if (band.outer === "optional") extras.push("얇은 겉옷 (저녁에 쌀쌀할 수 있어요)");
 

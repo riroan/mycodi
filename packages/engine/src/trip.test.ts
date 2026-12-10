@@ -24,4 +24,10 @@ describe("planTrip", () => {
     expect(p.items.filter((x) => x.wearOut).map((x) => x.item.id).sort()).toEqual([...firstIds].sort());
     expect(p.bagCount).toBe(p.items.length - firstIds.length);
   });
+  it("uses per-day forecast, packs for the coldest day", () => {
+    const cold = { tMin: -4, tMax: 2, rainProb: 0 };
+    const p = planTrip(closet, { start: "2026-12-12", days: 3, weather: w, weathers: [w, cold, w] }, DEFAULT_PROFILE);
+    expect(p.extras).toContain("목도리·장갑");
+    expect(p.days[1]!.pick?.outer).toBeDefined();
+  });
 });
