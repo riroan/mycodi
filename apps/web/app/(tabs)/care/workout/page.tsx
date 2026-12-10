@@ -27,6 +27,7 @@ import { Button, Card, Page, Seg, Sheet } from "@/components/ui";
 import { ConsistencyGrid } from "@/components/ConsistencyGrid";
 import { StretchCard } from "@/components/Stretch";
 import { RecoveryCard } from "@/components/RecoveryCard";
+import { GymCrowdCard } from "@/components/GymCrowd";
 import { useCloset, useLiftLog, useWorkoutLog, useWorkoutProfile } from "@/lib/data";
 import { LiftSheet } from "@/components/LiftSheet";
 import { FormGuideBox } from "@/components/FormGuide";
@@ -318,6 +319,7 @@ export default function WorkoutPage() {
               )}
             </Card>
           )}
+          {wp.place === "gym" && <GymCrowdCard className="mt-3 lg:mt-5" />}
           <RecoveryCard lifts={lifts} today={today} className="mt-3 lg:mt-5" />
           <StretchCard className="mt-3 lg:mt-5" hint={session ? "운동 끝나고 5분, 다음 날 덜 뻐근해요." : "쉬는 날엔 가볍게 풀어 주면 회복이 빨라요."} />
           <Card className="mt-3 lg:mt-5">
