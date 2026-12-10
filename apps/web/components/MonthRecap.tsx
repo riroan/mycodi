@@ -186,7 +186,7 @@ export function MonthRecapCard({
                   <p className="mb-2 text-[13px] text-mute">
                     가장 많이 입은 옷
                   </p>
-                  <ul className="grid grid-cols-3 gap-2">
+                  <ul className="grid max-w-sm grid-cols-3 gap-2">
                     {r.top.map((t) => {
                       const it = byId.get(t.id);
                       if (!it) return null;
