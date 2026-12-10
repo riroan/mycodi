@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { WEEKDAY, fmtKg, liftKind, weekStart, weeklyReport, type ReportInput, type WeeklyReport } from "@mycodi/engine";
 import { ItemThumb } from "@/components/ItemThumb";
+import { Insights } from "@/components/Insights";
 import { won } from "@/components/Product";
 import { Card, Page } from "@/components/ui";
 import {
@@ -245,6 +246,8 @@ export default function ReportPage() {
           )}
         </Card>
       </div>
+
+      {isThis && <Insights className="mt-3 lg:mt-5" />}
 
       <div className="mt-3 grid grid-cols-1 gap-3 lg:mt-5 lg:grid-cols-2 lg:gap-5">
         <Card>

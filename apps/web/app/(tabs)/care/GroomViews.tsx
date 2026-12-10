@@ -24,6 +24,7 @@ import {
 } from "@mycodi/engine";
 import { BeautyList, MockNote } from "@/components/Beauty";
 import { HairArt } from "@/components/HairArt";
+import { SkinCondition } from "@/components/SkinCondition";
 import { useToast } from "@/components/Toast";
 import { Button, Card, Field, Seg, Sheet, inputCls } from "@/components/ui";
 import { useHair, useSkinProducts, useSkinType } from "@/lib/data";
@@ -121,6 +122,11 @@ export function Skin() {
         }))}
         onChange={setSkin}
       />
+
+      <Card>
+        <h2 className="mb-1 text-[17px] font-bold">오늘 피부 상태</h2>
+        <SkinCondition />
+      </Card>
 
       {plan.todayTips.length > 0 && (
         <Card className="bg-acbg">

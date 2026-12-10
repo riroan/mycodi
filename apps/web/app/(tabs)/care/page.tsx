@@ -5,6 +5,8 @@ import { HAIR_STYLES, WEEKDAY, bodyTrend, cycleList, fmtDuration, sleepMinutes, 
 import { CareNav } from "@/components/CareNav";
 import { Spark } from "@/components/Spark";
 import { CycleRow } from "@/components/CycleRow";
+import { Insights } from "@/components/Insights";
+import { SkinCondition } from "@/components/SkinCondition";
 import { useToast } from "@/components/Toast";
 import { HairArt } from "@/components/HairArt";
 import { Card, Page } from "@/components/ui";
@@ -141,6 +143,8 @@ export default function CareHome() {
           </Link>
         </Card>
 
+        <Insights className="lg:col-span-2" />
+
         <Card>
           <div className="mb-3 flex items-baseline justify-between">
             <h2 className="text-[17px] font-bold">스킨케어</h2>
@@ -151,6 +155,10 @@ export default function CareHome() {
           <div className="space-y-2">
             <Check on={!!t.am} label="아침 루틴" sub={plan.am.map((s) => s.product?.name ?? s.suggestion).join(" → ")} onClick={() => setSkin("am")} />
             <Check on={!!t.pm} label="저녁 루틴" sub={plan.pm.map((s) => s.product?.name ?? s.suggestion).join(" → ")} onClick={() => setSkin("pm")} />
+          </div>
+          <div className="mt-3">
+            <p className="mb-1.5 text-[13px] text-mute">오늘 피부 상태</p>
+            <SkinCondition compact />
           </div>
           {plan.todayTips[0] && <p className="mt-3 rounded-2xl border border-line px-3 py-2.5 text-[13px]">💧 {plan.todayTips[0]}</p>}
           {plan.conflicts.length > 0 && (

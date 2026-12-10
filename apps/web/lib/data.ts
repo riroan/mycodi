@@ -17,6 +17,7 @@ import {
   type LiftLog,
   type CycleLog,
   type SleepLog,
+  type SkinDay,
 } from "@mycodi/engine";
 import { useCallback, useMemo } from "react";
 import type { Product } from "./shop-types";
@@ -62,7 +63,7 @@ export interface WearEntry {
 
 export const useOutfits = () => useStored<SavedOutfit[]>("outfits", () => seedOutfits(sampleCloset(), todayStr()));
 export const useWearLog = () => useStored<Record<string, WearEntry>>("wearLog", {});
-export type SkinLog = Record<string, { am?: boolean; pm?: boolean }>;
+export type SkinLog = Record<string, SkinDay>;
 export const useSkinLog = () => useStored<SkinLog>("skinLog", {});
 export const useBodyLog = () => useStored<BodyLog>("bodyLog", {});
 export const useLiftLog = () => useStored<LiftLog>("liftLog", {});
