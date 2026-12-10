@@ -28,3 +28,4 @@ export * from "./scent";
 export * from "./similar";
 export * from "./goals";
 export * from "./laundry";
+export * from "./recovery";
