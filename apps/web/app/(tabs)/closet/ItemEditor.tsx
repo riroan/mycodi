@@ -3,7 +3,7 @@ import { useMemo, useRef, useState } from "react";
 import { COLORS, COLOR_KEYS, isColorKey, similarOwned, type Category, type ColorKey, type Formality, type Item, type Warmth } from "@mycodi/engine";
 import { ItemThumb } from "@/components/ItemThumb";
 import { Button, Field, Seg, inputCls } from "@/components/ui";
-import { resizeImage } from "@/lib/image";
+import { imagePalette, resizeImage } from "@/lib/image";
 import { useCloset } from "@/lib/data";
 
 export const CAT_LABEL: Record<Category, string> = { outer: "아우터", top: "상의", bottom: "하의", shoes: "신발" };
@@ -69,6 +69,7 @@ export function ItemEditor({
   const [d, setD] = useState<Draft>(initial);
   const [tagging, setTagging] = useState<"idle" | "loading" | "done" | "error">("idle");
   const [msg, setMsg] = useState("");
+  const [mockTag, setMockTag] = useState(false);
   const [confirmDel, setConfirmDel] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const set = (patch: Partial<Draft>) => setD((p) => ({ ...p, ...patch }));
@@ -90,10 +91,12 @@ export function ItemEditor({
     if (!aiOn) return;
     setTagging("loading");
     try {
+      // 예시 분류(키 없을 때)는 이 주색과 비율로 어림한다
+      const shape = await imagePalette(image).catch(() => ({ palette: [], aspect: 1 }));
       const res = await fetch("/api/tag", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ image, hint: d.name || undefined }),
+        body: JSON.stringify({ image, hint: d.name || undefined, ...shape }),
       });
       const t = await res.json();
       if (!res.ok) throw new Error(t.error ?? "실패");
@@ -115,6 +118,7 @@ export function ItemEditor({
         material: t.material || undefined,
         tags: t.tags,
       }));
+      setMockTag(!!t.mock);
       setTagging("done");
     } catch (e) {
       setTagging("error");
@@ -151,7 +155,9 @@ export function ItemEditor({
             {tagging === "loading"
               ? "사진을 보고 분류하는 중…"
               : tagging === "done"
-                ? "자동으로 채웠습니다. 틀린 곳만 고쳐 주세요."
+                ? mockTag
+                  ? "예시 분류예요: 이름과 사진 색으로 어림했어요. 틀린 곳만 고쳐 주세요."
+                  : "자동으로 채웠습니다. 틀린 곳만 고쳐 주세요."
                 : aiOn
                   ? "사진을 찍으면 종류·색·두께를 자동으로 채웁니다."
                   : "자동 분류는 API 키 설정 후 쓸 수 있습니다."}

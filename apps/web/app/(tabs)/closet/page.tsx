@@ -105,7 +105,7 @@ export default function ClosetPage() {
   useEffect(() => {
     fetch("/api/status")
       .then((r) => r.json())
-      .then((s: { claude: boolean }) => setAiOn(s.claude))
+      .then((s: { claude: boolean; claudeMock?: boolean }) => setAiOn(s.claude || !!s.claudeMock))
       .catch(() => undefined);
   }, []);
 

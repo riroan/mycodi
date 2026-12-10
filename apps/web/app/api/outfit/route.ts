@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
-import { ClaudeRefusal, chooseOutfits, claudeConfigured } from "@/lib/claude";
+import { mockStylist } from "@mycodi/engine";
+import { ClaudeRefusal, chooseOutfits, claudeConfigured, claudeMock } from "@/lib/claude";
 
 const Body = z.object({
   weatherText: z.string().max(300),
@@ -10,9 +11,11 @@ const Body = z.object({
 });
 
 export async function POST(req: Request) {
-  if (!claudeConfigured()) return Response.json({ error: "ANTHROPIC_API_KEY가 없습니다." }, { status: 503 });
+  const mock = claudeMock();
+  if (!claudeConfigured() && !mock) return Response.json({ error: "ANTHROPIC_API_KEY가 없습니다." }, { status: 503 });
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "요청 형식 오류" }, { status: 400 });
+  if (mock) return Response.json({ picks: mockStylist(parsed.data), mock: true });
   try {
     return Response.json({ picks: await chooseOutfits(parsed.data) });
   } catch (e) {

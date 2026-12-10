@@ -8,6 +8,11 @@ export function claudeConfigured(): boolean {
   return !!(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);
 }
 
+/** 키가 없을 때 예시 동작(규칙으로 어림한 분류·설명)을 쓸지. CLAUDE_MOCK=off 면 기능을 끈다 */
+export function claudeMock(): boolean {
+  return !claudeConfigured() && process.env.CLAUDE_MOCK !== "off";
+}
+
 let client: Anthropic | undefined;
 function anthropic(): Anthropic {
   client ??= new Anthropic();

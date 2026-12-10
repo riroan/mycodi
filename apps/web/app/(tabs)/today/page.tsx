@@ -73,6 +73,7 @@ export default function TodayPage() {
     if (e) setTpo(EVENT_INFO[e.kind].tpo);
   }, [events, eventsReady]);
   const [ai, setAi] = useState<{ key: string; picks: AiPick[] } | null>(null);
+  const [aiMock, setAiMock] = useState(false);
   const [aiState, setAiState] = useState<"idle" | "loading" | "error" | "off">("idle");
   const [aiMsg, setAiMsg] = useState("");
   const [editWeather, setEditWeather] = useState(false);
@@ -85,7 +86,11 @@ export default function TodayPage() {
       .catch(() => alive && setFxError(true));
     fetch("/api/status")
       .then((r) => r.json())
-      .then((s: { claude: boolean }) => alive && !s.claude && setAiState("off"))
+      .then((s: { claude: boolean; claudeMock?: boolean }) => {
+        if (!alive) return;
+        if (s.claudeMock) setAiMock(true);
+        else if (!s.claude) setAiState("off");
+      })
       .catch(() => undefined);
     return () => {
       alive = false;
@@ -361,6 +366,7 @@ export default function TodayPage() {
             {aiState === "loading" ? "스타일리스트가 고르는 중…" : ai?.key === planKey ? "다시 골라 달라고 하기" : "AI 스타일리스트에게 골라 달라고 하기"}
           </Button>
           {aiState === "error" && <p className="mt-2 text-sm text-warn">{aiMsg}</p>}
+          {aiMock && <p className="mt-2 text-[12px] text-mute">예시 스타일리스트예요. 서버에 ANTHROPIC_API_KEY를 넣으면 Claude가 직접 골라요.</p>}
         </div>
       )}
       {aiState === "off" && <p className="mt-3 text-[12px] text-mute">AI 스타일리스트는 서버에 ANTHROPIC_API_KEY를 넣으면 켜져요. 지금은 규칙 엔진 추천입니다.</p>}

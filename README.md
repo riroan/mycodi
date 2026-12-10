@@ -80,7 +80,8 @@ pnpm --filter @mycodi/web build && pnpm --filter @mycodi/web e2e   # 16개 화�
 
 환경 변수는 모두 선택입니다. 비워 두면 해당 기능만 꺼지고 나머지는 동작합니다.
 
-- `ANTHROPIC_API_KEY`: 사진 자동 분류, AI 코디 설명
+- `ANTHROPIC_API_KEY`: 사진 자동 분류, AI 코디 설명. 없으면 **예시 모드**로 동작: 사진 분류는 상품명 낱말과 사진 주색·비율로 어림하고, 스타일리스트는 규칙 엔진 후보 중 서로 다른 3개를 골라 정해진 말투로 설명 (화면에 "예시" 표시)
+- `CLAUDE_MOCK=off`: 키가 없을 때 예시 모드 대신 두 기능을 끔
 - `MUSINSA_MCP_URL`: 무신사 MCP 서버 주소. 없으면 **예시 상품(더미 데이터)** 모드로 동작
 - `MUSINSA_MOCK=off`: MCP 없이도 예시 상품을 끄고 무신사 검색 링크만 보여 줌
 - `MUSINSA_MCP_SEARCH_TOOL`: 검색 도구 이름 (비우면 이름에 `search`가 들어간 도구)

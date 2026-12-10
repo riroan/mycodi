@@ -1,0 +1,42 @@
+import { expect, test } from "@playwright/test";
+
+// 키가 없는 CI에서는 Claude·무신사가 예시 데이터로 동작해야 한다
+test.describe("예시(mock) API", () => {
+  // API만 확인하니 한 번만
+  test.beforeEach(({}, info) => test.skip(info.project.name !== "desktop"));
+
+  test("상태", async ({ request }) => {
+    const s = await (await request.get("/api/status")).json();
+    expect(s).toMatchObject({ claude: false, claudeMock: true, musinsaMock: true });
+  });
+
+  test("사진 분류: 이름과 색으로 어림", async ({ request }) => {
+    const r = await request.post("/api/tag", {
+      data: { image: "data:image/jpeg;base64,AAAA", hint: "울 트렌치 코트", palette: [[216, 199, 166]], aspect: 1.2 },
+    });
+    expect(r.status()).toBe(200);
+    expect(await r.json()).toMatchObject({ mock: true, category: "outer", sub: "trench", colors: ["beige"] });
+  });
+
+  test("스타일리스트: 서로 다른 3개", async ({ request }) => {
+    const r = await request.post("/api/outfit", {
+      data: {
+        weatherText: "기준 기온 3°",
+        tpoLabel: "출근",
+        profileText: "",
+        candidates: ["캐멀 코트 + 그레이 니트 + 차콜 슬랙스", "캐멀 코트 + 그레이 니트 + 진청 청바지", "블랙 패딩 + 화이트 셔츠 + 진청 청바지", "네이비 블레이저 + 화이트 셔츠 + 베이지 치노"],
+      },
+    });
+    const { picks, mock } = await r.json();
+    expect(mock).toBe(true);
+    expect(picks).toHaveLength(3);
+    expect(new Set(picks.map((p: { title: string }) => p.title)).size).toBe(3);
+  });
+
+  test("쇼핑: 예시 상품 검색", async ({ request }) => {
+    const r = await request.get("/api/musinsa/search?q=코트");
+    expect(r.status()).toBe(200);
+    const body = await r.json();
+    expect(JSON.stringify(body)).toContain("코트");
+  });
+});

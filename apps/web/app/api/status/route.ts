@@ -1,6 +1,6 @@
-import { claudeConfigured } from "@/lib/claude";
+import { claudeConfigured, claudeMock } from "@/lib/claude";
 import { mcpConfigured, mockEnabled } from "@/lib/musinsa";
 
 export function GET() {
-  return Response.json({ claude: claudeConfigured(), musinsaMcp: mcpConfigured(), musinsaMock: mockEnabled() });
+  return Response.json({ claude: claudeConfigured(), claudeMock: claudeMock(), musinsaMcp: mcpConfigured(), musinsaMock: mockEnabled() });
 }
