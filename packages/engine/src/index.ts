@@ -21,3 +21,4 @@ export * from "./consistency";
 export * from "./fuel";
 export * from "./trip";
 export * from "./prefs";
+export * from "./beard";

@@ -191,6 +191,10 @@ export interface HairProfile {
   forehead: "show" | "hide" | "any";
   /** YYYY-MM-DD */
   lastCutOn?: string;
+  /** 수염 나는 정도 */
+  beard?: "sparse" | "normal" | "dense";
+  /** 고른 수염 스타일 */
+  beardKey?: string;
 }
 
 export interface HairStyle {

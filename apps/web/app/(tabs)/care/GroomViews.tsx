@@ -22,13 +22,17 @@ import {
   type SkinType,
   type Step,
   type Weather,
+  GROWTH_LABEL,
+  recommendBeard,
+  shaveTips,
+  type BeardGrowth,
 } from "@mycodi/engine";
 import { BeautyList, MockNote } from "@/components/Beauty";
 import { HairArt } from "@/components/HairArt";
 import { SkinCondition } from "@/components/SkinCondition";
 import { useToast } from "@/components/Toast";
 import { Button, Card, Field, Seg, Sheet, inputCls } from "@/components/ui";
-import { useHair, useSkinProducts, useSkinType } from "@/lib/data";
+import { useHair, useProfile, useSkinProducts, useSkinType } from "@/lib/data";
 import { todayStr, uid } from "@/lib/store";
 import { loadForecastOnce } from "@/lib/weather";
 
@@ -353,6 +357,57 @@ export function Skin() {
   );
 }
 
+function BeardCard() {
+  const [hair, setHair] = useHair();
+  const [skin] = useSkinType();
+  const [me] = useProfile();
+  const growth: BeardGrowth = hair.beard ?? "normal";
+  const recs = recommendBeard(hair.face, growth, me.dressCode === "suit").slice(0, 3);
+  const tips = shaveTips(skin);
+  return (
+    <Card className="lg:max-w-3xl">
+      <h3 className="text-[17px] font-bold">수염</h3>
+      <p className="mb-3 text-[13px] text-mute">
+        {FACE_LABEL[hair.face]} 얼굴{me.dressCode === "suit" ? " · 정장 회사" : ""} 기준이에요
+      </p>
+      <p className="mb-1.5 text-[13px] text-mute">수염이 나는 정도</p>
+      <Seg value={growth} options={(Object.keys(GROWTH_LABEL) as BeardGrowth[]).map((g) => ({ v: g, label: GROWTH_LABEL[g] }))} onChange={(beard) => setHair({ ...hair, beard })} />
+      <ul className="mt-3 space-y-2">
+        {recs.map((r, i) => {
+          const on = hair.beardKey === r.style.key;
+          return (
+            <li key={r.style.key}>
+              <button
+                onClick={() => setHair({ ...hair, beardKey: on ? undefined : r.style.key })}
+                aria-pressed={on}
+                className={`w-full rounded-2xl p-3.5 text-left transition ${on ? "bg-acbg ring-2 ring-ac" : "bg-panel hover:bg-line/50"}`}
+              >
+                <div className="flex items-baseline justify-between gap-2">
+                  <p className="text-[15px] font-semibold">
+                    {i === 0 && <span className="mr-1.5 text-[12px] font-bold text-ac">추천</span>}
+                    {r.style.name}
+                  </p>
+                  {on && <span className="shrink-0 text-[12px] font-semibold text-ac">내 스타일</span>}
+                </div>
+                <p className="mt-0.5 text-[12px] text-mute">{r.why.join(" · ")}</p>
+                <p className="mt-1.5 text-[13px] leading-snug">{r.style.how}</p>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      <div className="mt-4 border-t border-line pt-3">
+        <p className="mb-1.5 text-[13px] font-semibold">면도 요령 · {SKIN_LABEL[skin]} 피부</p>
+        <ul className="list-disc space-y-1 pl-5 text-[13px] text-mute">
+          {tips.map((t) => (
+            <li key={t}>{t}</li>
+          ))}
+        </ul>
+      </div>
+    </Card>
+  );
+}
+
 export function Hair() {
   const [hair, setHair] = useHair();
   const recs = useMemo(() => recommendHair(hair), [hair]);
@@ -509,6 +564,10 @@ export function Hair() {
             </Button>
           </Card>
         ))}
+      </div>
+
+      <div className="pt-3">
+        <BeardCard />
       </div>
     </div>
   );
