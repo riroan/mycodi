@@ -182,3 +182,4 @@ export function useCycles() {
   return { log, raw, set: setRaw, mark, unmark, ready };
 }
 export const useEvents = () => useStored<CareEvent[]>("events", []);
+export const usePriceLog = () => useStored<Record<string, Record<string, number>>>("priceLog", {});

@@ -5,12 +5,13 @@ import { Garment } from "@/components/Garment";
 import { OutfitBoard, itemToPiece } from "@/components/OutfitBoard";
 import { ProductCard, ProductDetail, discountOf, won } from "@/components/Product";
 import { Button, Card, Chip, Empty, Page, Seg, Sheet, inputCls } from "@/components/ui";
-import { useCloset, useProfile, useRecentProducts, useSkinProducts, useSkinType, useWishProducts } from "@/lib/data";
+import { useCloset, usePriceLog, useProfile, useRecentProducts, useSkinProducts, useSkinType, useWishProducts } from "@/lib/data";
+import { insightFor, priceDrop } from "@/lib/price";
 import { BeautyList } from "@/components/Beauty";
 import { searchProducts } from "@/lib/shop-client";
 import { catalogToProduct, type Product, type SearchResult } from "@/lib/shop-types";
 import { useToast } from "@/components/Toast";
-import { uid } from "@/lib/store";
+import { todayStr, uid } from "@/lib/store";
 
 type Tab = "pick" | "browse" | "wish";
 
@@ -381,9 +382,24 @@ export default function ShopPage() {
   const [profile] = useProfile();
   const [wish] = useWishProducts();
   const [tab, setTab] = useState<Tab>("pick");
+  // 오늘 화면의 "찜한 상품 가격 내림"에서 들어오면 찜 탭으로
+  useEffect(() => {
+    const t = new URLSearchParams(window.location.search).get("tab");
+    if (t === "wish" || t === "browse") setTab(t);
+  }, []);
+  const [priceLog] = usePriceLog();
+  const today = todayStr();
   const [open, setOpen] = useState<{ p: Product; mock: boolean } | null>(null);
   const gaps = useMemo(() => (ready ? findGaps(closet, profile, 6) : []), [closet, profile, ready]);
   const wishIds = useMemo(() => new Set(wish.map((w) => w.id)), [wish]);
+  const drops = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const p of wish) {
+      const d = priceDrop(insightFor(p, today, priceLog));
+      if (d) m.set(p.id, d);
+    }
+    return m;
+  }, [wish, today, priceLog]);
   const wishTotal = wish.reduce((s, p) => s + (p.salePrice ?? p.price ?? 0), 0);
   // 찜한 상품을 내 옷장과의 궁합(늘어나는 조합 수) 순으로
   const wishRanked = useMemo(() => {
@@ -458,7 +474,10 @@ export default function ShopPage() {
                 <p className="text-[13px] text-mute">찜한 {wish.length}개 모두 사면</p>
                 <p className="text-[22px] font-bold tabular-nums">{won(wishTotal)}</p>
               </div>
-              <p className="max-w-[12rem] text-right text-[12px] text-mute">내 옷장과 잘 맞는 순서예요. 산 옷은 상품을 눌러 바로 옷장에 넣을 수 있어요.</p>
+              <p className="max-w-[12rem] text-right text-[12px] text-mute">
+                {drops.size > 0 && <b className="mb-0.5 block text-[13px] text-sale">가격이 좋은 찜 {drops.size}개</b>}
+                내 옷장과 잘 맞는 순서예요. 산 옷은 상품을 눌러 바로 옷장에 넣을 수 있어요.
+              </p>
             </Card>
             {preview.length > 0 && (
               <section className="mb-6">
@@ -486,6 +505,7 @@ export default function ShopPage() {
               {wishRanked.map(({ p, add }, i) => (
                 <li key={p.id} className="min-w-0">
                   <ProductCard p={p} wished onOpen={() => openP(p, !!p.catalog)} />
+                  {drops.get(p.id) && <p className="mt-0.5 text-[12px] font-semibold text-sale">↓ {drops.get(p.id)}</p>}
                   {add !== undefined && (
                     <p className="mt-0.5 text-[12px] font-semibold tabular-nums text-ac">
                       {i === 0 && wishRanked.length > 1 ? "먼저 사기 좋아요 · " : ""}조합 +{add}

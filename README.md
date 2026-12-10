@@ -58,6 +58,7 @@ packages/engine   순수 TS 규칙 엔진 + 테스트
   similar.ts      비슷한 옷(중복 구매) 찾기
   laundry.ts      빨 때 된 옷과 빨래 바구니
   season.ts       계절 정리 (서울 평년 기온)
+  price.ts        찜 가격 기록·판단 (최저가/좋은 가격/기다리기), 예시 가격 기록
   trip.ts         여행 코디·짐 목록
   fuel.ts         단백질·물 목표와 기록
   goals.ts        몸무게·허리·종목 목표의 진행률과 달성 예상일
@@ -89,7 +90,7 @@ pnpm --filter @mycodi/web build && pnpm --filter @mycodi/web e2e   # 16개 화�
 - `MUSINSA_MCP_SEARCH_TOOL`: 검색 도구 이름 (비우면 이름에 `search`가 들어간 도구)
 - `MUSINSA_MCP_AUTH`: 서버가 요구하면 `Authorization` 헤더 값
 
-예시 상품은 `packages/engine/src/catalog.ts`에 있는 가상 브랜드·가격의 상품 85개(옷)와 그루밍 제품 24개(`beauty.ts`)입니다. 검색(`/api/musinsa/search?q=&cat=`), 상품 상세(내 옷장과 입혀 보기, 더하면 늘어나는 조합 수), 찜, "샀어요, 옷장에 넣기"까지 실제 MCP와 같은 흐름으로 써 볼 수 있고, 화면에는 "예시 상품" 표시가 붙습니다. MCP를 연결하면 같은 화면이 실제 상품으로 바뀝니다.
+예시 상품은 `packages/engine/src/catalog.ts`에 있는 가상 브랜드·가격의 상품 85개(옷)와 그루밍 제품 24개(`beauty.ts`)입니다. 검색(`/api/musinsa/search?q=&cat=`), 상품 상세(내 옷장과 입혀 보기, 더하면 늘어나는 조합 수), 찜(찜한 뒤 가격 변화와 60일 가격 그래프, "지금 사도 될까" 판단 — 예시 상품은 가상 세일 주기로 만든 예시 기록), "샀어요, 옷장에 넣기"까지 실제 MCP와 같은 흐름으로 써 볼 수 있고, 화면에는 "예시 상품" 표시가 붙습니다. MCP를 연결하면 같은 화면이 실제 상품으로 바뀝니다.
 
 MCP 서버의 도구 목록은 `GET /api/musinsa/tools`로 확인할 수 있습니다. 응답 모양이 서버마다 달라 `normalizeProducts`가 상품명·가격·이미지 키를 이름으로 추정하므로, 실제 서버에 붙인 뒤 키 이름을 맞춰야 할 수 있습니다.
 

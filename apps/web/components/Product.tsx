@@ -1,13 +1,15 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { TPO_LABEL, impactOf, outfitItems, pairWith, productToItem, recommendSize, similarOwned, tryOn } from "@mycodi/engine";
+import { TPO_LABEL, impactOf, outfitItems, pairWith, priceInsight, productToItem, recommendSize, recordPrice, similarOwned, tryOn } from "@mycodi/engine";
 import { ItemThumb } from "./ItemThumb";
 import { Garment } from "./Garment";
 import { OutfitBoard, itemToPiece } from "./OutfitBoard";
 import { useToast } from "./Toast";
 import { Button } from "./ui";
-import { useCloset, useProfile, useRecentProducts, useWishProducts } from "@/lib/data";
+import { useCloset, usePriceLog, useProfile, useRecentProducts, useWishProducts } from "@/lib/data";
+import { historyFor, nowPrice } from "@/lib/price";
+import { PriceChart } from "@/components/PriceChart";
 import { searchProducts } from "@/lib/shop-client";
 import { catalogToProduct, type Product, type SearchResult } from "@/lib/shop-types";
 import { todayStr, uid } from "@/lib/store";
@@ -87,6 +89,18 @@ export function ProductDetail({ p, mock, onAdded, narrow, onOpenOther }: { p: Pr
     root.current?.closest(".overflow-y-auto")?.scrollTo({ top: 0 });
   }, [p.id]);
   const wished = wish.some((w) => w.id === p.id);
+  const [priceLog, setPriceLog] = usePriceLog();
+  const today = todayStr();
+  const wishEntry = wish.find((w) => w.id === p.id);
+  const hist = useMemo(() => historyFor(p, today, priceLog), [p, today, priceLog]);
+  const insight = useMemo(() => priceInsight(hist.points, wishEntry?.wishPrice), [hist, wishEntry?.wishPrice]);
+  // 실제 상품은 볼 때마다 가격을 남겨 흐름을 만든다
+  const logRef = useRef(setPriceLog);
+  logRef.current = setPriceLog;
+  useEffect(() => {
+    const cur = nowPrice(p);
+    if (!p.catalog && cur) logRef.current((l) => ({ ...l, [p.id]: recordPrice(l[p.id] ?? {}, todayStr(), cur) }));
+  }, [p]);
   const item = useMemo(() => (p.catalog ? productToItem(p.catalog, "try:" + p.id, todayStr()) : undefined), [p]);
   const fits = useMemo(() => (item ? tryOn(item, closet, profile) : []), [item, closet, profile]);
   const impact = useMemo(() => (item ? impactOf(item, closet, profile) : undefined), [item, closet, profile]);
@@ -97,7 +111,7 @@ export function ProductDetail({ p, mock, onAdded, narrow, onOpenOther }: { p: Pr
   const owned = closet.some((i) => i.source?.url === p.url && i.name === item?.name);
 
   function toggleWish() {
-    setWish((w) => (wished ? w.filter((x) => x.id !== p.id) : [p, ...w]));
+    setWish((w) => (wished ? w.filter((x) => x.id !== p.id) : [{ ...p, wishedOn: todayStr(), wishPrice: nowPrice(p) }, ...w]));
     toast(wished ? "찜을 해제했어요" : "찜했어요");
   }
 
@@ -131,6 +145,8 @@ export function ProductDetail({ p, mock, onAdded, narrow, onOpenOther }: { p: Pr
           )}
           {p.catalog?.detail && <p className="mt-2 rounded-xl bg-panel px-3 py-2 text-[13px]">{p.catalog.detail}</p>}
         </div>
+
+        {insight && <PriceChart points={hist.points} insight={insight} sample={hist.sample} />}
 
         {p.catalog && (
           <section>

@@ -13,6 +13,9 @@ export interface Product {
   reviews?: number;
   /** 예시 상품이면 옷장에 바로 넣을 수 있게 분류 정보가 함께 온다 */
   catalog?: CatalogProduct;
+  /** 찜한 날과 그때 가격 (가격 추적용) */
+  wishedOn?: string;
+  wishPrice?: number;
 }
 
 export interface SearchResult {

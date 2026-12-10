@@ -2,8 +2,9 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { EVENT_INFO, bedtimeFor, eventName, upcomingEvents, fuelTargets, latestWeight, proteinOf, cycleList, cycleText, fmtMin, mondayIndex, prepSchedule, productSupply, weeklyPlan } from "@mycodi/engine";
-import { useBodyLog, useCloset, useCycles, useEvents, useFuelLog, useProfile, useMorningOn, useMorningPrep, useSkinProducts, useSleepLog, useWorkoutLog, useWorkoutProfile } from "@/lib/data";
+import { useBodyLog, useCloset, useCycles, useEvents, useFuelLog, usePriceLog, useWishProducts, useProfile, useMorningOn, useMorningPrep, useSkinProducts, useSleepLog, useWorkoutLog, useWorkoutProfile } from "@/lib/data";
 import { todayStr } from "@/lib/store";
+import { insightFor, priceDrop } from "@/lib/price";
 
 const pill = "flex min-h-10 shrink-0 items-center gap-2 rounded-full border border-line bg-card px-3.5 text-[13px] transition hover:bg-panel";
 
@@ -24,6 +25,10 @@ export function TodayCare({ onWorkout }: { onWorkout?: () => void }) {
   const [morningOn] = useMorningOn();
   const today = todayStr();
   const [events] = useEvents();
+  // 찜한 상품 중 최근 최저가이거나 찜한 뒤 내린 것
+  const [wish] = useWishProducts();
+  const [priceLog] = usePriceLog();
+  const drops = useMemo(() => wish.filter((p) => priceDrop(insightFor(p, today, priceLog))).length, [wish, today, priceLog]);
   // 일주일 안에 다가온 중요한 날 + 오늘 할 준비
   const ev = useMemo(() => upcomingEvents(events, today).find((p) => p.dLeft <= 7 && (p.now.length > 0 || p.dLeft <= 1)), [events, today]);
   // 저녁 8시 이후엔 내일 아침 준비 기준 취침 시각
@@ -40,7 +45,7 @@ export function TodayCare({ onWorkout }: { onWorkout?: () => void }) {
     .map((p) => ({ p, s: productSupply(p, today) }))
     .filter((x) => x.s && x.s.state !== "ok")
     .slice(0, 2);
-  if (!ev && !workoutTodo && !due.length && !sleepMissing && !low.length && !bed && pLeft <= 0 && basket < 6) return null;
+  if (!ev && !drops && !workoutTodo && !due.length && !sleepMissing && !low.length && !bed && pLeft <= 0 && basket < 6) return null;
 
   return (
     <div className="no-scrollbar -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:flex-wrap lg:px-0" role="group" aria-label="오늘 챙길 것">
@@ -103,6 +108,12 @@ export function TodayCare({ onWorkout }: { onWorkout?: () => void }) {
         <Link href="/care/sleep" className={pill}>
           <span className="h-2 w-2 rounded-full bg-mute" aria-hidden />
           어젯밤 수면 기록
+        </Link>
+      )}
+      {drops > 0 && (
+        <Link href="/shop?tab=wish" className={pill}>
+          <span aria-hidden className="text-sale">♥</span>
+          찜한 상품 {drops}개 가격이 좋아요
         </Link>
       )}
     </div>
