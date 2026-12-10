@@ -1,12 +1,13 @@
 "use client";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { COLORS, spendStats, type Item } from "@mycodi/engine";
 import { Garment } from "@/components/Garment";
 import { ItemThumb } from "@/components/ItemThumb";
 import { OutfitBoard, itemToPiece } from "@/components/OutfitBoard";
 import { RateOutfit } from "@/components/RateOutfit";
 import { OotdPanel } from "@/components/Ootd";
+import { ShareOutfitButton } from "@/components/ShareOutfit";
 import { useToast } from "@/components/Toast";
 import {
   Button,
@@ -50,6 +51,7 @@ export default function HistoryPage() {
   const [ym, setYm] = useState({ y: now.getFullYear(), m: now.getMonth() });
   const [sel, setSel] = useState(today);
   const [ootd] = useOotd();
+  const boardRef = useRef<HTMLDivElement>(null);
   const [picking, setPicking] = useState(false);
 
   const byId = useMemo(() => new Map(closet.map((i) => [i.id, i])), [closet]);
@@ -234,17 +236,22 @@ export default function HistoryPage() {
             </div>
             {selItems.length ? (
               <>
-                <OutfitBoard
-                  pieces={selItems.map(itemToPiece)}
-                  className="aspect-[5/4]"
-                />
+                <div ref={boardRef}>
+                  <OutfitBoard
+                    pieces={selItems.map(itemToPiece)}
+                    className="aspect-[5/4]"
+                  />
+                </div>
                 {selEntry?.title && (
                   <p className="mt-3 font-semibold">{selEntry.title}</p>
                 )}
                 <p className="mt-1 text-[13px] text-mute">
                   {selItems.map((i) => i.name).join(" · ")}
                 </p>
-                <RateOutfit date={sel} className="mt-3" />
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                  <RateOutfit date={sel} />
+                  <ShareOutfitButton boardRef={boardRef} title={selEntry?.title || selLabel} sub={`${selLabel} · ${selItems.map((i) => i.name).join(" · ")}`} />
+                </div>
                 <OotdPanel date={sel} className="mt-3" />
                 <div className="mt-3 flex gap-2">
                   <Button

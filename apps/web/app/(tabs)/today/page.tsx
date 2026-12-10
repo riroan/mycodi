@@ -1,7 +1,7 @@
 "use client";
 import { TodayCare } from "@/components/TodayCare";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   TPO_LABEL,
   bandFor,
@@ -27,6 +27,7 @@ import { RateOutfit } from "@/components/RateOutfit";
 import { ScentCard } from "@/components/ScentCard";
 import { OotdButton } from "@/components/Ootd";
 import { StartChecklist } from "@/components/StartChecklist";
+import { ShareOutfitButton } from "@/components/ShareOutfit";
 import { MorningCard, useMorningWindow } from "@/components/Morning";
 import { addDays, todayStr, uid } from "@/lib/store";
 import { loadForecastOnce, type Forecast } from "@/lib/weather";
@@ -103,6 +104,7 @@ export default function TodayPage() {
   const yesterday = addDays(today, -1);
   const [keepY, setKeepY] = useState(false);
   const morning = useMorningWindow();
+  const todayBoard = useRef<HTMLDivElement>(null);
   const yItems = (log[yesterday]?.itemIds ?? []).map((id) => byId.get(id)).filter((x): x is Item => !!x);
 
   async function askAi() {
@@ -247,13 +249,18 @@ export default function TodayPage() {
 
       {todayItems.length >= 2 && (
         <Card className="mb-5 flex items-center gap-4">
-          <OutfitBoard pieces={todayItems.map(itemToPiece)} className="w-28 shrink-0 sm:w-36" />
+          <div ref={todayBoard} className="w-28 shrink-0 sm:w-36">
+            <OutfitBoard pieces={todayItems.map(itemToPiece)} />
+          </div>
           <div className="min-w-0 flex-1">
             <p className="text-[13px] font-semibold text-ac">오늘 입은 코디</p>
             <p className="truncate text-[17px] font-bold">{todayEntry?.title ?? "기록됨"}</p>
             <p className="truncate text-[13px] text-mute">{todayItems.map((i) => i.name).join(" · ")}</p>
             <RateOutfit date={today} className="mt-2" />
-            <OotdButton date={today} className="mt-1" />
+            <div className="mt-1 flex flex-wrap gap-x-4">
+              <OotdButton date={today} />
+              <ShareOutfitButton boardRef={todayBoard} title={todayEntry?.title || "오늘의 코디"} sub={todayItems.map((i) => i.name).join(" · ")} />
+            </div>
           </div>
           <Button variant="ghost" onClick={() => wearPick(todayEntry!.itemIds, todayEntry!.title ?? "")} className="shrink-0">
             취소
