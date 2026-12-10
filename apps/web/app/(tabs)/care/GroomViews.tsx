@@ -33,6 +33,7 @@ import {
 import { IngredientPanel } from "@/components/IngredientPanel";
 import { SalonCard } from "@/components/Salons";
 import { BeautyList, MockNote } from "@/components/Beauty";
+import { CreamCard } from "@/components/CreamCard";
 import { HairArt } from "@/components/HairArt";
 import { SkinCondition } from "@/components/SkinCondition";
 import { useToast } from "@/components/Toast";
@@ -238,6 +239,7 @@ export function Skin() {
           })}
         </ul>
       </Card>
+      <CreamCard skin={skin} weather={weather} />
       <p className="text-[12px] text-mute">
         피부 질환이 의심되는 증상(심한 염증, 오래가는 발진)은 피부과 진료를
         받으세요. 이 탭은 루틴 정리용입니다.

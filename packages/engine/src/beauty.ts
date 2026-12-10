@@ -1,3 +1,4 @@
+import type { CreamKind } from "./creams";
 import type { Active, SkinProduct, SkinType, Step } from "./groom";
 
 /**
@@ -30,6 +31,8 @@ export interface BeautyProduct {
   hair?: HairKind;
   /** 향수면 향 계열 */
   scent?: ScentFamily;
+  /** 크림이면 종류 */
+  cream?: CreamKind;
   actives: Active[];
   am: boolean;
   pm: boolean;
@@ -62,13 +65,23 @@ const SPECS: Spec[] = [
   { brand: "그루밍웍스", name: "비타민C 15 앰플", price: 29000, step: "serum", actives: ["vitc"], am: true, pm: false, skins: ["normal", "combination", "oily"], detail: "순수 비타민C 15% · 아침용 · 20ml", shape: "bottle", tint: "#f2c46b" },
   // 트리트먼트
   { brand: "오프닝", name: "BHA 2% 각질 토너", price: 23000, step: "treatment", actives: ["bha"], am: false, pm: true, skins: ["oily", "combination"], detail: "주 2~3회 저녁 · 블랙헤드 · 118ml", shape: "bottle", tint: "#e9eef0" },
-  { brand: "그루밍웍스", name: "레티놀 0.1 나이트 크림", price: 32000, step: "treatment", actives: ["retinol"], am: false, pm: true, skins: ["normal", "dry", "combination"], detail: "입문용 저농도 · 주 2회부터 · 30ml", shape: "jar", tint: "#e7dcf0" },
+  { brand: "그루밍웍스", name: "레티놀 0.1 나이트 크림", price: 32000, cream: "night", step: "treatment", actives: ["retinol"], am: false, pm: true, skins: ["normal", "dry", "combination"], detail: "입문용 저농도 · 주 2회부터 · 30ml", shape: "jar", tint: "#e7dcf0" },
   { brand: "베러맨", name: "AHA 필링 패드", price: 19000, step: "treatment", actives: ["aha"], am: false, pm: true, skins: ["normal", "dry"], detail: "글리콜산 · 주 1~2회 · 60매", shape: "jar", tint: "#f6e2d2" },
   // 보습
-  { brand: "데일리스킨", name: "수분 젤 크림", price: 21000, step: "moisturizer", actives: [], am: true, pm: true, skins: ["oily", "combination"], detail: "끈적임 없음 · 여름 · 50ml", shape: "jar", tint: "#cde7ef" },
-  { brand: "수더랩", name: "세라마이드 장벽 크림", price: 26000, step: "moisturizer", actives: [], am: true, pm: true, skins: ["dry", "sensitive"], detail: "세라마이드 3종 · 무향 · 80ml", shape: "jar", tint: "#f4efe6" },
+  { brand: "데일리스킨", name: "수분 젤 크림", price: 21000, cream: "gel", step: "moisturizer", actives: [], am: true, pm: true, skins: ["oily", "combination"], detail: "끈적임 없음 · 여름 · 50ml", shape: "jar", tint: "#cde7ef" },
+  { brand: "수더랩", name: "세라마이드 장벽 크림", price: 26000, cream: "barrier", step: "moisturizer", actives: [], am: true, pm: true, skins: ["dry", "sensitive"], detail: "세라마이드 3종 · 무향 · 80ml", shape: "jar", tint: "#f4efe6" },
   { brand: "포맨즈", name: "데일리 모이스처 로션", price: 18000, step: "moisturizer", actives: [], am: true, pm: true, skins: ["normal", "combination"], detail: "가벼운 로션 · 150ml", shape: "pump", tint: "#3a4654" },
-  { brand: "베러맨", name: "나이아신 수분 크림", price: 23000, step: "moisturizer", actives: ["niacinamide"], am: true, pm: true, skins: ["oily", "normal"], detail: "나이아신아마이드 4% · 50ml", shape: "tube", tint: "#e4e9ee" },
+  { brand: "베러맨", name: "나이아신 수분 크림", price: 23000, cream: "hydra", step: "moisturizer", actives: ["niacinamide"], am: true, pm: true, skins: ["oily", "normal"], detail: "나이아신아마이드 4% · 50ml", shape: "tube", tint: "#e4e9ee" },
+  { brand: "포맨즈", name: "올데이 수분 크림", price: 19000, cream: "hydra", step: "moisturizer", actives: [], am: true, pm: true, skins: ["normal", "combination", "dry"], detail: "히알루론산·글리세린 · 사계절 · 80ml", shape: "jar", tint: "#d6e4f0" },
+  { brand: "데일리스킨", name: "판테놀 장벽 밤", price: 24000, cream: "barrier", step: "moisturizer", actives: [], am: false, pm: true, skins: ["dry", "sensitive"], detail: "판테놀 5%·세라마이드 · 꾸덕한 밤 · 겨울 밤 · 50ml", shape: "jar", tint: "#efe6d8" },
+  { brand: "수더랩", name: "시카 진정 크림", price: 22000, cream: "calm", step: "moisturizer", actives: [], am: true, pm: true, skins: ["sensitive", "combination", "oily"], detail: "병풀·마데카소사이드 · 면도 후 붉은기 · 50ml", shape: "tube", tint: "#d5e6cf" },
+  { brand: "베러맨", name: "펩타이드 나이트 크림", price: 34000, cream: "night", step: "moisturizer", actives: [], am: false, pm: true, skins: ["normal", "dry", "combination"], detail: "펩타이드·아데노신 · 탄력 · 자극 적음 · 50ml", shape: "jar", tint: "#2f2b3a" },
+  { brand: "그루밍웍스", name: "카페인 아이 크림", price: 26000, cream: "eye", step: "treatment", actives: [], am: true, pm: true, skins: ALL, detail: "카페인·나이아신아마이드 2% · 붓기·다크서클 · 15ml", shape: "tube", tint: "#c9d3dc" },
+  { brand: "클린베이스", name: "내추럴 톤업 크림", price: 18000, cream: "tone", step: "moisturizer", actives: [], am: true, pm: false, skins: ["normal", "combination", "oily"], detail: "남성 피부톤 · 백탁 적음 · 아침 마지막 단계 · 50ml", shape: "tube", tint: "#f1e2d3" },
+  { brand: "그루밍웍스", name: "쿠션 쉐이빙 크림", price: 14000, cream: "shave", actives: [], am: true, pm: false, skins: ALL, detail: "거품 촘촘 · 날 미끄럼 · 알로에 · 150ml", shape: "tube", tint: "#e8eef3" },
+  { brand: "베러맨", name: "쿨링 애프터쉐이브 밤", price: 17000, cream: "after", actives: [], am: true, pm: false, skins: ["sensitive", "normal", "dry"], detail: "무알코올 · 판테놀·알란토인 · 면도 직후 · 100ml", shape: "pump", tint: "#cfe0ea" },
+  { brand: "소프트데이", name: "시어버터 핸드크림", price: 9000, cream: "hand", actives: [], am: true, pm: true, skins: ALL, detail: "시어버터 10% · 겨울 · 은은한 코튼향 · 50ml", shape: "tube", tint: "#f3ece1" },
+  { brand: "포맨즈", name: "논스티키 핸드크림", price: 8000, cream: "hand", actives: [], am: true, pm: true, skins: ALL, detail: "바로 흡수 · 키보드·폰 OK · 무향 · 50ml", shape: "tube", tint: "#2c333c" },
   // 선크림
   { brand: "클린베이스", name: "산뜻 선젤 SPF50+", price: 17000, step: "sunscreen", actives: [], am: true, pm: false, skins: ["oily", "combination", "normal"], detail: "백탁 없음 · 끈적임 적음 · 50ml", shape: "tube", tint: "#f7e7a8" },
   { brand: "수더랩", name: "무기자차 마일드 선크림", price: 22000, step: "sunscreen", actives: [], am: true, pm: false, skins: ["sensitive", "dry"], detail: "무기자차 · 무향 · 약간의 톤업 · 50ml", shape: "tube", tint: "#f5f1e8" },

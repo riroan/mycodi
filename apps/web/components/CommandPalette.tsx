@@ -42,6 +42,7 @@ const ACTIONS: Entry[] = [
   { key: "a-orders", label: "주문·배송 보기", href: "/shop?orders=1", icon: ICONS.shop, words: "택배 반품 배송조회" },
   { key: "a-cal", label: "캘린더 일정 가져오기", href: "/plan?cal=1", icon: ICONS.plan, words: "ics 일정 스케줄 회의" },
   { key: "a-steps", label: "걸음 수 기록", href: "/care", icon: ICONS.body, words: "만보 산책 걷기" },
+  { key: "a-cream", label: "크림 고르기 (수분·장벽·진정·아이·핸드…)", href: "/care/skin", icon: ICONS.skin, words: "보습 수분크림 장벽크림 시카 아이크림 핸드크림 쉐이빙 애프터쉐이브 톤업 나이트" },
   { key: "a-salon", label: "미용실 예약", href: "/care/hair", icon: ICONS.hair, words: "이발 커트 헤어샵 펌" },
   { key: "a-gym", label: "헬스장 붐비는 시간", href: "/care/workout", icon: ICONS.workout, words: "혼잡도 한산" },
   { key: "a-goal", label: "목표 세우기", href: "/care/body", icon: ICONS.body, words: "감량 증량 목표체중" },
