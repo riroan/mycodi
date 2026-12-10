@@ -17,6 +17,8 @@ import {
   useWorkoutProfile,
 } from "@/lib/data";
 import { addDays, todayStr } from "@/lib/store";
+import { shareReport } from "@/lib/share-report";
+import { useToast } from "@/components/Toast";
 
 const md = (d: string) => `${Number(d.slice(5, 7))}월 ${Number(d.slice(8))}일`;
 
@@ -79,6 +81,8 @@ export default function ReportPage() {
   const [closet] = useCloset();
   const { log: cycles } = useCycles();
   const [sleep] = useSleepLog();
+  const toast = useToast();
+  const [sharing, setSharing] = useState(false);
 
   const input: ReportInput = useMemo(
     () => ({ wear, skin, workoutDone: wlog.done, workoutTarget: wp.daysPerWeek, lifts, body, closet, cycles, sleep }),
@@ -102,6 +106,28 @@ export default function ReportPage() {
   return (
     <Page
       title="주간 리포트"
+      right={
+        <button
+          disabled={sharing || r.elapsed === 0}
+          onClick={async () => {
+            setSharing(true);
+            try {
+              const how = await shareReport(r, rangeLabel(r));
+              if (how === "downloaded") toast("이미지로 저장했어요");
+            } catch {
+              toast("이미지를 만들지 못했어요");
+            } finally {
+              setSharing(false);
+            }
+          }}
+          className="flex min-h-11 items-center gap-1.5 rounded-full bg-panel px-3.5 text-sm disabled:opacity-40"
+        >
+          <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />
+          </svg>
+          {sharing ? "만드는 중" : "공유"}
+        </button>
+      }
       sub={
         <div className="flex items-center gap-2">
           <button
