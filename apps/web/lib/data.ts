@@ -19,6 +19,7 @@ import {
   type SleepLog,
   type SkinDay,
   type FuelLog,
+  type UserGoal,
   buildPrefs,
 } from "@mycodi/engine";
 import { useCallback, useMemo } from "react";
@@ -73,6 +74,7 @@ export const useBodyLog = () => useStored<BodyLog>("bodyLog", {});
 export const useLiftLog = () => useStored<LiftLog>("liftLog", {});
 export const useCycleLog = () => useStored<CycleLog>("cycles", {});
 export const useSleepLog = () => useStored<SleepLog>("sleepLog", {});
+export const useGoals = () => useStored<UserGoal[]>("goals", []);
 export const useFuelLog = () => useStored<FuelLog>("fuelLog", {});
 /** 날짜 → 그날 마친 스트레칭 루틴 키 */
 export const useStretchLog = () => useStored<Record<string, string[]>>("stretchLog", {});

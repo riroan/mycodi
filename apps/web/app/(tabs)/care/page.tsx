@@ -7,6 +7,7 @@ import { Spark } from "@/components/Spark";
 import { CycleRow } from "@/components/CycleRow";
 import { Insights } from "@/components/Insights";
 import { FuelCard } from "@/components/FuelCard";
+import { GoalsCard } from "@/components/GoalsCard";
 import { SkinCondition } from "@/components/SkinCondition";
 import { useToast } from "@/components/Toast";
 import { HairArt } from "@/components/HairArt";
@@ -362,6 +363,7 @@ export default function CareHome() {
         </Card>
 
         <FuelCard />
+        <GoalsCard />
 
         <Card>
           <div className="mb-3 flex items-baseline justify-between">
