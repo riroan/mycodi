@@ -1,4 +1,5 @@
 "use client";
+import { TodayCare } from "@/components/TodayCare";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -198,7 +199,7 @@ export default function TodayPage() {
                 )}
               </>
             ) : fxError && !manual.enabled ? (
-              <p className="text-[14px] opacity-80">날씨 서버에 연결하지 못했습니다. 기온을 직접 넣으면 바로 추천합니다.</p>
+              <p className="text-[14px] opacity-80 md:pr-28">날씨 서버에 연결하지 못했습니다. 기온을 직접 넣으면 바로 추천합니다.</p>
             ) : (
               <div className="h-20 animate-pulse rounded-2xl bg-white/10" />
             )}
@@ -211,6 +212,8 @@ export default function TodayPage() {
           </div>
         </div>
       </section>
+
+      <TodayCare onWorkout={() => setTpo("workout")} />
 
       <div className="no-scrollbar -mx-4 mb-5 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:px-0">
         {TPOS.map((t) => (

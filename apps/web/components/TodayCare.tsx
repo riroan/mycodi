@@ -1,0 +1,49 @@
+"use client";
+import Link from "next/link";
+import { useMemo } from "react";
+import { cycleList, cycleText, mondayIndex, weeklyPlan } from "@mycodi/engine";
+import { useCycles, useSleepLog, useWorkoutLog, useWorkoutProfile } from "@/lib/data";
+import { todayStr } from "@/lib/store";
+
+const pill = "flex min-h-10 shrink-0 items-center gap-2 rounded-full border border-line bg-card px-3.5 text-[13px] transition hover:bg-panel";
+
+/** 오늘 화면 위쪽: 운동하는 날, 때가 된 관리, 수면 기록 같은 자기관리 알림 줄 */
+export function TodayCare({ onWorkout }: { onWorkout?: () => void }) {
+  const [wp] = useWorkoutProfile();
+  const [wlog] = useWorkoutLog();
+  const { log } = useCycles();
+  const [sleep] = useSleepLog();
+  const today = todayStr();
+  const session = useMemo(() => weeklyPlan(wp).find((s) => s.weekday === mondayIndex(new Date().getDay())), [wp]);
+  const due = useMemo(() => cycleList(log, today).filter((c) => c.state === "overdue" || c.state === "due").slice(0, 3), [log, today]);
+  const sleepMissing = Object.keys(sleep).length > 0 && !sleep[today];
+  const workoutTodo = session && !wlog.done[today];
+  if (!workoutTodo && !due.length && !sleepMissing) return null;
+
+  return (
+    <div className="no-scrollbar -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:flex-wrap lg:px-0" aria-label="오늘 챙길 것">
+      {workoutTodo && (
+        <button onClick={onWorkout} className={pill}>
+          <span className="h-2 w-2 rounded-full bg-ac" aria-hidden />
+          <span>
+            <b className="font-semibold">{session!.title}</b> 운동하는 날 · 운동복 코디
+          </span>
+        </button>
+      )}
+      {due.map((c) => (
+        <Link key={c.def.key} href="/care/routine" className={pill}>
+          <span className={`h-2 w-2 rounded-full ${c.state === "overdue" ? "bg-warn" : "bg-ac"}`} aria-hidden />
+          <span>
+            <b className="font-semibold">{c.def.label}</b> {cycleText(c)}
+          </span>
+        </Link>
+      ))}
+      {sleepMissing && (
+        <Link href="/care/sleep" className={pill}>
+          <span className="h-2 w-2 rounded-full bg-mute" aria-hidden />
+          어젯밤 수면 기록
+        </Link>
+      )}
+    </div>
+  );
+}
