@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { TPO_LABEL, impactOf, outfitItems, pairWith, priceInsight, productToItem, recommendSize, recordPrice, sampleStock, STAGE_LABEL, deliveryStatus, similarOwned, stockLabel, tryOn } from "@mycodi/engine";
+import { TPO_LABEL, impactOf, outfitItems, pairWith, priceInsight, productToItem, recommendSize, recordPrice, ownershipCost, sampleStock, STAGE_LABEL, deliveryStatus, similarOwned, stockLabel, tryOn } from "@mycodi/engine";
 import { ItemThumb } from "./ItemThumb";
 import { Garment } from "./Garment";
 import { OutfitBoard, itemToPiece } from "./OutfitBoard";
@@ -105,6 +105,8 @@ export function ProductDetail({ p, mock, onAdded, narrow, onOpenOther }: { p: Pr
   }, [p]);
   const item = useMemo(() => (p.catalog ? productToItem(p.catalog, "try:" + p.id, todayStr()) : undefined), [p]);
   const fits = useMemo(() => (item ? tryOn(item, closet, profile) : []), [item, closet, profile]);
+  const [perWeek, setPerWeek] = useState(1);
+  const cost = useMemo(() => (item && nowPrice(p) ? ownershipCost(item, nowPrice(p)!, todayStr(), 24, perWeek) : undefined), [item, p, perWeek]);
   const impact = useMemo(() => (item ? impactOf(item, closet, profile) : undefined), [item, closet, profile]);
   const dupes = useMemo(() => (item ? similarOwned(item, closet) : []), [item, closet]);
   const canPair = !!onOpenOther;
@@ -270,6 +272,33 @@ export function ProductDetail({ p, mock, onAdded, narrow, onOpenOther }: { p: Pr
               <p className="text-[12px] text-mute">날씨·자리</p>
             </div>}
           </div>
+        )}
+
+        {cost && (
+          <section className="rounded-2xl border border-line p-3">
+            <div className="flex items-baseline justify-between gap-2">
+              <h4 className="font-bold">2년 입고 팔면</h4>
+              <div className="flex gap-1" role="radiogroup" aria-label="입는 횟수">
+                {[1, 2, 3].map((n) => (
+                  <button
+                    key={n}
+                    role="radio"
+                    aria-checked={perWeek === n}
+                    onClick={() => setPerWeek(n)}
+                    className={`min-h-8 rounded-full px-2.5 text-[12px] ${perWeek === n ? "bg-ink font-semibold text-bg" : "bg-panel"}`}
+                  >
+                    주 {n}회
+                  </button>
+                ))}
+              </div>
+            </div>
+            <p className="mt-2 text-[14px] tabular-nums">
+              한 번 입는 데 <b className="text-[18px]">{won(cost.perWear)}</b>
+            </p>
+            <p className="mt-0.5 text-[12px] text-mute tabular-nums">
+              {cost.wears}번 입고 약 {won(cost.resale)}에 되팔면 실제로 쓴 돈 {won(cost.net)} · 예시 중고 시세
+            </p>
+          </section>
         )}
 
         {fits.length > 0 && (

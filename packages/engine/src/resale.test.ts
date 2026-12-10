@@ -43,3 +43,17 @@ describe("resale", () => {
     expect(usedMarketSearch(base({}))).toContain(encodeURIComponent("울 코트"));
   });
 });
+
+import { ownershipCost } from "./resale";
+describe("ownershipCost", () => {
+  it("되판 값을 빼고 입은 횟수로 나눈다", () => {
+    const it0 = { id: "x", name: "코트", category: "outer", sub: "coat", colors: ["navy"], warmth: 3, formality: 3, wornDates: [], createdAt: "2026-01-01" } as unknown as Parameters<typeof ownershipCost>[0];
+    const c = ownershipCost(it0, 200000, "2026-12-10");
+    expect(c.wears).toBe(104);
+    expect(c.resale).toBeGreaterThan(0);
+    expect(c.resale).toBeLessThan(200000);
+    expect(c.net).toBe(200000 - c.resale);
+    expect(c.perWear).toBeCloseTo(c.net / 104, -1);
+    expect(ownershipCost(it0, 200000, "2026-12-10", 24, 3).perWear).toBeLessThan(c.perWear);
+  });
+});

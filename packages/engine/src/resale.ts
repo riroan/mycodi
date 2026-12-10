@@ -107,3 +107,26 @@ export function resaleTotal(cands: ResaleCandidate[]): number {
 export function usedMarketSearch(item: Item): string {
   return `https://m.bunjang.co.kr/search/products?q=${encodeURIComponent(item.name)}`;
 }
+
+export interface OwnershipCost {
+  months: number;
+  wears: number;
+  /** 그때 팔면 받을 예상 금액 (중간값, 예시 시세) */
+  resale: number;
+  /** 실제로 쓴 돈 = 가격 − 되판 금액 */
+  net: number;
+  /** 한 번 입을 때 드는 돈 */
+  perWear: number;
+}
+
+/** 이 가격에 사서 months개월 동안 주 perWeek번 입고 팔면 (예시 시세 기준) */
+export function ownershipCost(item: Item, price: number, today: string, months = 24, perWeek = 1): OwnershipCost {
+  const wears = Math.max(1, Math.round((months * 30.44 * perWeek) / 7));
+  const end = new Date(today.slice(0, 10) + "T00:00:00Z");
+  end.setUTCDate(end.getUTCDate() + Math.round(months * 30.44));
+  const sim: Item = { ...item, source: { ...item.source, price }, createdAt: today, wornDates: Array.from({ length: wears }, () => today) };
+  const e = resaleEstimate(sim, end.toISOString().slice(0, 10));
+  const resale = round1000((e.low + e.high) / 2);
+  const net = Math.max(0, price - resale);
+  return { months, wears, resale, net, perWear: Math.round(net / wears / 10) * 10 };
+}
