@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { STEP_LABEL, TPO_LABEL, beautyFor, beautyToSkinProduct, budgetPlan, skinPlan, type Step, findGaps, impactOf, outfitItems, previewWith, productToItem, type BudgetPick, type Category, type Gap, type Item, type Profile } from "@mycodi/engine";
+import { STEP_LABEL, TPO_LABEL, beautyFor, beautyToSkinProduct, budgetPlan, skinPlan, type Step, findGaps, impactOf, outfitItems, previewWith, productToItem, type BudgetPick, type Category, TONE_INFO, toneFit, type Gap, type Item, type Profile } from "@mycodi/engine";
 import { Garment } from "@/components/Garment";
 import { OutfitBoard, itemToPiece } from "@/components/OutfitBoard";
 import { ProductCard, ProductDetail, discountOf, won } from "@/components/Product";
@@ -232,6 +232,8 @@ function Browse({ onOpen, wishIds, closet, profile }: { onOpen: (p: Product, moc
   const [loading, setLoading] = useState(false);
   const [sort, setSort] = useState<"rec" | "fit" | "low" | "sale">("rec");
   const [band, setBand] = useState<0 | 1 | 2 | 3>(0);
+  // 퍼스널 컬러가 있으면: 상의·아우터 중 톤에 안 맞는 색 빼기
+  const [toneOnly, setToneOnly] = useState(false);
   const seq = useRef(0);
   // 옷장 궁합: 더하면 늘어나는 조합 수 (궁합순을 고를 때만 계산)
   const fit = useMemo(() => {
@@ -243,12 +245,17 @@ function Browse({ onOpen, wishIds, closet, profile }: { onOpen: (p: Product, moc
   const list = useMemo(() => {
     const fp = (p: Product) => p.salePrice ?? p.price ?? Infinity;
     const [lo, hi] = PRICE_BANDS[band]!.range;
-    const ps = (res?.products ?? []).filter((p) => band === 0 || (fp(p) >= lo && fp(p) < hi));
+    const tone = toneOnly ? profile.tone : undefined;
+    const ps = (res?.products ?? []).filter(
+      (p) =>
+        (band === 0 || (fp(p) >= lo && fp(p) < hi)) &&
+        !(tone && p.catalog && (p.catalog.category === "top" || p.catalog.category === "outer") && p.catalog.colors[0] && toneFit(p.catalog.colors[0], tone) < 0),
+    );
     if (sort === "low") ps.sort((a, b) => fp(a) - fp(b));
     if (sort === "sale") ps.sort((a, b) => discountOf(b) - discountOf(a));
     if (sort === "fit") ps.sort((a, b) => (fit.get(b.id) ?? -1) - (fit.get(a.id) ?? -1));
     return ps;
-  }, [res, sort, band, fit]);
+  }, [res, sort, band, fit, toneOnly, profile.tone]);
 
   useEffect(() => {
     const id = ++seq.current;
@@ -324,6 +331,11 @@ function Browse({ onOpen, wishIds, closet, profile }: { onOpen: (p: Product, moc
               </option>
             ))}
           </select>
+          {profile.tone && (
+            <button onClick={() => setToneOnly((v) => !v)} aria-pressed={toneOnly} className={`min-h-8 rounded-full px-3 text-[13px] ${toneOnly ? "bg-ink font-semibold text-bg" : "bg-panel"}`}>
+              {TONE_INFO[profile.tone].label} 색
+            </button>
+          )}
           <div className="flex gap-1 text-[13px]" role="group" aria-label="정렬">
             {([["rec", "추천순"], ["fit", "옷장 궁합순"], ["low", "낮은 가격순"], ["sale", "할인율순"]] as const).map(([v, l]) => (
               <button key={v} onClick={() => setSort(v)} aria-pressed={sort === v} className={`min-h-8 rounded-full px-2.5 ${sort === v ? "bg-ink font-semibold text-bg" : "text-mute hover:bg-panel"}`}>
