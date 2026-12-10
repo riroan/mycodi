@@ -27,3 +27,13 @@ describe("beauty catalog", () => {
     expect(after.pm.some((s) => s.step === "sunscreen")).toBe(false);
   });
 });
+
+import { productSupply } from "./groom";
+describe("productSupply", () => {
+  it("개봉일로 남은 날", () => {
+    const base = { id: "x", name: "선크림", step: "sunscreen" as const, actives: [], am: true, pm: false };
+    expect(productSupply(base, "2026-12-10")).toBeUndefined();
+    expect(productSupply({ ...base, openedOn: "2026-11-05" }, "2026-12-10")).toMatchObject({ used: 35, life: 40, left: 5, state: "low" });
+    expect(productSupply({ ...base, step: "moisturizer", pm: false, openedOn: "2026-12-01" }, "2026-12-10")).toMatchObject({ life: 90, state: "ok" });
+  });
+});

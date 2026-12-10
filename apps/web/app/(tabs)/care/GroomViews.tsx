@@ -11,6 +11,7 @@ import {
   beautyToSkinProduct,
   hairProductsFor,
   nextCut,
+  productSupply,
   recommendHair,
   skinPlan,
   type Active,
@@ -92,6 +93,8 @@ export function Skin() {
   const [weather, setWeather] = useState<Weather | undefined>();
   const [adding, setAdding] = useState(false);
   const [picking, setPicking] = useState<Step | null>(null);
+  const [opening, setOpening] = useState<string | null>(null);
+  const openingP = products.find((x) => x.id === opening);
   const toast = useToast();
   const [draft, setDraft] = useState<Omit<SkinProduct, "id">>({
     name: "",
@@ -170,28 +173,48 @@ export function Skin() {
           </button>
         </div>
         <ul className="divide-y divide-line">
-          {products.map((p) => (
-            <li
-              key={p.id}
-              className="flex items-center justify-between gap-2 py-2"
-            >
-              <span className="min-w-0">
-                <span className="block truncate">{p.name}</span>
-                <span className="text-[12px] text-mute">
-                  {STEP_LABEL[p.step]} ·{" "}
-                  {[p.am && "아침", p.pm && "저녁"].filter(Boolean).join("/")}
-                </span>
-              </span>
-              <button
-                className="min-h-11 shrink-0 px-2 text-[13px] text-mute"
-                onClick={() =>
-                  setProducts((ps) => ps.filter((x) => x.id !== p.id))
-                }
-              >
-                빼기
-              </button>
-            </li>
-          ))}
+          {products.map((p) => {
+            const sup = productSupply(p, todayStr());
+            return (
+              <li key={p.id} className="py-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="min-w-0">
+                    <span className="block truncate">{p.name}</span>
+                    <span className="text-[12px] text-mute">
+                      {STEP_LABEL[p.step]} · {[p.am && "아침", p.pm && "저녁"].filter(Boolean).join("/")}
+                      {sup && ` · 개봉 ${sup.used}일째`}
+                    </span>
+                  </span>
+                  <span className="flex shrink-0 items-center">
+                    {sup && sup.state !== "ok" && (
+                      <button className="min-h-11 rounded-xl px-2 text-[13px] font-semibold text-ac" onClick={() => setPicking(p.step)}>
+                        다시 사기
+                      </button>
+                    )}
+                    <button className="min-h-11 px-2 text-[13px] text-mute" onClick={() => setOpening(p.id)}>
+                      {sup ? "개봉일" : "개봉일 넣기"}
+                    </button>
+                    <button className="min-h-11 px-2 text-[13px] text-mute" onClick={() => setProducts((ps) => ps.filter((x) => x.id !== p.id))}>
+                      빼기
+                    </button>
+                  </span>
+                </div>
+                {sup && (
+                  <div className="mt-1 flex items-center gap-2">
+                    <div className="h-1.5 flex-1 rounded-full bg-panel" aria-hidden>
+                      <div
+                        className={`h-1.5 rounded-full ${sup.state === "ok" ? "bg-ink/30" : sup.state === "low" ? "bg-ac" : "bg-warn"}`}
+                        style={{ width: `${Math.max(4, Math.min(100, (Math.max(0, sup.left) / sup.life) * 100))}%` }}
+                      />
+                    </div>
+                    <span className={`shrink-0 text-[12px] tabular-nums ${sup.state === "out" ? "font-semibold text-warn" : sup.state === "low" ? "font-semibold text-ac" : "text-mute"}`}>
+                      {sup.state === "out" ? "다 썼을 때예요" : `약 ${sup.left}일 남음`}
+                    </span>
+                  </div>
+                )}
+              </li>
+            );
+          })}
         </ul>
       </Card>
       <p className="text-[12px] text-mute">
@@ -217,6 +240,32 @@ export function Skin() {
               }}
             />
           </>
+        )}
+      </Sheet>
+
+      <Sheet open={!!openingP} onClose={() => setOpening(null)} title={openingP ? `${openingP.name} 개봉일` : ""}>
+        {openingP && (
+          <div className="space-y-3">
+            <p className="text-[14px] text-mute">뜯은 날을 알려 주면 보통 쓰는 양으로 언제쯤 다 쓸지 어림해요. 다 써 갈 때 관리 화면에서 알려 드려요.</p>
+            <Button
+              className="w-full"
+              onClick={() => {
+                setProducts((ps) => ps.map((x) => (x.id === openingP.id ? { ...x, openedOn: todayStr() } : x)));
+                setOpening(null);
+              }}
+            >
+              오늘 새로 뜯었어요
+            </Button>
+            <Field label="다른 날">
+              <input
+                type="date"
+                max={todayStr()}
+                className={inputCls}
+                value={openingP.openedOn ?? ""}
+                onChange={(e) => setProducts((ps) => ps.map((x) => (x.id === openingP.id ? { ...x, openedOn: e.target.value || undefined } : x)))}
+              />
+            </Field>
+          </div>
         )}
       </Sheet>
 

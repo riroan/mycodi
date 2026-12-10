@@ -43,6 +43,37 @@ export interface SkinProduct {
   actives: Active[];
   am: boolean;
   pm: boolean;
+  /** 개봉한 날 YYYY-MM-DD */
+  openedOn?: string;
+}
+
+/** 아침·저녁 모두 쓸 때 한 통을 다 쓰는 대략적인 날 수 (보통 용량 기준) */
+const LIFE_TWICE: Record<Step, number> = {
+  cleanser: 75,
+  toner: 60,
+  serum: 45,
+  treatment: 60,
+  moisturizer: 50,
+  sunscreen: 40,
+};
+
+export interface Supply {
+  /** 개봉 뒤 지난 날 */
+  used: number;
+  /** 예상 총 사용 일수 */
+  life: number;
+  left: number;
+  state: "ok" | "low" | "out";
+}
+
+/** 개봉일로 남은 양을 어림한다. 선크림은 아침에만 써도 하루 한 번이 기준. */
+export function productSupply(p: SkinProduct, today: string): Supply | undefined {
+  if (!p.openedOn) return undefined;
+  const once = !(p.am && p.pm) && p.step !== "sunscreen";
+  const life = Math.round(LIFE_TWICE[p.step] * (once ? 1.8 : 1));
+  const used = Math.max(0, Math.round((Date.parse(today + "T00:00:00Z") - Date.parse(p.openedOn + "T00:00:00Z")) / 864e5));
+  const left = life - used;
+  return { used, life, left, state: left < 0 ? "out" : left <= 14 ? "low" : "ok" };
 }
 
 export interface Conflict {
