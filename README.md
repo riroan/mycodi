@@ -54,7 +54,7 @@ pnpm test                                      # 엔진 테스트
 - `MUSINSA_MCP_SEARCH_TOOL`: 검색 도구 이름 (비우면 이름에 `search`가 들어간 도구)
 - `MUSINSA_MCP_AUTH`: 서버가 요구하면 `Authorization` 헤더 값
 
-예시 상품은 `packages/engine/src/catalog.ts`에 있는 가상 브랜드·가격의 상품 82개입니다. 검색(`/api/musinsa/search?q=&cat=`), 상품 상세(내 옷장과 입혀 보기, 더하면 늘어나는 조합 수), 찜, "샀어요, 옷장에 넣기"까지 실제 MCP와 같은 흐름으로 써 볼 수 있고, 화면에는 "예시 상품" 표시가 붙습니다. MCP를 연결하면 같은 화면이 실제 상품으로 바뀝니다.
+예시 상품은 `packages/engine/src/catalog.ts`에 있는 가상 브랜드·가격의 상품 85개(옷)와 그루밍 제품 24개(`beauty.ts`)입니다. 검색(`/api/musinsa/search?q=&cat=`), 상품 상세(내 옷장과 입혀 보기, 더하면 늘어나는 조합 수), 찜, "샀어요, 옷장에 넣기"까지 실제 MCP와 같은 흐름으로 써 볼 수 있고, 화면에는 "예시 상품" 표시가 붙습니다. MCP를 연결하면 같은 화면이 실제 상품으로 바뀝니다.
 
 MCP 서버의 도구 목록은 `GET /api/musinsa/tools`로 확인할 수 있습니다. 응답 모양이 서버마다 달라 `normalizeProducts`가 상품명·가격·이미지 키를 이름으로 추정하므로, 실제 서버에 붙인 뒤 키 이름을 맞춰야 할 수 있습니다.
 

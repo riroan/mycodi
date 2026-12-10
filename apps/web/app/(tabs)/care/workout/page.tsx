@@ -5,11 +5,15 @@ import {
   WEEKDAY,
   mondayIndex,
   weeklyPlan,
+  workoutKit,
   type Goal,
 } from "@mycodi/engine";
+import { ItemThumb } from "@/components/ItemThumb";
+import { ProductCard, ProductDetail } from "@/components/Product";
+import { catalogToProduct, type Product } from "@/lib/shop-types";
 import { CareNav } from "@/components/CareNav";
 import { Button, Card, Page, Seg, Sheet } from "@/components/ui";
-import { useWorkoutLog, useWorkoutProfile } from "@/lib/data";
+import { useCloset, useWorkoutLog, useWorkoutProfile } from "@/lib/data";
 import { todayStr } from "@/lib/store";
 
 /** 이번 주 월~일 날짜 */
@@ -27,6 +31,9 @@ export default function WorkoutPage() {
   const [wp, setWp] = useWorkoutProfile();
   const [log, setLog] = useWorkoutLog();
   const [settings, setSettings] = useState(false);
+  const [closet] = useCloset();
+  const kit = useMemo(() => workoutKit(closet), [closet]);
+  const [product, setProduct] = useState<Product | null>(null);
   const plan = useMemo(() => weeklyPlan(wp), [wp]);
   const week = thisWeek();
   const today = todayStr();
@@ -205,6 +212,31 @@ export default function WorkoutPage() {
               )}
             </Card>
           )}
+          <Card className="mt-3 lg:mt-5">
+            <div className="mb-3 flex items-baseline justify-between gap-2">
+              <h3 className="text-[17px] font-bold">운동복</h3>
+              <span className="text-[12px] text-mute">{kit.filter((k) => k.owned).length}/3 준비됨</span>
+            </div>
+            <ul className="grid grid-cols-3 gap-2.5 lg:max-w-xl">
+              {kit.map((k) => (
+                <li key={k.slot} className="min-w-0">
+                  {k.owned ? (
+                    <div>
+                      <ItemThumb item={k.owned} className="aspect-[4/5] w-full" />
+                      <p className="mt-1.5 text-[12px] text-mute">{k.label} ✓</p>
+                      <p className="truncate text-[13px]">{k.owned.name}</p>
+                    </div>
+                  ) : k.product ? (
+                    <div>
+                      <ProductCard compact p={catalogToProduct(k.product)} onOpen={() => setProduct(catalogToProduct(k.product!))} />
+                      <p className="mt-0.5 text-[12px] font-semibold text-ac">{k.label} 없음</p>
+                    </div>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+            {kit.some((k) => k.product) && <p className="mt-2 text-[11px] text-mute">예시 상품 · 무신사 연결 전 가상 데이터</p>}
+          </Card>
         </div>
       </div>
       <p className="mt-4 text-[12px] text-mute">
@@ -254,6 +286,9 @@ export default function WorkoutPage() {
             완료
           </Button>
         </div>
+      </Sheet>
+      <Sheet wide open={product !== null} onClose={() => setProduct(null)} title="상품 정보">
+        {product && <ProductDetail key={product.id} p={product} mock onAdded={() => setProduct(null)} onOpenOther={setProduct} />}
       </Sheet>
     </Page>
   );

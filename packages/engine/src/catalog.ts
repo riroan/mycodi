@@ -31,6 +31,8 @@ export interface CatalogProduct {
 const BRANDS = ["어반노트", "모노웍스", "데일리폼", "브릭하우스", "코튼랩", "히든트랙", "노멀유닛", "그레이스케일", "웨더코드", "슬로우가먼트"];
 
 interface Spec {
+  /** 같은 종류가 둘 이상일 때 id 구분용 */
+  key?: string;
   category: Category;
   sub: string;
   name: string;
@@ -53,6 +55,7 @@ const SPECS: Spec[] = [
   { category: "outer", sub: "fleece", name: "보아 플리스 재킷", colors: ["ivory", "black", "beige"], warmth: 4, formality: 2, price: [59000, 99000], details: ["폴리 보아 · 풀집업 · 하이넥"] },
 
   { category: "top", sub: "tshirt", name: "헤비웨이트 반팔 티셔츠", colors: ["white", "black", "grey", "navy", "ivory"], warmth: 1, formality: 2, price: [19000, 39000], details: ["코튼 100% 260g · 넥 립 1.5cm", "코튼 100% 220g · 세미 오버핏"] },
+  { key: "drytee", category: "top", sub: "tshirt", name: "드라이 기능성 티셔츠", colors: ["black", "navy", "grey"], warmth: 1, formality: 1, price: [19000, 35000], details: ["폴리 100% · 땀 빨리 마름 · 레귤러핏"] },
   { category: "top", sub: "shirt", name: "옥스포드 셔츠", colors: ["white", "skyblue", "ivory"], warmth: 2, formality: 3, price: [39000, 69000], details: ["코튼 옥스포드 · 버튼다운 칼라", "코튼 브로드 · 레귤러 칼라"] },
   { category: "top", sub: "polo", name: "피케 폴로 셔츠", colors: ["navy", "white", "black", "green"], warmth: 1, formality: 3, price: [39000, 59000], details: ["코튼 피케 · 2버튼 · 레귤러핏"] },
   { category: "top", sub: "knit", name: "램스울 크루넥 니트", colors: ["grey", "navy", "ivory", "charcoal", "burgundy"], warmth: 3, formality: 3, price: [49000, 89000], details: ["램스울 100% · 크루넥 · 레귤러핏", "울 50% · 케이블 조직"] },
@@ -83,7 +86,7 @@ function build(): CatalogProduct[] {
   const out: CatalogProduct[] = [];
   for (const s of SPECS) {
     s.colors.forEach((color, ci) => {
-      const id = `mock-${s.sub}-${color}`;
+      const id = `mock-${s.key ?? s.sub}-${color}`;
       const h = hash(id);
       const [lo, hi] = s.price;
       const price = Math.round((lo + ((h % 1000) / 1000) * (hi - lo)) / 1000) * 1000;
@@ -292,4 +295,20 @@ export function completeCost(m: LookMatch): { total: number; products: CatalogPr
     products.push(cand);
   }
   return { total: products.reduce((s, p) => s + finalPrice(p), 0), products };
+}
+
+/** 운동할 때 입을 옷: 기능성 상의, 운동용 하의, 러닝화. 옷장에 없는 칸만 예시 상품을 붙인다. */
+export function workoutKit(closet: Item[]): { slot: "top" | "bottom" | "shoes"; label: string; owned?: Item; product?: CatalogProduct }[] {
+  const sport = (i: Item) => i.formality <= 1;
+  const slots = [
+    { slot: "top" as const, label: "운동용 상의", has: (i: Item) => i.category === "top" && sport(i), sub: "tshirt" },
+    { slot: "bottom" as const, label: "운동용 하의", has: (i: Item) => i.category === "bottom" && (sport(i) || i.sub === "jogger"), sub: "jogger" },
+    { slot: "shoes" as const, label: "러닝화", has: (i: Item) => i.category === "shoes" && (i.sub === "running" || sport(i)), sub: "running" },
+  ];
+  return slots.map(({ slot, label, has, sub }) => {
+    const owned = closet.find(has);
+    if (owned) return { slot, label, owned };
+    const product = CATALOG.filter((p) => p.sub === sub && p.formality <= 1).sort((a, b) => b.reviews - a.reviews)[0];
+    return { slot, label, product };
+  });
 }
