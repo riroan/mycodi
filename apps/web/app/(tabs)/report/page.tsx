@@ -26,6 +26,7 @@ import {
   useSleepLog,
   useFuelLog,
   useStretchLog,
+  useStepLog,
   useGoals,
   useProfile,
   useWearLog,
@@ -146,6 +147,7 @@ export default function ReportPage() {
   const [sleep] = useSleepLog();
   const [fuel] = useFuelLog();
   const [stretch] = useStretchLog();
+  const [steps] = useStepLog();
   const [goals] = useGoals();
   const [me] = useProfile();
   const toast = useToast();
@@ -167,6 +169,7 @@ export default function ReportPage() {
       proteinTarget: fuelTargets(latestWeight(body, me.weight), wp.goal)
         .protein,
       goals,
+      steps,
     }),
     [
       wear,
@@ -183,6 +186,7 @@ export default function ReportPage() {
       stretch,
       me.weight,
       goals,
+      steps,
     ],
   );
   const r = useMemo(
@@ -607,6 +611,17 @@ export default function ReportPage() {
               </span>
               <span className="text-[15px] font-semibold tabular-nums">
                 {r.protein.hit}일 채움
+              </span>
+            </div>
+          )}
+          {r.steps.count > 0 && (
+            <div className="mt-3 flex items-baseline justify-between gap-2 border-t border-line pt-3">
+              <span className="text-[13px] text-mute">
+                평균 걸음 · {r.steps.count}일 기록
+              </span>
+              <span className="text-[15px] font-semibold tabular-nums">
+                {r.steps.avg!.toLocaleString("ko-KR")}걸음
+                <span className="ml-1 text-[12px] font-normal text-mute">목표 {r.steps.hit}일</span>
               </span>
             </div>
           )}

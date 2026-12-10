@@ -5,6 +5,7 @@ import { proteinOf, type FuelLog } from "./fuel";
 import { liftStats, prsOn, type LiftLog, type LiftPR } from "./lift";
 import type { Item } from "./types";
 import { goalStatus, type UserGoal } from "./goals";
+import { STEP_GOAL, type StepLog } from "./steps";
 
 /** 주간 자기관리 리포트 — 착용·피부·운동·몸·소비 기록을 한 주 단위로 모은다 */
 
@@ -25,6 +26,7 @@ export interface ReportInput {
   /** 하루 단백질 목표 (g) */
   proteinTarget?: number;
   goals?: UserGoal[];
+  steps?: StepLog;
 }
 
 export interface ReportDay {
@@ -57,6 +59,8 @@ export interface WeeklyReport {
   sleep: { avg?: number; count: number };
   protein: { hit: number; logged: number };
   stretch: number;
+  /** 걸음 수: 기록한 날, 평균, 목표(8,000) 넘긴 날 */
+  steps: { count: number; avg?: number; hit: number };
   /** 목표별 이번 주 끝 진행률과 이번 주에 늘어난 만큼(%p) */
   goals: { goal: UserGoal; label: string; pct: number; delta: number; done: boolean; text: string }[];
   /** 0~100, 지난 날 기준 */
@@ -146,6 +150,9 @@ export function weeklyReport(input: ReportInput, start: string, today: string): 
 
   const stretch = past.reduce((a, d) => a + (input.stretch?.[d.date]?.length ?? 0), 0);
 
+  const st = past.map((d) => input.steps?.[d.date]).filter((n): n is number => n !== undefined);
+  const steps = { count: st.length, avg: st.length ? Math.round(st.reduce((a, b) => a + b, 0) / st.length) : undefined, hit: st.filter((n) => n >= STEP_GOAL).length };
+
   // 점수: 지난 날 기준으로 비례 — 주 초반에도 공정하게
   const frac = elapsed / 7;
   const wTarget = Math.max(1, Math.round(input.workoutTarget * frac)) || 1;
@@ -174,9 +181,10 @@ export function weeklyReport(input: ReportInput, start: string, today: string): 
   if (body.change !== undefined && body.change !== 0) highlights.push(`평균 몸무게 ${body.change > 0 ? "+" : ""}${body.change}kg`);
   if (sleep.count >= 3 && sleep.avg! >= 420) highlights.push(`평균 ${Math.floor(sleep.avg! / 60)}시간 ${sleep.avg! % 60}분 수면`);
   if (stretch >= 2) highlights.push(`스트레칭 ${stretch}번`);
+  if (steps.hit >= 3) highlights.push(`${STEP_GOAL.toLocaleString("ko-KR")}걸음 ${steps.hit}일`);
   if (protein.hit >= 3) highlights.push(`단백질 목표 ${protein.hit}일 채움`);
   if (cycles.length >= 2) highlights.push(`관리 ${cycles.length}가지 챙김`);
   if (firstWorn.length) highlights.push(`새 옷 ${firstWorn.length}벌 첫 착용`);
 
-  return { start, end, days, elapsed, outfit, skin, workout, body, spend, cycles, sleep, protein, stretch, goals, score, parts, highlights };
+  return { start, end, days, elapsed, outfit, skin, workout, body, spend, cycles, sleep, protein, stretch, steps, goals, score, parts, highlights };
 }
