@@ -16,6 +16,7 @@ import {
   type SkinType,
   type WorkoutProfile,
   type BodyLog,
+  type StepLog,
   type LiftLog,
   type CycleLog,
   type SleepLog,
@@ -77,6 +78,7 @@ export const useWearLog = () => useStored<Record<string, WearEntry>>("wearLog", 
 export type SkinLog = Record<string, SkinDay>;
 export const useSkinLog = () => useStored<SkinLog>("skinLog", {});
 export const useBodyLog = () => useStored<BodyLog>("bodyLog", {});
+export const useStepLog = () => useStored<StepLog>("stepLog", {});
 export const useLiftLog = () => useStored<LiftLog>("liftLog", {});
 export const useCycleLog = () => useStored<CycleLog>("cycles", {});
 export const useSleepLog = () => useStored<SleepLog>("sleepLog", {});

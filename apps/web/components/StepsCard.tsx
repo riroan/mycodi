@@ -1,0 +1,111 @@
+"use client";
+import { useState } from "react";
+import { STEP_GOAL, WEEKDAY, latestWeight, sampleStepWeek, stepKcal, stepKm, stepWeek } from "@mycodi/engine";
+import { Card } from "@/components/ui";
+import { useToast } from "@/components/Toast";
+import { useBodyLog, useProfile, useStepLog } from "@/lib/data";
+import { todayStr } from "@/lib/store";
+
+const fmt = (n: number) => n.toLocaleString("ko-KR");
+
+/** 오늘 걸음 수와 최근 7일 막대. 건강 앱 연동은 예시 값으로 대신한다 */
+export function StepsCard({ className = "" }: { className?: string }) {
+  const [log, setLog] = useStepLog();
+  const [body] = useBodyLog();
+  const [profile] = useProfile();
+  const toast = useToast();
+  const today = todayStr();
+  const [draft, setDraft] = useState("");
+  const week = stepWeek(log, today);
+  const now = log[today];
+  const weight = latestWeight(body, profile.weight) ?? 70;
+  const max = Math.max(STEP_GOAL * 1.25, ...week.days.map((d) => d.steps ?? 0));
+
+  function save() {
+    const n = Math.round(Number(draft));
+    if (!Number.isFinite(n) || n < 0 || n > 100000) return toast("0~100,000 사이로 넣어 주세요");
+    setLog((l) => ({ ...l, [today]: n }));
+    setDraft("");
+  }
+  function importSample() {
+    const prev = log;
+    setLog((l) => sampleStepWeek(l, today));
+    toast("최근 7일 걸음 수를 불러왔어요 (예시)", { label: "되돌리기", run: () => setLog(prev) });
+  }
+
+  return (
+    <Card className={className}>
+      <div className="mb-3 flex items-baseline justify-between gap-2">
+        <h2 className="text-[17px] font-bold">걸음</h2>
+        <span className="text-[12px] text-mute tabular-nums">하루 목표 {fmt(STEP_GOAL)}걸음</span>
+      </div>
+      <div className="flex items-end justify-between gap-3">
+        <div>
+          <p className="text-[28px] font-bold leading-none tabular-nums">
+            {now !== undefined ? fmt(now) : "—"}
+            <span className="ml-1 text-[14px] font-semibold text-mute">걸음</span>
+          </p>
+          {now !== undefined && (
+            <p className="mt-1 text-[12px] text-mute tabular-nums">
+              약 {stepKm(now, profile.height)}km · {fmt(stepKcal(now, weight))}kcal
+            </p>
+          )}
+        </div>
+        {week.streak > 1 && <span className="rounded-full bg-acbg px-2.5 py-1 text-[12px] font-semibold text-ac">{week.streak}일 연속 달성</span>}
+      </div>
+
+      <div className="relative mt-4 h-24" role="img" aria-label={`최근 7일 걸음 수. 평균 ${fmt(week.avg)}걸음, 목표 달성 ${week.hit}일`}>
+        <div className="absolute inset-x-0 border-t border-dashed border-mute/50" style={{ bottom: `${(STEP_GOAL / max) * 100}%` }} aria-hidden />
+        <div className="flex h-full items-end gap-2">
+          {week.days.map((d) => {
+            const v = d.steps ?? 0;
+            const on = v >= STEP_GOAL;
+            return (
+              <div key={d.date} className="flex h-full flex-1 flex-col justify-end" title={d.steps !== undefined ? `${d.date} ${fmt(v)}걸음` : `${d.date} 기록 없음`}>
+                <div
+                  className={`mx-auto w-full max-w-7 rounded-t-[4px] ${on ? "bg-ac" : "bg-ink/25"}`}
+                  style={{ height: d.steps !== undefined ? `${Math.max(2, (v / max) * 100)}%` : "2px" }}
+                />
+              </div>
+            );
+          })}
+        </div>
+      </div>
+      <div className="mt-1 flex gap-2 text-center text-[11px] text-mute" aria-hidden>
+        {week.days.map((d) => (
+          <span key={d.date} className={`flex-1 ${d.date === today ? "font-semibold text-ink" : ""}`}>
+            {d.date === today ? "오늘" : WEEKDAY[(new Date(d.date + "T00:00:00").getDay() + 6) % 7]}
+          </span>
+        ))}
+      </div>
+      <p className="mt-2 text-[12px] text-mute tabular-nums">
+        평균 {fmt(week.avg)}걸음 · 점선은 목표 · 달성 {week.hit}일
+      </p>
+      <p className="mt-2 text-[13px]">{week.note}</p>
+
+      <form
+        className="mt-3 flex gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          save();
+        }}
+      >
+        <label className="sr-only" htmlFor="steps-today">오늘 걸음 수</label>
+        <input
+          id="steps-today"
+          inputMode="numeric"
+          placeholder="오늘 걸음 수"
+          value={draft}
+          onChange={(e) => setDraft(e.target.value.replace(/[^0-9]/g, ""))}
+          className="min-h-11 min-w-0 flex-1 rounded-xl border border-line bg-card px-3 text-[15px] tabular-nums"
+        />
+        <button disabled={!draft} className="min-h-11 rounded-xl bg-ink px-4 text-[14px] font-semibold text-bg disabled:opacity-40">
+          저장
+        </button>
+      </form>
+      <button onClick={importSample} className="mt-2 min-h-10 w-full rounded-xl border border-line text-[13px] font-semibold">
+        건강 앱에서 불러오기 (예시)
+      </button>
+    </Card>
+  );
+}

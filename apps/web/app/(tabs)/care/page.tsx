@@ -20,6 +20,7 @@ import { Spark } from "@/components/Spark";
 import { CycleRow } from "@/components/CycleRow";
 import { Insights } from "@/components/Insights";
 import { FuelCard } from "@/components/FuelCard";
+import { StepsCard } from "@/components/StepsCard";
 import { GoalsCard } from "@/components/GoalsCard";
 import { SkinCondition } from "@/components/SkinCondition";
 import { useToast } from "@/components/Toast";
@@ -610,6 +611,7 @@ export default function CareHome() {
           </Card>
 
           <FuelCard />
+          <StepsCard />
           <GoalsCard />
 
           <Card>
