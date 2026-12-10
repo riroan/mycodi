@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CATALOG, DEFAULT_PROFILE, impactOf, productToItem, sampleCloset, searchCatalog, tryOn, budgetPlan, finalPrice, similarQuery, pairWith, unblockFor, rankOutfits } from "./index";
+import { CATALOG, DEFAULT_PROFILE, impactOf, productToItem, sampleCloset, searchCatalog, tryOn, budgetPlan, finalPrice, similarQuery, pairWith, unblockFor, rankOutfits, completeCost, LOOKS, matchLook } from "./index";
 
 describe("catalog", () => {
   it("예시 상품은 id가 겹치지 않고 할인가는 정가보다 싸다", () => {
@@ -72,5 +72,14 @@ describe("catalog", () => {
     expect(fixes[0]!.warmth).toBeGreaterThanOrEqual(4); // 한겨울엔 두꺼운 아우터가 먼저
     for (const f of fixes) expect(rankOutfits([...closet, productToItem(f, "x", "")], cond, DEFAULT_PROFILE).length).toBeGreaterThan(0);
     expect(unblockFor(sampleCloset(), { ...cond, weather: { tMin: 12, tMax: 20, rainProb: 0 } }, DEFAULT_PROFILE)).toHaveLength(0);
+  });
+  it("prices the missing pieces of a look", () => {
+    const ms = LOOKS.map((l) => matchLook(l, sampleCloset()));
+    const full = ms.find((m) => m.owned === m.total);
+    if (full) expect(completeCost(full)).toEqual({ total: 0, products: [] });
+    const partial = ms.filter((m) => m.owned < m.total).map((m) => ({ m, c: completeCost(m) }));
+    const priced = partial.filter((x) => x.c);
+    expect(priced.length).toBeGreaterThan(partial.length / 2);
+    for (const { m, c } of priced) expect(c!.products).toHaveLength(m.total - m.owned);
   });
 });

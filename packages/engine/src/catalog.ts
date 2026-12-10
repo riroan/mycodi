@@ -1,6 +1,7 @@
 import { COLORS, family } from "./color";
 import { impactOf } from "./gap";
 import { rankOutfits, type Conditions } from "./outfit";
+import type { LookMatch } from "./looks";
 import type { Category, ColorKey, Formality, Item, Profile, Warmth } from "./types";
 
 /**
@@ -274,4 +275,21 @@ export function unblockFor(closet: Item[], cond: Conditions, profile: Profile, l
     .sort((a, b) => b.score - a.score)
     .slice(0, limit)
     .map((x) => x.p);
+}
+
+/**
+ * 룩을 완성하는 데 드는 돈: 빠진 조각마다 같은 종류·색(또는 대체 종류·색)의 가장 싼 예시 상품.
+ * 맞는 상품이 없는 조각이 있으면 undefined.
+ */
+export function completeCost(m: LookMatch): { total: number; products: CatalogProduct[] } | undefined {
+  const products: CatalogProduct[] = [];
+  for (const { piece, item } of m.pieces) {
+    if (item) continue;
+    const subs = [piece.sub, ...(piece.altSubs ?? [])];
+    const colors = [piece.color, ...(piece.altColors ?? [])];
+    const cand = CATALOG.filter((p) => p.category === piece.category && subs.includes(p.sub) && colors.includes(p.colors[0]!)).sort((a, b) => finalPrice(a) - finalPrice(b))[0];
+    if (!cand) return undefined;
+    products.push(cand);
+  }
+  return { total: products.reduce((s, p) => s + finalPrice(p), 0), products };
 }

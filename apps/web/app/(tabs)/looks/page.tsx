@@ -4,6 +4,7 @@ import {
   LOOKS,
   MOOD_LABEL,
   TPO_LABEL,
+  completeCost,
   matchLook,
   type Category,
   type Item,
@@ -83,7 +84,7 @@ function OutfitCard({
   return (
     <button
       onClick={onOpen}
-      className="lift block w-full rounded-[24px] border border-line/70 bg-card p-3 text-left"
+      className="lift block h-full w-full rounded-[24px] border border-line/70 bg-card p-3 text-left"
     >
       <OutfitBoard pieces={items.map(itemToPiece)} />
       <div className="mt-2.5 flex items-baseline justify-between gap-2 px-1">
@@ -265,6 +266,7 @@ export default function LooksPage() {
         .sort((a, b) => b.owned / b.total - a.owned / a.total),
     [closet, mood, onlyOwned],
   );
+  const costs = useMemo(() => new Map(book.map((m) => [m.look.id, completeCost(m)?.total])), [book]);
 
   function wearToday(ids: string[], title: string) {
     const prev = log[today];
@@ -386,7 +388,7 @@ export default function LooksPage() {
               <li key={m.look.id}>
                 <button
                   onClick={() => setOpenLook(m)}
-                  className="lift block w-full rounded-[24px] border border-line/70 bg-card p-3 text-left"
+                  className="lift block h-full w-full rounded-[24px] border border-line/70 bg-card p-3 text-left"
                 >
                   <OutfitBoard pieces={lookPieces(m)} />
                   <div className="mt-2.5 px-1">
@@ -407,6 +409,11 @@ export default function LooksPage() {
                       {m.look.temp[1]}° ·{" "}
                       {m.look.tpos.map((t) => TPO_LABEL[t]).join("·")}
                     </p>
+                    {m.owned < m.total && costs.get(m.look.id) && (
+                      <p className="mt-1 text-[13px] font-semibold text-ac tabular-nums">
+                        {costs.get(m.look.id)!.toLocaleString()}원이면 완성
+                      </p>
+                    )}
                   </div>
                 </button>
               </li>
@@ -582,6 +589,11 @@ export default function LooksPage() {
               <p className="text-[14px] text-mute">
                 없는 {openLook.total - openLook.owned}개를 채우면 이 룩을 내
                 코디로 저장할 수 있어요.
+                {costs.get(openLook.look.id) ? (
+                  <>
+                    {" "}예시 상품 기준 <b className="text-ink tabular-nums">{costs.get(openLook.look.id)!.toLocaleString()}원</b>이면 돼요.
+                  </>
+                ) : null}
               </p>
             )}
           </div>
