@@ -26,6 +26,7 @@ import { useCloset, useManualWeather, useOutfits, usePrefs, useProfile, useWear 
 import { RateOutfit } from "@/components/RateOutfit";
 import { ScentCard } from "@/components/ScentCard";
 import { OotdButton } from "@/components/Ootd";
+import { StartChecklist } from "@/components/StartChecklist";
 import { MorningCard, useMorningWindow } from "@/components/Morning";
 import { addDays, todayStr, uid } from "@/lib/store";
 import { loadForecastOnce, type Forecast } from "@/lib/weather";
@@ -347,6 +348,7 @@ export default function TodayPage() {
       )}
       {aiState === "off" && <p className="mt-3 text-[12px] text-mute">AI 스타일리스트는 서버에 ANTHROPIC_API_KEY를 넣으면 켜져요. 지금은 규칙 엔진 추천입니다.</p>}
 
+      <StartChecklist className="mt-4 lg:max-w-3xl" />
       {plan && weather && <ScentCard temp={plan.temp} tpo={tpo} humidity={weather.humidity} className="mb-3 mt-4 lg:max-w-3xl" />}
 
       <Link href="/plan" className="lift mt-6 flex items-center gap-4 rounded-[24px] border border-line/70 bg-card p-4 lg:p-5">
