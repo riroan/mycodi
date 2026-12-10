@@ -7,6 +7,8 @@ import {
   fuelTargets,
   latestWeight,
   proteinOf,
+  proteinFill,
+  searchFoods,
 } from "@mycodi/engine";
 import { Card } from "@/components/ui";
 import { useToast } from "@/components/Toast";
@@ -66,6 +68,8 @@ export function FuelCard({
   const [wp] = useWorkoutProfile();
   const toast = useToast();
   const [custom, setCustom] = useState<string | null>(null);
+  const [q, setQ] = useState<string | null>(null);
+  const found = useMemo(() => (q ? searchFoods(q) : []), [q]);
 
   const weight = latestWeight(body, me.weight);
   const tg = useMemo(() => fuelTargets(weight, wp.goal), [weight, wp.goal]);
@@ -74,13 +78,13 @@ export function FuelCard({
   const protein = proteinOf(day);
   const water = day.water ?? 0;
 
-  const addProtein = (name: string, g: number) => {
+  const addProtein = (name: string, g: number, kcal?: number) => {
     const id = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
     setLog((l) => {
       const d = l[today] ?? {};
       return {
         ...l,
-        [today]: { ...d, protein: [...(d.protein ?? []), { id, name, g }] },
+        [today]: { ...d, protein: [...(d.protein ?? []), { id, name, g, ...(kcal ? { kcal } : {}) }] },
       };
     });
     toast(`${name} +${g}g`, {
@@ -106,6 +110,9 @@ export function FuelCard({
   const setWater = (n: number) =>
     setLog((l) => ({ ...l, [today]: { ...l[today], water: Math.max(0, n) } }));
   const cups = Math.max(tg.water, water);
+  const kcal = (day.protein ?? []).reduce((a, p) => a + (p.kcal ?? 0), 0);
+  const left = tg.protein - protein;
+  const fill = proteinFill(left, PROTEIN_FOODS);
 
   return (
     <Card className={className}>
@@ -147,6 +154,21 @@ export function FuelCard({
               ))}
             </ul>
           )}
+          {(kcal > 0 || (left > 0 && protein > 0)) && (
+            <p className="mt-2 text-[12px] text-mute tabular-nums">
+              {kcal > 0 && <>찾아 넣은 음식 약 {kcal.toLocaleString()}kcal</>}
+              {kcal > 0 && left > 0 && protein > 0 && " · "}
+              {left > 0 && protein > 0 &&
+                (fill.length > 0 ? (
+                  <>
+                    남은 {left}g 채우기:{" "}
+                    <span className="text-ink">{fill.map((x) => `${x.name} ${x.n > 1 ? `${x.unit}×${x.n}` : x.unit}`).join(" + ")}</span>
+                  </>
+                ) : (
+                  <>{left}g 더 필요해요. 끼니마다 25~30g씩 나눠 드세요</>
+                ))}
+            </p>
+          )}
           <div className="-mx-1 mt-2.5 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none] lg:flex-wrap lg:overflow-visible">
             {PROTEIN_FOODS.map((f) => (
               <button
@@ -162,6 +184,13 @@ export function FuelCard({
                 </span>
               </button>
             ))}
+            <button
+              onClick={() => setQ(q === null ? "" : null)}
+              aria-expanded={q !== null}
+              className={`flex min-h-11 shrink-0 items-center rounded-xl border px-3 text-[13px] ${q !== null ? "border-ac text-ac" : "border-dashed border-line text-mute"}`}
+            >
+              음식 찾기
+            </button>
             {custom === null ? (
               <button
                 onClick={() => setCustom("")}
@@ -198,6 +227,47 @@ export function FuelCard({
               </form>
             )}
           </div>
+          {q !== null && (
+            <div className="mt-2 rounded-2xl border border-line p-2">
+              <input
+                autoFocus
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder="예: 닭가슴살, 제육, 김밥"
+                className="w-full rounded-xl bg-panel px-3 py-2.5 text-[16px] outline-none"
+                aria-label="음식 이름"
+              />
+              {found.length > 0 ? (
+                <ul className="mt-1">
+                  {found.map((x) => (
+                    <li key={x.name}>
+                      <button
+                        className="flex min-h-12 w-full items-center justify-between gap-2 rounded-xl px-2 text-left hover:bg-panel"
+                        onClick={() => {
+                          addProtein(x.name, x.protein, x.kcal);
+                          setQ(null);
+                        }}
+                      >
+                        <span className="min-w-0">
+                          <span className="block truncate text-[14px]">{x.name}</span>
+                          <span className="text-[12px] text-mute tabular-nums">
+                            {x.unit} · 탄 {x.carb} · 지 {x.fat}g
+                          </span>
+                        </span>
+                        <span className="shrink-0 text-right text-[13px] tabular-nums">
+                          <b>단백질 {x.protein}g</b>
+                          <span className="block text-[12px] text-mute">{x.kcal}kcal</span>
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                q.trim() && <p className="px-2 py-3 text-[13px] text-mute">찾는 음식이 없어요. 직접 입력으로 넣어 주세요.</p>
+              )}
+              <p className="px-2 pt-1 text-[11px] text-mute">예시 영양 정보 (1회 제공량 대략값)</p>
+            </div>
+          )}
         </div>
 
         <div className={`mt-4 min-w-0 ${wide ? "lg:mt-0" : ""}`}>

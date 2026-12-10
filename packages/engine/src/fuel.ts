@@ -5,7 +5,7 @@ import { addDays } from "./report";
 /** 하루 단백질·물 기록 */
 export interface FuelDay {
   /** 먹은 단백질 항목 (g) */
-  protein?: { id: string; name: string; g: number }[];
+  protein?: { id: string; name: string; g: number; kcal?: number }[];
   /** 마신 물 잔 수 (한 잔 250ml) */
   water?: number;
 }
