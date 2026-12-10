@@ -53,6 +53,8 @@ export interface Item {
   wornDates: string[];
   source?: { url?: string; price?: number; mall?: string };
   createdAt: string;
+  /** 계절이 지나 넣어 둔 옷 (추천에서 뺌) */
+  stored?: boolean;
 }
 
 export interface Weather {

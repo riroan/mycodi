@@ -17,7 +17,7 @@ function daysAgo(d: string, today: string) {
   return Math.round((Date.parse(today) - Date.parse(d)) / 86400000);
 }
 
-export function ItemDetail({ item, onEdit }: { item: Item; onEdit: () => void }) {
+export function ItemDetail({ item, onEdit, onToggleStored }: { item: Item; onEdit: () => void; onToggleStored?: (item: Item) => void }) {
   const [closet] = useCloset();
   const [outfits] = useOutfits();
   const today = todayStr();
@@ -134,6 +134,11 @@ export function ItemDetail({ item, onEdit }: { item: Item; onEdit: () => void })
         <Button variant="ghost" onClick={() => setShopping(true)}>
           비슷한 상품 찾기
         </Button>
+        {onToggleStored && (
+          <Button variant="ghost" className="col-span-2" onClick={() => onToggleStored(item)}>
+            {item.stored ? "보관에서 꺼내기" : "계절 지나서 보관하기"}
+          </Button>
+        )}
       </div>
     </div>
   );

@@ -38,6 +38,8 @@ export interface TripPlan {
  */
 export function planTrip(closet: Item[], input: TripInput, profile: Profile): TripPlan {
   const n = Math.max(1, Math.min(10, Math.round(input.days)));
+  // 여행지는 계절이 다를 수 있으니 보관 중인 옷도 후보로
+  closet = closet.map((i) => (i.stored ? { ...i, stored: false } : i));
   const ws = Array.from({ length: n }, (_, i) => input.weathers?.[i] ?? input.weather);
   // 짐 목록은 가장 추운 날·비 올 확률이 가장 높은 날 기준
   const worst: Weather = { ...input.weather, tMin: Math.min(...ws.map((w) => w.tMin)), tMax: Math.max(...ws.map((w) => w.tMax)), rainProb: Math.max(...ws.map((w) => w.rainProb)), uvIndex: Math.max(...ws.map((w) => w.uvIndex ?? 0)) };

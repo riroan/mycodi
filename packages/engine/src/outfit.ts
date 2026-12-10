@@ -164,7 +164,7 @@ export function rankOutfits(closet: Item[], cond: Conditions, profile: Profile):
   const temp = effectiveTemp(cond.weather, profile.coldSensitivity);
   const band = bandFor(temp);
   const fr = formalityRange(cond.tpo, profile);
-  const ok = closet.filter((i) => allowed(i, band, cond, fr));
+  const ok = closet.filter((i) => !i.stored && allowed(i, band, cond, fr));
   const c = byCat(ok);
   const outers: (Item | undefined)[] = band.outer === "none" ? [undefined] : band.outer === "optional" ? [undefined, ...c.outer] : c.outer;
 

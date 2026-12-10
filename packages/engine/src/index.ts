@@ -22,3 +22,4 @@ export * from "./fuel";
 export * from "./trip";
 export * from "./prefs";
 export * from "./beard";
+export * from "./season";

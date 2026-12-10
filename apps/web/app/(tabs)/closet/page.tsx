@@ -1,15 +1,66 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { sampleCloset, type Category, type Item } from "@mycodi/engine";
+import { sampleCloset, seasonSwap, type Category, type Item } from "@mycodi/engine";
 import { ItemThumb } from "@/components/ItemThumb";
 import { Button, Chip, Empty, Page, Sheet } from "@/components/ui";
-import { useCloset } from "@/lib/data";
+import { useCloset, useProfile } from "@/lib/data";
+import { useToast } from "@/components/Toast";
 import { todayStr, uid } from "@/lib/store";
 import { ItemDetail } from "./ItemDetail";
 import { CAT_LABEL, ItemEditor, emptyDraft, type Draft } from "./ItemEditor";
 
 type Filter = "all" | Category;
 type Sort = "recent" | "worn" | "idle";
+
+function SwapList({ swap, storedCount, onApply }: { swap: { toStore: Item[]; toBring: Item[] }; storedCount: number; onApply: (ids: string[], stored: boolean) => void }) {
+  const [off, setOff] = useState<Set<string>>(new Set());
+  const toggle = (id: string) =>
+    setOff((s) => {
+      const n = new Set(s);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n;
+    });
+  const section = (title: string, sub: string, items: Item[], stored: boolean, cta: string) => {
+    if (!items.length) return null;
+    const ids = items.map((i) => i.id).filter((id) => !off.has(id));
+    return (
+      <section className="mb-5">
+        <h3 className="text-[16px] font-bold">{title}</h3>
+        <p className="mb-2 text-[13px] text-mute">{sub}</p>
+        <ul className="grid grid-cols-4 gap-2 sm:grid-cols-5">
+          {items.map((i) => {
+            const on = !off.has(i.id);
+            return (
+              <li key={i.id} className="min-w-0">
+                <button onClick={() => toggle(i.id)} aria-pressed={on} className="block w-full text-left">
+                  <div className={`relative rounded-2xl transition ${on ? "ring-2 ring-ac" : "opacity-50"}`}>
+                    <ItemThumb item={i} className="aspect-[4/5]" />
+                    {on && <span className="absolute right-1 top-1 grid size-5 place-items-center rounded-full bg-ac text-[11px] font-bold text-white">✓</span>}
+                  </div>
+                  <p className="mt-1 truncate text-[12px]">{i.name}</p>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        <Button className="mt-3 w-full" variant={stored ? "primary" : "accent"} disabled={!ids.length} onClick={() => onApply(ids, stored)}>
+          {ids.length}벌 {cta}
+        </Button>
+      </section>
+    );
+  };
+  return (
+    <div>
+      {section("넣어 둘 옷", "이번 달과 다음 달 기온엔 입을 일이 거의 없어요. 보관하면 추천에서 빠져요.", swap.toStore, true, "보관하기")}
+      {section("꺼낼 옷", "보관해 둔 옷 중 다시 입을 때가 됐어요.", swap.toBring, false, "꺼내기")}
+      {!swap.toStore.length && !swap.toBring.length && <p className="py-8 text-center text-mute">지금은 정리할 옷이 없어요.</p>}
+      <p className="text-[12px] text-mute">
+        서울 평년 기온 기준이에요{storedCount ? ` · 지금 보관 중 ${storedCount}벌` : ""}. 여행 짐 싸기에서는 보관 중인 옷도 후보로 써요.
+      </p>
+    </div>
+  );
+}
 
 export default function ClosetPage() {
   const [closet, setCloset, ready] = useCloset();
@@ -18,6 +69,9 @@ export default function ClosetPage() {
   const [editing, setEditing] = useState<Item | "new" | null>(null);
   const [aiOn, setAiOn] = useState(false);
   const [viewing, setViewing] = useState<Item | null>(null);
+  const [swapOpen, setSwapOpen] = useState(false);
+  const [profile] = useProfile();
+  const toast = useToast();
   const today = todayStr();
 
   // 검색(⌘K)에서 옷을 고르거나 "옷 추가하기"로 들어온 경우
@@ -52,10 +106,23 @@ export default function ClosetPage() {
   const list = useMemo(() => {
     const l = closet.filter((i) => filter === "all" || i.category === filter);
     const last = (i: Item) => i.wornDates.reduce((a, b) => (a > b ? a : b), "");
-    if (sort === "worn") return [...l].sort((a, b) => b.wornDates.length - a.wornDates.length);
-    if (sort === "idle") return [...l].sort((a, b) => last(a).localeCompare(last(b)));
-    return [...l].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    const sorted =
+      sort === "worn"
+        ? [...l].sort((a, b) => b.wornDates.length - a.wornDates.length)
+        : sort === "idle"
+          ? [...l].sort((a, b) => last(a).localeCompare(last(b)))
+          : [...l].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    // 보관 중인 옷은 뒤로
+    return sorted.sort((a, b) => Number(!!a.stored) - Number(!!b.stored));
   }, [closet, filter, sort]);
+  const swap = useMemo(() => seasonSwap(closet, new Date().getMonth(), profile.coldSensitivity), [closet, profile.coldSensitivity]);
+  const storedCount = closet.filter((i) => i.stored).length;
+  function setStored(ids: string[], stored: boolean) {
+    const set = new Set(ids);
+    const prev = closet;
+    setCloset((c) => c.map((i) => (set.has(i.id) ? { ...i, stored: stored || undefined } : i)));
+    toast(stored ? `${ids.length}벌 보관했어요` : `${ids.length}벌 꺼냈어요`, { label: "되돌리기", run: () => setCloset(prev) });
+  }
 
   const counts = useMemo(() => {
     const c: Record<string, number> = { all: closet.length };
@@ -97,6 +164,17 @@ export default function ClosetPage() {
           </Chip>
         ))}
       </div>
+      {(swap.toStore.length > 0 || swap.toBring.length > 0) && (
+        <button onClick={() => setSwapOpen(true)} className="lift mb-3 flex w-full items-center gap-3 rounded-2xl bg-acbg px-4 py-3 text-left lg:max-w-xl">
+          <span className="min-w-0 flex-1">
+            <span className="block text-[15px] font-semibold">{new Date().getMonth() + 1}월 계절 정리</span>
+            <span className="block text-[13px] text-mute">
+              {[swap.toStore.length && `넣어 둘 옷 ${swap.toStore.length}벌`, swap.toBring.length && `꺼낼 옷 ${swap.toBring.length}벌`].filter(Boolean).join(" · ")}
+            </span>
+          </span>
+          <span className="text-[13px] font-semibold text-ac">보기 →</span>
+        </button>
+      )}
       <div className="mb-3 flex gap-3 text-[13px]">
         {(
           [
@@ -140,6 +218,12 @@ export default function ClosetPage() {
                   <div className="relative">
                     <ItemThumb item={i} className="aspect-[4/5]" />
                     {wornToday && <span className="absolute left-1.5 top-1.5 rounded-full bg-ac px-2 py-0.5 text-[11px] font-semibold text-white">오늘</span>}
+                    {i.stored && (
+                      <>
+                        <span className="absolute inset-0 rounded-[inherit] bg-bg/50" aria-hidden />
+                        <span className="absolute left-1.5 top-1.5 rounded-full bg-ink/80 px-2 py-0.5 text-[11px] font-semibold text-bg">보관 중</span>
+                      </>
+                    )}
                   </div>
                   <p className="mt-1 truncate text-[13px] font-medium">{i.name}</p>
                   <p className="truncate text-[12px] text-mute tabular-nums">
@@ -164,8 +248,13 @@ export default function ClosetPage() {
               setEditing(viewing);
               setViewing(null);
             }}
+            onToggleStored={(it) => setStored([it.id], !it.stored)}
           />
         )}
+      </Sheet>
+
+      <Sheet open={swapOpen} onClose={() => setSwapOpen(false)} title={`${new Date().getMonth() + 1}월 계절 정리`}>
+        <SwapList swap={swap} storedCount={storedCount} onApply={(ids, stored) => setStored(ids, stored)} />
       </Sheet>
 
       <Sheet open={editing !== null} onClose={() => setEditing(null)} title={editing === "new" ? "옷 추가" : "옷 수정"}>
