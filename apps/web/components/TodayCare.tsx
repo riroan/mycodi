@@ -1,9 +1,10 @@
 "use client";
 import Link from "next/link";
-import { useMemo } from "react";
-import { EVENT_INFO, bedtimeFor, eventName, upcomingEvents, fuelTargets, latestWeight, proteinOf, cycleList, cycleText, fmtMin, mondayIndex, prepSchedule, productSupply, restocked, orderAlerts, weeklyPlan } from "@mycodi/engine";
-import { useBodyLog, useCloset, useCycles, useEvents, useFuelLog, usePriceLog, useWishProducts, useRestockWatch, useHairBooking, useOrders, useProfile, useMorningOn, useTodayAlertsOff, useMorningPrep, useSkinProducts, useSleepLog, useWorkoutLog, useWorkoutProfile } from "@/lib/data";
+import { useEffect, useMemo, useState } from "react";
+import { hairDay, type Weather, EVENT_INFO, bedtimeFor, eventName, upcomingEvents, fuelTargets, latestWeight, proteinOf, cycleList, cycleText, fmtMin, mondayIndex, prepSchedule, productSupply, restocked, orderAlerts, weeklyPlan } from "@mycodi/engine";
+import { useBodyLog, useCloset, useCycles, useEvents, useFuelLog, usePriceLog, useWishProducts, useRestockWatch, useHairBooking, useHair, useOrders, useProfile, useMorningOn, useTodayAlertsOff, useMorningPrep, useSkinProducts, useSleepLog, useWorkoutLog, useWorkoutProfile } from "@/lib/data";
 import { todayStr } from "@/lib/store";
+import { loadForecastOnce } from "@/lib/weather";
 import { insightFor, priceDrop } from "@/lib/price";
 
 const addDay = (d: string) => new Date(Date.parse(d + "T00:00:00Z") + 86400000).toISOString().slice(0, 10);
@@ -55,6 +56,15 @@ export function TodayCare({ onWorkout }: { onWorkout?: () => void }) {
     .map((p) => ({ p, s: productSupply(p, today) }))
     .filter((x) => x.s && x.s.state !== "ok")
     .slice(0, 2);
+  // 머리가 무너질 날씨면 아침에 미리
+  const [hair] = useHair();
+  const [wx, setWx] = useState<Weather | undefined>();
+  useEffect(() => {
+    loadForecastOnce()
+      .then((f) => setWx(f.today))
+      .catch(() => undefined);
+  }, []);
+  const hairRaw = wx && new Date().getHours() < 14 ? hairDay(wx, hair) : undefined;
   const [alertsOff] = useTodayAlertsOff();
   const on = (k: string) => !alertsOff.includes(k);
   const drops = on("price") ? dropsRaw : 0;
@@ -69,7 +79,8 @@ export function TodayCare({ onWorkout }: { onWorkout?: () => void }) {
   const workoutTodo = on("workout") ? workoutTodoRaw : false;
   const low = on("skin") ? lowRaw : [];
   const basket = on("laundry") ? basketRaw : 0;
-  if (!ev && !cut && !parcel.length && !drops && !back.length && !workoutTodo && !due.length && !sleepMissing && !low.length && !bed && pLeft <= 0 && basket < 6) return null;
+  const hd = on("hair") && hairRaw && hairRaw.score < 60 ? hairRaw : undefined;
+  if (!hd && !ev && !cut && !parcel.length && !drops && !back.length && !workoutTodo && !due.length && !sleepMissing && !low.length && !bed && pLeft <= 0 && basket < 6) return null;
 
   return (
     <div className="no-scrollbar -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:flex-wrap lg:px-0" role="group" aria-label="오늘 챙길 것">
@@ -132,6 +143,13 @@ export function TodayCare({ onWorkout }: { onWorkout?: () => void }) {
         <Link href="/care/sleep" className={pill}>
           <span className="h-2 w-2 rounded-full bg-mute" aria-hidden />
           어젯밤 수면 기록
+        </Link>
+      )}
+      {hd && (
+        <Link href="/care/hair" className={pill}>
+          <span aria-hidden>💨</span>
+          머리 지수 <b className="font-semibold tabular-nums">{hd.score}</b>
+          <span className="text-mute">{hd.culprits[0]}</span>
         </Link>
       )}
       {cut && (

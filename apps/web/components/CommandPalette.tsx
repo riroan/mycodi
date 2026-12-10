@@ -45,6 +45,7 @@ const ACTIONS: Entry[] = [
   { key: "a-steps", label: "걸음 수 기록", href: "/care", icon: ICONS.body, words: "만보 산책 걷기" },
   { key: "a-cream", label: "크림 고르기 (수분·장벽·진정·아이·핸드…)", href: "/care/skin", icon: ICONS.skin, words: "보습 수분크림 장벽크림 시카 아이크림 핸드크림 쉐이빙 애프터쉐이브 톤업 나이트" },
   { key: "a-caf", label: "카페인 계산기 (오늘 커피 몇 시까지?)", href: "/care/sleep", icon: ICONS.sleep, words: "커피 카페인 아메리카노 에너지드링크 부스터 반감기 잠" },
+  { key: "a-hairday", label: "머리 지수 (오늘 습도·바람에 머리 버틸까?)", href: "/care/hair", icon: ICONS.hair, words: "머리 지수 습도 부스스 볼륨 왁스 스프레이 드라이 바람" },
   { key: "a-glasses", label: "안경테 고르기 (얼굴형·퍼스널 컬러)", href: "/care/hair", icon: ICONS.hair, words: "안경 안경테 뿔테 무테 보잉 웰링턴 보스턴 라운드 얼굴형" },
   { key: "a-salon", label: "미용실 예약", href: "/care/hair", icon: ICONS.hair, words: "이발 커트 헤어샵 펌" },
   { key: "a-gym", label: "헬스장 붐비는 시간", href: "/care/workout", icon: ICONS.workout, words: "혼잡도 한산" },

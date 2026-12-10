@@ -59,3 +59,4 @@ export * from "./creams";
 export * from "./caffeine";
 export * from "./stains";
 export * from "./glasses";
+export * from "./hairday";

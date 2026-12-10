@@ -231,6 +231,7 @@ const ALERTS: [string, string][] = [
   ["sleep", "취침 시각·수면 기록"],
   ["laundry", "빨래 바구니"],
   ["salon", "미용실 예약"],
+  ["hair", "머리 무너지는 날씨"],
   ["order", "택배·반품 마감"],
   ["restock", "재입고"],
   ["price", "찜 가격 내림"],
