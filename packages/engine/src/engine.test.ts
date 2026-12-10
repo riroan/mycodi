@@ -139,3 +139,15 @@ describe("weeklyPlan weekdays", () => {
     expect(weeklyPlan({ ...base, weekdays: [1, 3] }).map((s) => s.weekday)).toEqual([0, 2, 4]);
   });
 });
+
+import { workoutIcs as _wics, weeklyPlan as _wp } from "./workout";
+describe("workout ics", () => {
+  it("weekly repeating events on chosen days", () => {
+    const s = _wp({ goal: "muscle", daysPerWeek: 3, place: "gym", level: "beginner", weekdays: [0, 3, 4] });
+    const ics = _wics(s, "19:30", "2026-12-10"); // 목요일
+    expect(ics).toContain("RRULE:FREQ=WEEKLY;BYDAY=MO");
+    expect(ics).toContain("DTSTART:20261210T193000"); // 목
+    expect(ics).toContain("DTSTART:20261214T193000"); // 다음 월
+    expect(ics).toContain("DTEND:20261211T203000"); // 금
+  });
+});

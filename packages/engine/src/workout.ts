@@ -146,3 +146,39 @@ const ALT: Record<string, string[]> = {
 export function alternativesFor(name: string): string[] {
   return ALT[name] ?? [];
 }
+
+const ICS_DAY = ["MO", "TU", "WE", "TH", "FR", "SA", "SU"];
+
+/** 운동 요일을 매주 반복 일정(.ics)으로. time "19:00", from 첫 주 기준 날짜 YYYY-MM-DD */
+export function workoutIcs(sessions: Session[], time: string, from: string, minutes = 60): string {
+  const [h, m] = time.split(":").map(Number) as [number, number];
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const endMin = h * 60 + m + minutes;
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//mycodi//workout//KO", "CALSCALE:GREGORIAN"];
+  const base = new Date(from + "T00:00:00Z");
+  const fromIdx = mondayIndex(base.getUTCDay());
+  for (const s of sessions) {
+    // from 이후 첫 해당 요일
+    const d = new Date(base);
+    d.setUTCDate(d.getUTCDate() + ((s.weekday - fromIdx + 7) % 7));
+    const ymd = d.toISOString().slice(0, 10).replace(/-/g, "");
+    lines.push(
+      "BEGIN:VEVENT",
+      `UID:workout-${s.weekday}@mycodi`,
+      "DTSTAMP:20260101T000000Z",
+      `DTSTART:${ymd}T${pad(h)}${pad(m)}00`,
+      `DTEND:${ymd}T${pad(Math.floor(endMin / 60) % 24)}${pad(endMin % 60)}00`,
+      `RRULE:FREQ=WEEKLY;BYDAY=${ICS_DAY[s.weekday]}`,
+      `SUMMARY:운동 · ${s.title}`,
+      `DESCRIPTION:${s.exercises.map((e) => `${e.name} ${e.sets}×${e.reps}`).join("\\n")}`,
+      "BEGIN:VALARM",
+      "ACTION:DISPLAY",
+      `DESCRIPTION:운동 · ${s.title}`,
+      "TRIGGER:-PT30M",
+      "END:VALARM",
+      "END:VEVENT",
+    );
+  }
+  lines.push("END:VCALENDAR");
+  return lines.join("\r\n");
+}

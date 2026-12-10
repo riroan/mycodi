@@ -15,6 +15,7 @@ import {
   mondayIndex,
   weeklyPlan,
   workoutKit,
+  workoutIcs,
   type Goal,
 } from "@mycodi/engine";
 import { ItemThumb } from "@/components/ItemThumb";
@@ -113,6 +114,18 @@ export default function WorkoutPage() {
   const dayLifts = lifts[selDate] ?? {};
   const dayPRs = useMemo(() => new Set(prsOn(lifts, selDate).map((p) => p.name)), [lifts, selDate]);
   const liftPlan = session?.exercises.find((e) => e.name === lift);
+
+  const [calTime, setCalTime] = useState("19:00");
+  function exportCal() {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([workoutIcs(plan, calTime, today)], { type: "text/calendar;charset=utf-8" }));
+    a.download = "mycodi-workout.ics";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    toast("캘린더 파일을 만들었어요. 열면 운동 요일이 들어가요");
+  }
 
   function closeLift() {
     setLift(null);
@@ -402,6 +415,22 @@ export default function WorkoutPage() {
             ]}
             onChange={(level) => setWp({ ...wp, level })}
           />
+          <div className="rounded-2xl bg-panel p-3">
+            <p className="text-[14px] font-semibold">캘린더에 운동 요일 넣기</p>
+            <p className="mb-2 text-[12px] text-mute">매주 반복 일정과 30분 전 알림이 들어가요. 요일을 바꾸면 다시 넣어 주세요.</p>
+            <div className="flex gap-2">
+              <input
+                type="time"
+                aria-label="운동 시작 시각"
+                value={calTime}
+                onChange={(e) => setCalTime(e.target.value || "19:00")}
+                className="h-11 flex-1 rounded-xl border border-line bg-card px-3 text-ink"
+              />
+              <Button variant="ghost" className="bg-card" onClick={exportCal}>
+                캘린더 파일
+              </Button>
+            </div>
+          </div>
           <Button className="w-full" onClick={() => setSettings(false)}>
             완료
           </Button>
