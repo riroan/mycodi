@@ -1,6 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import {
+  alternativesFor,
   fmtKg,
   formatSets,
   liftHistory,
@@ -75,6 +76,8 @@ export function LiftSheet({
   rest = null,
   onRest,
   restSec,
+  orig,
+  onSwap,
 }: {
   name: string;
   plan: { sets: number; reps: string };
@@ -86,6 +89,10 @@ export function LiftSheet({
   onRest?: (r: Rest | null) => void;
   /** 세트를 기록하면 시작할 휴식 시간 (초) */
   restSec?: number;
+  /** 계획에서 바꾸기 전 종목 */
+  orig?: string;
+  /** 다른 종목으로 바꾸기 (null = 원래대로) */
+  onSwap?: (to: string | null) => void;
 }) {
   const kind = liftKind(name);
   const target = useMemo(() => nextTarget(log, name, plan, date), [log, name, plan, date]);
@@ -209,6 +216,30 @@ export function LiftSheet({
             })}
           </ul>
           {kind === "weight" && <p className="mt-2 text-[11px] text-mute">1RM은 무게와 반복수로 추정한 값이에요 (Epley 공식).</p>}
+        </div>
+      )}
+      {onSwap && alternativesFor(orig ?? name).length > 0 && (
+        <div className="mt-5 border-t border-line pt-4">
+          <h3 className="text-[15px] font-bold">다른 운동으로 바꾸기</h3>
+          <p className="mt-0.5 text-[12px] text-mute">기구가 없거나 자리가 찼을 때, 아플 때. 바꾸면 다음 주 계획에도 유지돼요.</p>
+          <ul className="mt-2 flex flex-wrap gap-1.5">
+            {orig && (
+              <li>
+                <button onClick={() => onSwap(null)} className="min-h-10 rounded-full border border-line px-3.5 text-[14px]">
+                  원래대로 · {orig}
+                </button>
+              </li>
+            )}
+            {alternativesFor(orig ?? name)
+              .filter((a) => a !== name)
+              .map((a) => (
+                <li key={a}>
+                  <button onClick={() => onSwap(a)} className="min-h-10 rounded-full bg-panel px-3.5 text-[14px] transition hover:bg-line/60">
+                    {a}
+                  </button>
+                </li>
+              ))}
+          </ul>
         </div>
       )}
     </div>

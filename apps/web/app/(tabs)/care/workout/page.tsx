@@ -216,6 +216,11 @@ export default function WorkoutPage() {
                         <span className="min-w-0 flex-1">
                           <span className="flex items-center gap-1.5">
                             <span className="truncate">{e.name}</span>
+                            {e.orig && (
+                              <span className="shrink-0 rounded-full bg-panel px-1.5 text-[11px] text-mute" title={`원래: ${e.orig}`}>
+                                대체
+                              </span>
+                            )}
                             {dayPRs.has(e.name) && (
                               <span className="shrink-0 rounded-full bg-acbg px-1.5 text-[11px] font-semibold text-ac">PR</span>
                             )}
@@ -372,6 +377,16 @@ export default function WorkoutPage() {
             rest={rest}
             onRest={setRest}
             restSec={restFor(lift, wp.goal)}
+            orig={liftPlan.orig}
+            onSwap={(to) => {
+              const base = liftPlan.orig ?? liftPlan.name;
+              const swaps = { ...(wp.swaps ?? {}) };
+              if (to === null || to === base) delete swaps[base];
+              else swaps[base] = to;
+              setWp({ ...wp, swaps });
+              setLift(to ?? base);
+              toast(to ? `${base} → ${to}` : `${base}(으)로 되돌렸어요`);
+            }}
           />
         )}
       </Sheet>

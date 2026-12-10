@@ -77,3 +77,13 @@ describe("restFor", () => {
     expect(restFor("플랭크", "muscle")).toBe(45);
   });
 });
+
+import { alternativesFor, weeklyPlan } from "./workout";
+describe("swap", () => {
+  it("계획 종목을 바꾼다", () => {
+    const plan = weeklyPlan({ goal: "muscle", daysPerWeek: 3, place: "gym", level: "beginner", swaps: { 벤치프레스: "덤벨 벤치프레스" } });
+    const ex = plan[0]!.exercises.find((e) => e.orig === "벤치프레스");
+    expect(ex?.name).toBe("덤벨 벤치프레스");
+    expect(alternativesFor("벤치프레스")).toContain("푸시업");
+  });
+});

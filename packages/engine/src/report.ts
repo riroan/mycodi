@@ -1,4 +1,5 @@
 import type { BodyLog } from "./body";
+import { DEFAULT_CYCLES, type CycleLog } from "./cycles";
 import { liftStats, prsOn, type LiftLog, type LiftPR } from "./lift";
 import type { Item } from "./types";
 
@@ -13,6 +14,7 @@ export interface ReportInput {
   lifts: LiftLog;
   body: BodyLog;
   closet: Item[];
+  cycles?: CycleLog;
 }
 
 export interface ReportDay {
@@ -38,6 +40,8 @@ export interface WeeklyReport {
   workout: { done: number; target: number; sets: number; volume: number; prs: LiftPR[] };
   body: { avg?: number; prevAvg?: number; change?: number; entries: number };
   spend: { total: number; items: Item[] };
+  /** 이번 주에 챙긴 관리 주기 항목 이름 */
+  cycles: string[];
   /** 0~100, 지난 날 기준 */
   score: number;
   parts: { key: string; label: string; got: number; max: number }[];
@@ -113,6 +117,9 @@ export function weeklyReport(input: ReportInput, start: string, today: string): 
   const bought = input.closet.filter((i) => i.createdAt.slice(0, 10) >= start && i.createdAt.slice(0, 10) <= end && (i.source?.price ?? 0) > 0);
   const spend = { total: bought.reduce((s, i) => s + i.source!.price!, 0), items: bought };
 
+  // 관리 주기
+  const cycles = DEFAULT_CYCLES.filter((d) => (input.cycles?.[d.key]?.done ?? []).some((x) => x >= start && x <= end && x <= today)).map((d) => d.label);
+
   // 점수: 지난 날 기준으로 비례 — 주 초반에도 공정하게
   const frac = elapsed / 7;
   const wTarget = Math.max(1, Math.round(input.workoutTarget * frac)) || 1;
@@ -129,7 +136,8 @@ export function weeklyReport(input: ReportInput, start: string, today: string): 
   if (doneDays >= input.workoutTarget) highlights.push(`운동 목표 ${input.workoutTarget}회 달성`);
   if (elapsed >= 3 && am === elapsed && pm === elapsed) highlights.push("스킨케어 아침·저녁 하루도 안 빠짐");
   if (body.change !== undefined && body.change !== 0) highlights.push(`평균 몸무게 ${body.change > 0 ? "+" : ""}${body.change}kg`);
+  if (cycles.length >= 2) highlights.push(`관리 ${cycles.length}가지 챙김`);
   if (firstWorn.length) highlights.push(`새 옷 ${firstWorn.length}벌 첫 착용`);
 
-  return { start, end, days, elapsed, outfit, skin, workout, body, spend, score, parts, highlights };
+  return { start, end, days, elapsed, outfit, skin, workout, body, spend, cycles, score, parts, highlights };
 }

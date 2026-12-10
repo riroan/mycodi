@@ -8,6 +8,7 @@ import { Card, Page } from "@/components/ui";
 import {
   useBodyLog,
   useCloset,
+  useCycles,
   useLiftLog,
   useSkinLog,
   useWearLog,
@@ -75,10 +76,11 @@ export default function ReportPage() {
   const [lifts] = useLiftLog();
   const [body] = useBodyLog();
   const [closet] = useCloset();
+  const { log: cycles } = useCycles();
 
   const input: ReportInput = useMemo(
-    () => ({ wear, skin, workoutDone: wlog.done, workoutTarget: wp.daysPerWeek, lifts, body, closet }),
-    [wear, skin, wlog, wp.daysPerWeek, lifts, body, closet],
+    () => ({ wear, skin, workoutDone: wlog.done, workoutTarget: wp.daysPerWeek, lifts, body, closet, cycles }),
+    [wear, skin, wlog, wp.daysPerWeek, lifts, body, closet, cycles],
   );
   const r = useMemo(() => weeklyReport(input, start, today), [input, start, today]);
   const prev = useMemo(() => weeklyReport(input, addDays(start, -7), today), [input, start, today]);
@@ -258,6 +260,12 @@ export default function ReportPage() {
                     ? "아침을 자주 건너뛰었어요. 선크림 하나만은 챙겨 주세요."
                     : "하루 두 번, 짧게라도 꾸준히 하는 게 효과가 커요."}
           </p>
+                  {r.cycles.length > 0 && (
+            <div className="mt-3 border-t border-line pt-3">
+              <p className="text-[13px] text-mute">이번 주 챙긴 관리</p>
+              <p className="mt-0.5 text-[15px]">{r.cycles.join(" · ")}</p>
+            </div>
+          )}
         </Card>
 
         <Card>
