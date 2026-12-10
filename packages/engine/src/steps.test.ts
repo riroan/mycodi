@@ -43,3 +43,17 @@ describe("report steps", () => {
     expect(r.highlights).toContain("8,000걸음 3일");
   });
 });
+
+import { sampleSleep, sampleSleepWeek, sleepMinutes } from "./sleep";
+describe("sample sleep", () => {
+  it("예시 수면은 5~9시간 반, 기록 있는 날은 그대로", () => {
+    for (let i = 1; i <= 28; i++) {
+      const m = sleepMinutes(sampleSleep(`2026-02-${String(i).padStart(2, "0")}`));
+      expect(m).toBeGreaterThan(5 * 60);
+      expect(m).toBeLessThan(9.5 * 60);
+    }
+    const w = sampleSleepWeek({ "2026-12-10": { bed: "01:00", wake: "06:00" } }, "2026-12-10");
+    expect(w["2026-12-10"]!.bed).toBe("01:00");
+    expect(Object.keys(w)).toHaveLength(7);
+  });
+});

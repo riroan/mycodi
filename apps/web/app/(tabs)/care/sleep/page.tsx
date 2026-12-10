@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import { bedtimeFor, fmtDuration, fmtMin, prepSchedule, sleepMinutes, sleepStats, type SleepEntry } from "@mycodi/engine";
+import { bedtimeFor, fmtDuration, fmtMin, prepSchedule, sampleSleepWeek, sleepMinutes, sleepStats, type SleepEntry } from "@mycodi/engine";
 import Link from "next/link";
 import { CareNav } from "@/components/CareNav";
 import { SleepChart } from "@/components/SleepChart";
@@ -116,6 +116,17 @@ export default function SleepPage() {
             </Button>
           </div>
           <p className="mt-2 text-[12px] text-mute">날짜는 일어난 날 기준이에요.</p>
+          <button
+            onClick={() => {
+              const before = log;
+              setLog((l) => sampleSleepWeek(l, today));
+              setDraft({});
+              toast("최근 7일 수면을 불러왔어요 (예시)", { label: "되돌리기", run: () => setLog(before) });
+            }}
+            className="mt-3 min-h-10 w-full rounded-xl border border-line text-[13px] font-semibold"
+          >
+            워치에서 불러오기 (예시)
+          </button>
         </Card>
 
         <Card>
