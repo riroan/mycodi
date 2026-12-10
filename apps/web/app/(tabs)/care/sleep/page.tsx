@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 import { bedtimeFor, fmtDuration, fmtMin, prepSchedule, sampleSleepWeek, sleepMinutes, sleepStats, type SleepEntry } from "@mycodi/engine";
 import Link from "next/link";
+import { CaffeineCard } from "@/components/CaffeineCard";
 import { CareNav } from "@/components/CareNav";
 import { SleepChart } from "@/components/SleepChart";
 import { useToast } from "@/components/Toast";
@@ -207,6 +208,8 @@ export default function SleepPage() {
           </div>
           <SleepChart log={log} today={today} days={range} />
         </Card>
+
+        <CaffeineCard bed={tonight?.bed ?? "23:30"} className="lg:col-span-2" />
 
         <Card className="lg:col-span-2">
           <h2 className="text-[17px] font-bold">잘 자는 습관</h2>

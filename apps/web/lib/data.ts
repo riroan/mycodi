@@ -21,6 +21,7 @@ import {
   type LiftLog,
   type CycleLog,
   type SleepLog,
+  type CaffeineLog,
   type SkinDay,
   type FuelLog,
   type UserGoal,
@@ -88,6 +89,7 @@ export const useStepLog = () => useStored<StepLog>("stepLog", {});
 export const useLiftLog = () => useStored<LiftLog>("liftLog", {});
 export const useCycleLog = () => useStored<CycleLog>("cycles", {});
 export const useSleepLog = () => useStored<SleepLog>("sleepLog", {});
+export const useCaffeineLog = () => useStored<CaffeineLog>("caffeineLog", {});
 export const useMorningPrep = () => useStored<MorningPrep>("morningPrep", DEFAULT_PREP);
 /** 오늘 화면에 아침 준비를 띄울지 */
 export const useMorningOn = () => useStored<boolean>("morningOn", false);
