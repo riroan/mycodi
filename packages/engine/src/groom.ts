@@ -148,6 +148,11 @@ function findConflicts(products: SkinProduct[], session: "아침" | "저녁") {
     if (pa && pb) out.push({ session, conflict: c, products: [pa.name, pb.name] });
     else if (same) out.push({ session, conflict: c, products: [same.name, same.name] });
   }
+  // 같은 자극 성분이 든 제품을 한 번에 두 개
+  for (const a of ["retinol", "aha", "bha", "vitc"] as Active[]) {
+    const ps = products.filter((p) => p.actives.includes(a));
+    if (ps.length >= 2) out.push({ session, conflict: { a, b: a, reason: "같은 성분을 두 번 바르면 자극이 커질 수 있음", fix: "하나만 쓰거나 날을 나눠 쓰기" }, products: [ps[0]!.name, ps[1]!.name] });
+  }
   return out;
 }
 

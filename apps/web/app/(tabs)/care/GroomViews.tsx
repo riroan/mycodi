@@ -158,7 +158,7 @@ export function Skin() {
         <Card key={i} className="border border-warn/40">
           <p className="text-[14px]">
             <b className="text-warn">{c.session} 성분 겹침</b> ·{" "}
-            {ACTIVE_LABEL[c.conflict.a]} + {ACTIVE_LABEL[c.conflict.b]}
+            {c.conflict.a === c.conflict.b ? `${ACTIVE_LABEL[c.conflict.a]} 두 번` : `${ACTIVE_LABEL[c.conflict.a]} + ${ACTIVE_LABEL[c.conflict.b]}`}
           </p>
           <p className="mt-0.5 text-[14px] text-mute">
             {c.products[0] === c.products[1]

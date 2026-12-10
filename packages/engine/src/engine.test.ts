@@ -95,6 +95,18 @@ describe("grooming", () => {
     expect(plan.am.find((s) => s.step === "sunscreen")?.suggestion).toBeTruthy();
     expect(plan.todayTips.some((t) => t.includes("자외선"))).toBe(true);
   });
+
+  it("flags the same exfoliant twice in one session", () => {
+    const two = [
+      { id: "1", name: "BHA 토너", step: "treatment" as const, actives: ["bha" as const], am: false, pm: true },
+      { id: "2", name: "티트리 젤", step: "treatment" as const, actives: ["bha" as const], am: false, pm: true },
+    ];
+    const c = skinPlan("oily", two).conflicts;
+    expect(c).toHaveLength(1);
+    expect(c[0]!.conflict.a).toBe("bha");
+    expect(c[0]!.conflict.b).toBe("bha");
+    expect(c[0]!.products).toEqual(["BHA 토너", "티트리 젤"]);
+  });
   it("avoids fringe-heavy cuts for round faces", () => {
     const recs = recommendHair({ face: "round", thickness: "normal", density: "normal", curl: "straight", forehead: "any" });
     expect(recs.map((r) => r.style.key)).not.toContain("crop");
