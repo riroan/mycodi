@@ -290,3 +290,21 @@ export function platesFor(total: number, bar = 20, plates = PLATES): { side: num
   }
   return { side, rest: per * 2 };
 }
+
+/** 작업 무게 전 워밍업 세트. 바벨이면 빈 바부터, 아니면 50%부터. 무게는 2.5kg 단위로 */
+export function warmupSets(work: number, barbell: boolean): SetEntry[] {
+  if (work <= 0) return [];
+  const round = (x: number) => Math.round(x / 2.5) * 2.5;
+  const out: SetEntry[] = [];
+  if (barbell) {
+    if (work <= 30) return [{ w: 20, r: 10 }];
+    out.push({ w: 20, r: 10 });
+  }
+  const steps: [number, number][] = work >= 80 ? [[0.5, 5], [0.7, 3], [0.85, 1]] : work >= 40 ? [[0.5, 6], [0.75, 3]] : [[0.6, 8]];
+  for (const [pct, r] of steps) {
+    const w = round(work * pct);
+    if (w <= (out[out.length - 1]?.w ?? 0) || w >= work) continue;
+    out.push({ w, r });
+  }
+  return out;
+}

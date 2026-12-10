@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { liftKind, liftStats, nextTarget, parseReps, platesFor, prsOn, stepFor, usesBarbell, type LiftLog } from "./lift";
+import { liftKind, liftStats, nextTarget, parseReps, platesFor, prsOn, stepFor, usesBarbell, warmupSets, type LiftLog } from "./lift";
 
 const plan = { sets: 3, reps: "8~12" };
 
@@ -116,5 +116,18 @@ describe("platesFor", () => {
     expect(usesBarbell("고블릿 스쿼트")).toBe(false);
     expect(usesBarbell("덤벨 로우")).toBe(false);
     expect(usesBarbell("레그프레스")).toBe(false);
+  });
+});
+
+describe("warmupSets", () => {
+  it("barbell heavy", () => {
+    expect(warmupSets(100, true)).toEqual([{ w: 20, r: 10 }, { w: 50, r: 5 }, { w: 70, r: 3 }, { w: 85, r: 1 }]);
+  });
+  it("light barbell just bar", () => {
+    expect(warmupSets(25, true)).toEqual([{ w: 20, r: 10 }]);
+  });
+  it("dumbbell moderate", () => {
+    expect(warmupSets(20, false)).toEqual([{ w: 12.5, r: 8 }]);
+    expect(warmupSets(60, false)).toEqual([{ w: 30, r: 6 }, { w: 45, r: 3 }]);
   });
 });

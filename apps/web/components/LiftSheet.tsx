@@ -11,6 +11,7 @@ import {
   prsOn,
   stepFor,
   usesBarbell,
+  warmupSets,
   type LiftLog,
   type SetEntry,
 } from "@mycodi/engine";
@@ -197,6 +198,16 @@ export function LiftSheet({
         <Stepper label={kind === "time" ? "시간" : "반복"} value={r} step={kind === "time" ? 5 : 1} unit={unit} onChange={(v) => setR(Math.round(v))} />
       </div>
       {kind === "weight" && usesBarbell(name) && <Plates total={w} />}
+      {kind === "weight" && sets.length === 0 && warmupSets(w, usesBarbell(name)).length > 0 && (
+        <div className="mt-3 rounded-2xl border border-dashed border-line px-3.5 py-2.5">
+          <p className="text-[12px] text-mute">먼저 워밍업 (기록 안 해도 돼요)</p>
+          <p className="mt-0.5 text-[14px] tabular-nums">
+            {warmupSets(w, usesBarbell(name))
+              .map((x) => `${fmtKg(x.w)}kg×${x.r}`)
+              .join("  →  ")}
+          </p>
+        </div>
+      )}
       <Button variant="accent" className="mt-3 w-full" onClick={add}>
         {sets.length + 1}세트 기록
       </Button>
