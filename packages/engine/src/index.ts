@@ -45,3 +45,4 @@ export * from "./foods";
 export * from "./salons";
 export * from "./hourly";
 export * from "./benefits";
+export * from "./resale";

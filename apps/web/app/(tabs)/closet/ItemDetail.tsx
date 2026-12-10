@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { COLORS, LOOKS, MOOD_LABEL, TONE_INFO, WASH_GROUP, laundryState, toneFit, washGroup, matchLook, similarQuery, type Item } from "@mycodi/engine";
+import { COLORS, LOOKS, MOOD_LABEL, TONE_INFO, WASH_GROUP, laundryState, resaleEstimate, toneFit, washGroup, matchLook, similarQuery, type Item } from "@mycodi/engine";
 import { ShopPanel } from "@/components/Product";
 import { ItemThumb } from "@/components/ItemThumb";
 import { OutfitBoard, itemToPiece } from "@/components/OutfitBoard";
@@ -100,6 +100,14 @@ export function ItemDetail({
           <dd className="mt-0.5 text-[18px] font-bold tabular-nums">{cpw ? `${cpw.toLocaleString()}원` : "—"}</dd>
         </div>
       </dl>
+      {(() => {
+        const r = resaleEstimate(item, today);
+        return (
+          <p className="-mt-1 px-1 text-[12px] text-mute tabular-nums">
+            중고로 팔면 약 {r.low.toLocaleString("ko-KR")}~{r.high.toLocaleString("ko-KR")}원 (예시 시세{r.guessed ? ", 정가 추정" : ""})
+          </p>
+        );
+      })()}
 
       {onLaundry && wash.limit !== undefined && (
         <div className="flex items-center gap-3 rounded-2xl border border-line px-3.5 py-2.5">

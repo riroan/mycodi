@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { laundryList, sampleCloset, seasonSwap, type Category, type Item } from "@mycodi/engine";
+import { laundryList, resaleCandidates, resaleTotal, sampleCloset, seasonSwap, type Category, type Item } from "@mycodi/engine";
 import { LaundryPanel } from "@/components/Laundry";
+import { ResalePanel } from "@/components/Resale";
 import { ItemThumb } from "@/components/ItemThumb";
 import { Button, Chip, Empty, Page, Sheet } from "@/components/ui";
 import { useCloset, useProfile } from "@/lib/data";
@@ -72,6 +73,7 @@ export default function ClosetPage() {
   const [viewing, setViewing] = useState<Item | null>(null);
   const [swapOpen, setSwapOpen] = useState(false);
   const [washOpen, setWashOpen] = useState(false);
+  const [sellOpen, setSellOpen] = useState(false);
   const [profile] = useProfile();
   const toast = useToast();
   const today = todayStr();
@@ -129,6 +131,13 @@ export default function ClosetPage() {
     const set = new Set(ids);
     setCloset((c) => c.map((i) => (set.has(i.id) ? (washed ? { ...i, inLaundry: undefined, washedOn: today } : { ...i, inLaundry: true }) : i)));
     toast(washed ? `${ids.length}벌 옷장으로 돌려놨어요` : `${ids.length}벌 바구니에 넣었어요`, { label: "되돌리기", run: () => setCloset(prev) });
+  }
+  const resale = useMemo(() => resaleCandidates(closet, today), [closet, today]);
+  function sold(id: string) {
+    const prev = closet;
+    const it = closet.find((i) => i.id === id);
+    setCloset((c) => c.filter((i) => i.id !== id));
+    toast(`${it?.name ?? "옷"} 정리했어요`, { label: "되돌리기", run: () => setCloset(prev) });
   }
   function setStored(ids: string[], stored: boolean) {
     const set = new Set(ids);
@@ -195,6 +204,15 @@ export default function ClosetPage() {
             <span className="block text-[13px] text-mute">
               {[laundry.due.length && `빨 때 된 옷 ${laundry.due.length}벌`, laundry.basket.length && `바구니에 ${laundry.basket.length}벌`].filter(Boolean).join(" · ")}
             </span>
+          </span>
+          <span className="text-[13px] font-semibold text-ac">보기 →</span>
+        </button>
+      )}
+      {resale.length > 0 && (
+        <button onClick={() => setSellOpen(true)} className="lift mb-3 flex w-full items-center gap-3 rounded-2xl bg-panel px-4 py-3 text-left lg:max-w-xl">
+          <span className="min-w-0 flex-1">
+            <span className="block text-[15px] font-semibold">정리 후보 {resale.length}벌</span>
+            <span className="block text-[13px] text-mute tabular-nums">오래 안 입은 옷 · 팔면 약 {resaleTotal(resale).toLocaleString("ko-KR")}원 (예시)</span>
           </span>
           <span className="text-[13px] font-semibold text-ac">보기 →</span>
         </button>
@@ -283,6 +301,10 @@ export default function ClosetPage() {
 
       <Sheet open={washOpen} onClose={() => setWashOpen(false)} title="빨래">
         <LaundryPanel list={laundry} onBasket={(ids) => setLaundry(ids, false)} onWashed={(ids) => setLaundry(ids, true)} />
+      </Sheet>
+
+      <Sheet open={sellOpen} onClose={() => setSellOpen(false)} title="안 입는 옷 정리">
+        <ResalePanel cands={resale} onSold={sold} />
       </Sheet>
 
       <Sheet open={swapOpen} onClose={() => setSwapOpen(false)} title={`${new Date().getMonth() + 1}월 계절 정리`}>
