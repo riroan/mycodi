@@ -17,7 +17,7 @@ import {
 } from "@mycodi/engine";
 import { DressCodePanel } from "@/components/DressCode";
 import { ItemThumb } from "@/components/ItemThumb";
-import { LookImage } from "@/components/LookImage";
+import { LookImageButton, LookVisual, useLookImage } from "@/components/LookImage";
 import { ShopPanel } from "@/components/Product";
 import {
   OutfitBoard,
@@ -89,12 +89,14 @@ function OutfitCard({
   onOpen: () => void;
 }) {
   const lw = lastWorn(items);
+  const li = useLookImage(items.map((i) => i.image ?? ""));
   return (
+    <>
     <button
       onClick={onOpen}
-      className="lift block h-full w-full rounded-[24px] border border-line/70 bg-card p-3 text-left"
+      className="lift block w-full flex-1 rounded-[24px] border border-line/70 bg-card p-3 text-left"
     >
-      <OutfitBoard pieces={items.map(itemToPiece)} />
+      <LookVisual li={li} fallback={<OutfitBoard pieces={items.map(itemToPiece)} />} />
       <div className="mt-2.5 flex items-baseline justify-between gap-2 px-1">
         <p className="truncate text-[16px] font-semibold">
           {o.pinned && <span className="mr-1 text-ac">●</span>}
@@ -105,6 +107,52 @@ function OutfitCard({
         </p>
       </div>
     </button>
+    <LookImageButton li={li} className="mt-2" />
+    </>
+  );
+}
+
+/** 룩북 카드: AI 착장 이미지가 있으면 그것을, 없으면 상품 사진 보드와 만들기 버튼 */
+function LookCard({
+  m,
+  cost,
+  onOpen,
+}: {
+  m: LookMatch;
+  cost?: number;
+  onOpen: () => void;
+}) {
+  const pieces = lookPieces(m);
+  const li = useLookImage(pieces.map((p) => p.image ?? ""));
+  return (
+    <>
+      <button
+        onClick={onOpen}
+        className="lift block w-full flex-1 rounded-[24px] border border-line/70 bg-card p-3 text-left"
+      >
+        <LookVisual li={li} fallback={<OutfitBoard pieces={pieces} />} />
+        <div className="mt-2.5 px-1">
+          <div className="flex items-baseline justify-between gap-2">
+            <p className="truncate text-[16px] font-semibold">{m.look.title}</p>
+            <span
+              className={`shrink-0 rounded-full px-2 py-0.5 text-[12px] font-semibold tabular-nums ${m.owned === m.total ? "bg-acbg text-ac" : "bg-panel text-mute"}`}
+            >
+              {m.owned === m.total ? "내 옷으로 완성" : `${m.owned}/${m.total} 보유`}
+            </span>
+          </div>
+          <p className="mt-0.5 text-[13px] text-mute">
+            {MOOD_LABEL[m.look.mood]} · {m.look.temp[0]}°~{m.look.temp[1]}° ·{" "}
+            {m.look.tpos.map((t) => TPO_LABEL[t]).join("·")}
+          </p>
+          {m.owned < m.total && cost && (
+            <p className="mt-1 text-[13px] font-semibold text-ac tabular-nums">
+              {cost.toLocaleString()}원이면 완성
+            </p>
+          )}
+        </div>
+      </button>
+      <LookImageButton li={li} className="mt-2" />
+    </>
   );
 }
 
@@ -406,7 +454,7 @@ export default function LooksPage() {
         ) : (
           <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {mine.map(({ o, items }) => (
-              <li key={o.id}>
+              <li key={o.id} className="flex flex-col">
                 <OutfitCard o={o} items={items} onOpen={() => setOpen(o)} />
               </li>
             ))}
@@ -438,37 +486,8 @@ export default function LooksPage() {
           )}
           <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {book.map((m) => (
-              <li key={m.look.id}>
-                <button
-                  onClick={() => setOpenLook(m)}
-                  className="lift block h-full w-full rounded-[24px] border border-line/70 bg-card p-3 text-left"
-                >
-                  <OutfitBoard pieces={lookPieces(m)} />
-                  <div className="mt-2.5 px-1">
-                    <div className="flex items-baseline justify-between gap-2">
-                      <p className="truncate text-[16px] font-semibold">
-                        {m.look.title}
-                      </p>
-                      <span
-                        className={`shrink-0 rounded-full px-2 py-0.5 text-[12px] font-semibold tabular-nums ${m.owned === m.total ? "bg-acbg text-ac" : "bg-panel text-mute"}`}
-                      >
-                        {m.owned === m.total
-                          ? "내 옷으로 완성"
-                          : `${m.owned}/${m.total} 보유`}
-                      </span>
-                    </div>
-                    <p className="mt-0.5 text-[13px] text-mute">
-                      {MOOD_LABEL[m.look.mood]} · {m.look.temp[0]}°~
-                      {m.look.temp[1]}° ·{" "}
-                      {m.look.tpos.map((t) => TPO_LABEL[t]).join("·")}
-                    </p>
-                    {m.owned < m.total && costs.get(m.look.id) && (
-                      <p className="mt-1 text-[13px] font-semibold text-ac tabular-nums">
-                        {costs.get(m.look.id)!.toLocaleString()}원이면 완성
-                      </p>
-                    )}
-                  </div>
-                </button>
+              <li key={m.look.id} className="flex flex-col">
+                <LookCard m={m} cost={costs.get(m.look.id)} onOpen={() => setOpenLook(m)} />
               </li>
             ))}
           </ul>
@@ -484,7 +503,6 @@ export default function LooksPage() {
         {open && (
           <div className="space-y-4">
             <OutfitBoard pieces={openItems.map(itemToPiece)} />
-            <LookImage images={openItems.map((i) => i.image ?? "")} />
             {renaming ? (
               <div className="flex gap-2">
                 <input
@@ -600,7 +618,6 @@ export default function LooksPage() {
         {openLook && !shopFor && (
           <div className="space-y-4">
             <OutfitBoard pieces={lookPieces(openLook)} />
-            <LookImage images={lookPieces(openLook).map((p) => p.image ?? "")} />
             <p className="text-[15px]">{openLook.look.summary}</p>
             <ul className="divide-y divide-line">
               {openLook.pieces.map((p, i) => (

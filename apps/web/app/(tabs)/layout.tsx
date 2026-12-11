@@ -6,6 +6,7 @@ import { Sidebar } from "@/components/Sidebar";
 import { TabBar } from "@/components/TabBar";
 import { ToastProvider } from "@/components/Toast";
 import { loadClientData } from "@/lib/appdata-client";
+import { syncStore } from "@/lib/store";
 
 /**
  * 모든 데이터가 기기(IndexedDB)에 있고 화면이 오늘 날짜에 따라 달라지므로
@@ -15,7 +16,9 @@ import { loadClientData } from "@/lib/appdata-client";
 export default function TabsLayout({ children }: { children: React.ReactNode }) {
   const [mounted, setMounted] = useState(false);
   useEffect(() => {
-    void loadClientData().finally(() => setMounted(true));
+    // 내 데이터는 서버에서 가져온다. 늦으면(2초) 기기 사본으로 먼저 열고, 도착하면 바뀐다
+    const sync = Promise.race([syncStore(), new Promise((r) => setTimeout(r, 2000))]);
+    void Promise.all([loadClientData(), sync]).finally(() => setMounted(true));
   }, []);
   return (
     <ToastProvider>

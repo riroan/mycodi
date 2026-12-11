@@ -1,7 +1,9 @@
 import { createHash } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
+
+export const dynamic = "force-dynamic";
 
 /**
  * 착장 이미지: 룩의 옷 사진 여러 장을 OpenAI 이미지 모델에 넣어 한 사람이 입은 전신 사진을 만든다.
@@ -82,7 +84,13 @@ async function generate(images: string[], key: string): Promise<void> {
 const inflight = new Map<string, Promise<void>>();
 
 export async function GET(req: Request) {
-  const key = new URL(req.url).searchParams.get("k") ?? "";
+  const key = new URL(req.url).searchParams.get("k");
+  // k 없이 부르면 만들어 둔 이미지 목록 (룩북 카드가 한 번에 확인)
+  if (key === null) {
+    const names = await readdir(DIR).catch(() => [] as string[]);
+    const keys = names.filter((n) => /^[0-9a-f]{32}\.png$/.test(n)).map((n) => n.slice(0, 32));
+    return Response.json({ keys }, { headers: { "Cache-Control": "no-store" } });
+  }
   if (!/^[0-9a-f]{32}$/.test(key)) return new Response("bad key", { status: 400 });
   try {
     const png = await readFile(fileOf(key));

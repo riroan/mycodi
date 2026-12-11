@@ -1,47 +1,89 @@
 "use client";
-import { useEffect, useState } from "react";
-import { Button } from "./ui";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
-/** 코디의 옷 사진들로 AI 착장 이미지를 만든다. 한 번 만든 조합은 서버에 저장돼 바로 다시 보인다. */
-export function LookImage({ images }: { images: string[] }) {
+/*
+ * AI 착장 이미지: 코디의 옷 사진들로 만든 전신 사진. 서버(/api/lookimage)에 사진 조합별로 저장돼 있다.
+ * 키는 서버와 같게 sha256(사진 주소들) 앞 32자.
+ */
+let known = new Set<string>();
+let knownP: Promise<void> | undefined;
+let ver = 0;
+const subs = new Set<() => void>();
+const notify = () => (ver++, subs.forEach((f) => f()));
+
+function loadKnown() {
+  knownP ??= fetch("/api/lookimage")
+    .then((r) => r.json())
+    .then((j: { keys?: string[] }) => void (known = new Set(j.keys ?? [])))
+    .catch(() => undefined)
+    .finally(notify);
+}
+
+async function keyOf(images: string[]): Promise<string> {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(images.join("\n")));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 32);
+}
+
+export type LookImageState = ReturnType<typeof useLookImage>;
+
+export function useLookImage(images: string[]) {
   const usable = images.filter(Boolean);
-  const body = (dry: boolean) => JSON.stringify({ images: usable, dry });
-  const [url, setUrl] = useState<string | null>(null);
+  const sig = usable.join("\n");
+  const [key, setKey] = useState<string>();
   const [state, setState] = useState<"idle" | "loading" | { error: string }>("idle");
-
+  useSyncExternalStore(
+    (cb) => (subs.add(cb), () => void subs.delete(cb)),
+    () => ver,
+    () => 0,
+  );
   useEffect(() => {
-    if (usable.length < 2) return;
-    fetch("/api/lookimage", { method: "POST", headers: { "Content-Type": "application/json" }, body: body(true) })
-      .then((r) => r.json())
-      .then((j: { url?: string | null }) => setUrl(j.url ?? null))
-      .catch(() => undefined);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [usable.join("\n")]);
+    loadKnown();
+    if (sig.split("\n").length >= 2) void keyOf(sig.split("\n")).then(setKey);
+  }, [sig]);
 
   async function make() {
     setState("loading");
     try {
-      const r = await fetch("/api/lookimage", { method: "POST", headers: { "Content-Type": "application/json" }, body: body(false) });
+      const r = await fetch("/api/lookimage", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ images: usable }) });
       const j = (await r.json()) as { url?: string; error?: string };
-      if (j.url) {
-        setUrl(j.url);
-        setState("idle");
-      } else setState({ error: j.error ?? "이미지를 만들지 못했어요" });
+      const k = j.url?.split("k=")[1];
+      if (!k) return setState({ error: j.error ?? "이미지를 만들지 못했어요" });
+      known.add(k);
+      notify();
+      setState("idle");
     } catch {
       setState({ error: "서버에 연결하지 못했어요" });
     }
   }
 
-  if (usable.length < 2) return null;
-  if (url)
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img src={url} alt="AI 착장 이미지" className="w-full rounded-[20px] bg-panel" />;
+  return {
+    url: key && known.has(key) ? `/api/lookimage?k=${key}` : null,
+    can: usable.length >= 2,
+    state,
+    make,
+  };
+}
+
+/** 아직 이미지가 없을 때 만들기 버튼 */
+export function LookImageButton({ li, className = "" }: { li: LookImageState; className?: string }) {
+  if (li.url || !li.can) return null;
   return (
-    <div className="space-y-1.5">
-      <Button variant="ghost" className="w-full" disabled={state === "loading"} onClick={make}>
-        {state === "loading" ? "착장 이미지 만드는 중… (1분쯤)" : "AI 착장 이미지 만들기 (약 100원)"}
-      </Button>
-      {typeof state === "object" && <p className="text-center text-[13px] text-warn">{state.error}</p>}
+    <div className={className}>
+      <button
+        onClick={li.make}
+        disabled={li.state === "loading"}
+        className="min-h-10 w-full rounded-full border border-line text-[13px] font-semibold disabled:opacity-60"
+      >
+        {li.state === "loading" ? "AI 착장 이미지 만드는 중… (30초~1분)" : "AI 착장 이미지 만들기 (약 100원)"}
+      </button>
+      {typeof li.state === "object" && <p className="mt-1 text-center text-[12px] text-warn">{li.state.error}</p>}
     </div>
   );
+}
+
+/** 카드 위쪽 그림: AI 이미지가 있으면 그것, 없으면 대신 보여 줄 것(옷 사진 보드) */
+export function LookVisual({ li, fallback }: { li: LookImageState; fallback: React.ReactNode }) {
+  if (!li.url) return <>{fallback}</>;
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={li.url} alt="AI 착장 이미지" loading="lazy" className="aspect-[4/5] w-full rounded-[18px] bg-panel object-cover object-top" />;
 }

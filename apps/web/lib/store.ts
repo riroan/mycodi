@@ -3,9 +3,9 @@ import { get, set } from "idb-keyval";
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 
 /**
- * 기기 안(IndexedDB)에 저장하는 상태. 같은 key를 쓰는 모든 컴포넌트가 한 값을 공유한다.
- * 프로토타입이라 서버 DB 없이 동작하고, iOS가 오래 안 쓴 사이트 데이터를 지울 수 있어
- * 내 정보 > 백업으로 내보내기를 제공한다.
+ * 저장 상태. 같은 key를 쓰는 모든 컴포넌트가 한 값을 공유한다.
+ * 원본은 서버(/api/store, PVC)이고 기기(IndexedDB)는 오프라인에서도 열리게 두는 사본이다.
+ * 앱을 켤 때 syncStore로 맞추고, 고칠 때마다 서버에 올린다.
  */
 const PREFIX = "mycodi:";
 const values = new Map<string, unknown>();
@@ -60,9 +60,66 @@ function load<T>(key: string, init: () => T): Promise<void> {
   return p;
 }
 
+/* ---- 서버 동기화: 서버(/api/store)가 원본, IndexedDB는 오프라인용 사본 ---- */
+const TIMES = "mycodi~times"; // 키별 마지막으로 고친 시각 (ms)
+const PRESYNC = "mycodi~presync"; // 처음 서버 값으로 덮기 전 이 기기 데이터 (만일을 위해 한 번만)
+let timesP: Promise<Record<string, number>> | undefined;
+const getTimes = () =>
+  (timesP ??= get<Record<string, number>>(TIMES).then(
+    (m) => m ?? {},
+    (): Record<string, number> => ({}),
+  ));
+
+function push(key: string, v: unknown, t: number) {
+  void fetch("/api/store", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ key, t, v }),
+  }).catch(() => undefined); // 오프라인이면 다음 실행 때 syncStore가 올린다
+}
+
+/** 서버와 맞춘다: 서버가 더 최근이면 가져오고, 이 기기에만 있거나 이 기기가 더 최근이면 올린다. */
+export async function syncStore(): Promise<void> {
+  let server: Record<string, { t: number; v: unknown }>;
+  try {
+    const res = await fetch("/api/store", { cache: "no-store", signal: AbortSignal.timeout(5000) });
+    const j = (await res.json()) as { off?: boolean; entries?: Record<string, { t: number; v: unknown }> };
+    if (!res.ok || j.off || !j.entries) return;
+    server = j.entries;
+  } catch {
+    return;
+  }
+  const { entries, setMany } = await import("idb-keyval");
+  const m = await getTimes();
+  const local = new Map<string, unknown>();
+  for (const [k, v] of await entries()) if (typeof k === "string" && k.startsWith(PREFIX)) local.set(k.slice(PREFIX.length), v);
+  const pulls: [string, unknown][] = [];
+  for (const [k, e] of Object.entries(server)) {
+    if (e.t > (m[k] ?? 0)) {
+      pulls.push([PREFIX + k, e.v]);
+      m[k] = e.t;
+    }
+  }
+  for (const [k, v] of local) {
+    const s = server[k];
+    const lt = m[k] ?? 0;
+    if (!s) push(k, v, (m[k] = lt || 1)); // 이 기기에만 있던 데이터 (처음 연결)
+    else if (lt > s.t) push(k, v, lt); // 오프라인일 때 고친 것
+  }
+  if (pulls.length && !(await get(PRESYNC))) await set(PRESYNC, Object.fromEntries(local));
+  if (pulls.length) await setMany(pulls);
+  await set(TIMES, m);
+  if (pulls.length) resetStoreCache();
+}
+
 export function writeStored<T>(key: string, v: T) {
   values.set(key, v);
   void set(PREFIX + key, v).catch(() => undefined);
+  const t = Date.now();
+  void getTimes()
+    .then((m) => ((m[key] = t), set(TIMES, m)))
+    .catch(() => undefined);
+  push(key, v, t);
   emit(key);
 }
 
@@ -152,6 +209,11 @@ export async function importAll(json: unknown): Promise<number> {
   const { setMany } = await import("idb-keyval");
   const pairs = Object.entries(b.data).map(([k, v]) => [PREFIX + k, v] as [string, unknown]);
   await setMany(pairs);
+  // 복원한 값은 지금 고친 것으로 보고 서버에도 올린다
+  const t = Date.now();
+  const m = await getTimes();
+  for (const [k, v] of Object.entries(b.data)) push(k, v, (m[k] = t));
+  await set(TIMES, m);
   resetStoreCache();
   return pairs.length;
 }
