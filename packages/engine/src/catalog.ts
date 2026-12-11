@@ -1,5 +1,5 @@
 import { COLORS, family } from "./color";
-import { impactOf } from "./gap";
+import { impactAgainst } from "./gap";
 import { rankOutfits, type Conditions } from "./outfit";
 import type { LookMatch } from "./looks";
 import type { Category, ColorKey, Formality, Item, Profile, Warmth } from "./types";
@@ -133,8 +133,9 @@ export function budgetPlan(closet: Item[], profile: Profile, budget: number, max
   let pool = [...closet];
   let left = budget;
   const owned = (p: CatalogProduct) => pool.some((i) => i.sub === p.sub && i.colors[0] === p.colors[0]);
+  let impact = impactAgainst(pool, profile);
   const evalP = (p: CatalogProduct) => {
-    const imp = impactOf(productToItem(p, "plan:" + p.id, ""), pool, profile);
+    const imp = impact(productToItem(p, "plan:" + p.id, ""));
     return { product: p, ...imp, score: (imp.combosAdded + imp.unblocks * 60) / finalPrice(p) };
   };
   // 첫 판은 모두 계산하고, 그 뒤로는 점수 상위 몇 개만 다시 계산한다 (lazy greedy).
@@ -153,6 +154,7 @@ export function budgetPlan(closet: Item[], profile: Profile, budget: number, max
     const best = cands.shift()!;
     picks.push({ product: best.product, combosAdded: best.combosAdded, unblocks: best.unblocks });
     pool = [...pool, productToItem(best.product, "plan:" + best.product.id, "")];
+    impact = impactAgainst(pool, profile);
     left -= finalPrice(best.product);
   }
   return { picks, spent: budget - left };
@@ -173,10 +175,11 @@ export function pairWith(product: CatalogProduct, closet: Item[], profile: Profi
   const base = [...closet, productToItem(product, "pair:self", "")];
   const owned = (p: CatalogProduct) => base.some((i) => i.sub === p.sub && i.colors[0] === p.colors[0]);
   const best = new Map<Category, BudgetPick & { score: number }>();
+  const impact = impactAgainst(base, profile);
   for (const p of CATALOG) {
     if (p.category === product.category || owned(p)) continue;
     if (Math.abs(p.formality - product.formality) > 1 || Math.abs(p.warmth - product.warmth) > 2) continue;
-    const imp = impactOf(productToItem(p, "pair:" + p.id, ""), base, profile);
+    const imp = impact(productToItem(p, "pair:" + p.id, ""));
     const score = imp.combosAdded + imp.unblocks * 60;
     if (score <= 0) continue;
     const cur = best.get(p.category);

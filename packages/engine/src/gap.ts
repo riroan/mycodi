@@ -1,5 +1,5 @@
 import { family } from "./color";
-import { rankOutfits } from "./outfit";
+import { countOutfits, rankOutfits } from "./outfit";
 import type { Category, ColorKey, Formality, Item, OutfitPick, Profile, Tpo, Warmth } from "./types";
 
 export interface Essential {
@@ -69,14 +69,19 @@ function owned(closet: Item[], e: Essential): boolean {
   return closet.some((i) => i.category === e.category && i.sub === e.sub && i.colors[0] && family(i.colors[0]) === family(e.color));
 }
 
-function countGood(closet: Item[], tpos: Tpo[], profile: Profile): { total: number; perScenario: number[] } {
+/** 대표 날씨 × TPO마다 좋은 조합 수. must가 있으면 그 옷이 들어간 조합만 (조합 점수는 서로 독립이라 더한 옷의 몫과 같다). */
+function countGood(closet: Item[], tpos: Tpo[], profile: Profile, must?: Item): { total: number; perScenario: number[] } {
   const perScenario: number[] = [];
   for (const t of SCENARIOS)
-    for (const tpo of tpos) {
-      const ranked = rankOutfits(closet, { weather: { tMin: t - 3, tMax: t + 3, rainProb: 10 }, tpo, today: "2000-01-01" }, { ...profile, coldSensitivity: 0 });
-      perScenario.push(ranked.filter((o) => o.score >= GOOD).length);
-    }
+    for (const tpo of tpos)
+      perScenario.push(countOutfits(closet, { weather: { tMin: t - 3, tMax: t + 3, rainProb: 10 }, tpo, today: "2000-01-01" }, { ...profile, coldSensitivity: 0 }, GOOD, must));
   return { total: perScenario.reduce((a, b) => a + b, 0), perScenario };
+}
+
+/** 옷 하나를 더했을 때: 늘어나는 좋은 조합 수와, 0개에서 생기게 되는 상황 수 */
+function gain(item: Item, closet: Item[], tpos: Tpo[], profile: Profile, base: number[]): { combosAdded: number; unblocks: number } {
+  const add = countGood([...closet, item], tpos, profile, item);
+  return { combosAdded: add.total, unblocks: add.perScenario.filter((n, i) => n > 0 && base[i] === 0).length };
 }
 
 /** 옷장에 없는 기본템 중 추가했을 때 조합이 가장 많이 늘어나는 순서. */
@@ -87,9 +92,7 @@ export function findGaps(closet: Item[], profile: Profile, limit = 6): Gap[] {
   const gaps: Gap[] = [];
   for (const e of ESSENTIALS) {
     if (owned(closet, e)) continue;
-    const next = countGood([...closet, asItem(e)], tpos, profile);
-    const unblocks = next.perScenario.filter((n, i) => n > 0 && base.perScenario[i] === 0).length;
-    const combosAdded = next.total - base.total;
+    const { combosAdded, unblocks } = gain(asItem(e), closet, tpos, profile, base.perScenario);
     if (combosAdded > 0 || unblocks > 0) gaps.push({ essential: e, combosAdded, unblocks });
   }
   gaps.sort((a, b) => b.unblocks - a.unblocks || b.combosAdded - a.combosAdded);
@@ -98,14 +101,15 @@ export function findGaps(closet: Item[], profile: Profile, limit = 6): Gap[] {
 
 /** 옷 하나를 더했을 때 늘어나는 좋은 조합 수와, 새로 코디가 가능해지는 날씨·자리 수. */
 export function impactOf(item: Item, closet: Item[], profile: Profile): { combosAdded: number; unblocks: number } {
+  return impactAgainst(closet, profile)(item);
+}
+
+/** 같은 옷장에 여러 옷을 하나씩 대 볼 때: 옷장 쪽 계산은 한 번만 */
+export function impactAgainst(closet: Item[], profile: Profile): (item: Item) => { combosAdded: number; unblocks: number } {
   const tpos: Tpo[] = profile.mainTpos.filter((t) => t !== "workout");
   if (tpos.length === 0) tpos.push("casual");
-  const base = countGood(closet, tpos, profile);
-  const next = countGood([...closet, item], tpos, profile);
-  return {
-    combosAdded: Math.max(0, next.total - base.total),
-    unblocks: next.perScenario.filter((n, i) => n > 0 && base.perScenario[i] === 0).length,
-  };
+  const base = countGood(closet, tpos, profile).perScenario;
+  return (item) => gain(item, closet.filter((i) => i.id !== item.id), tpos, profile, base);
 }
 
 /** 가상으로 입혀 보기: 이 옷이 들어간 가장 좋은 조합. 두께·격식에 맞는 날씨와 자리를 골라 계산한다. */

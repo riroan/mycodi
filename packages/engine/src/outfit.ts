@@ -162,14 +162,29 @@ function byCat(items: Item[]) {
 
 /** 가능한 모든 조합을 점수 순으로. 옷장 50벌 기준 수천 개라 그대로 계산한다. */
 export function rankOutfits(closet: Item[], cond: Conditions, profile: Profile): OutfitPick[] {
+  const out = [...eachOutfit(closet, cond, profile)];
+  out.sort((a, b) => b.score - a.score);
+  return out;
+}
+
+/** 점수가 min 이상인 조합 수. must가 있으면 그 옷이 들어간 조합만 센다 (옷 하나 더할 때 늘어나는 수 = 이것). */
+export function countOutfits(closet: Item[], cond: Conditions, profile: Profile, min: number, must?: Item): number {
+  let n = 0;
+  for (const o of eachOutfit(closet, cond, profile, must)) if (o.score >= min) n++;
+  return n;
+}
+
+function* eachOutfit(closet: Item[], cond: Conditions, profile: Profile, must?: Item): Generator<OutfitPick> {
   const temp = effectiveTemp(cond.weather, profile.coldSensitivity);
   const band = bandFor(temp);
   const fr = formalityRange(cond.tpo, profile);
   const ok = closet.filter((i) => !i.stored && !i.inLaundry && allowed(i, band, cond, fr));
+  if (must && !ok.includes(must)) return;
   const c = byCat(ok);
-  const outers: (Item | undefined)[] = band.outer === "none" ? [undefined] : band.outer === "optional" ? [undefined, ...c.outer] : c.outer;
+  if (must) c[must.category] = [must];
+  const outers: (Item | undefined)[] =
+    must?.category === "outer" ? (band.outer === "none" ? [] : c.outer) : band.outer === "none" ? [undefined] : band.outer === "optional" ? [undefined, ...c.outer] : c.outer;
 
-  const out: OutfitPick[] = [];
   for (const outer of outers)
     for (const top of c.top)
       for (const bottom of c.bottom)
@@ -181,10 +196,8 @@ export function rankOutfits(closet: Item[], cond: Conditions, profile: Profile):
           const reasons = b >= 0.05 ? ["전에 입고 좋았던 조합", ...s.reasons] : s.reasons;
           // 화면엔 이유 두 개만 보이니 두 번째 자리에
           if (t >= 0.03) reasons.splice(1, 0, "얼굴 가까이에 내 톤에 맞는 색");
-          out.push({ outer, top, bottom, shoes, score: Math.round((s.score + b + t) * 1000) / 1000, reasons });
+          yield { outer, top, bottom, shoes, score: Math.round((s.score + b + t) * 1000) / 1000, reasons };
         }
-  out.sort((a, b) => b.score - a.score);
-  return out;
 }
 
 /** 상위 조합 중에서 상의·하의가 겹치지 않게 n개 고른다. */

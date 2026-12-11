@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CATALOG, STEP_LABEL, TPO_LABEL, beautyFor, beautyToSkinProduct, budgetPlan, skinPlan, type Step, findGaps, impactOf, outfitItems, previewWith, productToItem, type BudgetPick, type Category, TONE_INFO, toneFit, type Gap, type Item, type Profile } from "@mycodi/engine";
+import { CATALOG, STEP_LABEL, TPO_LABEL, beautyFor, beautyToSkinProduct, budgetPlan, skinPlan, type Step, findGaps, impactAgainst, outfitItems, previewWith, productToItem, type BudgetPick, type Category, TONE_INFO, toneFit, type Gap, type Item, type Profile } from "@mycodi/engine";
 import { Garment } from "@/components/Garment";
 import { OutfitBoard, itemToPiece } from "@/components/OutfitBoard";
 import { ProductCard, ProductDetail, discountOf, won } from "@/components/Product";
@@ -236,7 +236,8 @@ function Browse({ onOpen, wishIds, closet, profile }: { onOpen: (p: Product, moc
   const fit = useMemo(() => {
     const m = new Map<string, number>();
     if (sort !== "fit") return m;
-    for (const p of res?.products ?? []) if (p.catalog) m.set(p.id, impactOf(productToItem(p.catalog, "f:" + p.id, ""), closet, profile).combosAdded);
+    const impact = impactAgainst(closet, profile);
+    for (const p of res?.products ?? []) if (p.catalog) m.set(p.id, impact(productToItem(p.catalog, "f:" + p.id, "")).combosAdded);
     return m;
   }, [sort, res, closet, profile]);
   const list = useMemo(() => {
@@ -415,8 +416,9 @@ export default function ShopPage() {
   // 찜한 상품을 내 옷장과의 궁합(늘어나는 조합 수) 순으로
   const wishRanked = useMemo(() => {
     if (tab !== "wish" || !ready) return wish.map((p) => ({ p, add: undefined as number | undefined }));
+    const impact = impactAgainst(closet, profile);
     return wish
-      .map((p) => ({ p, add: p.catalog ? impactOf(productToItem(p.catalog, "w:" + p.id, ""), closet, profile).combosAdded : undefined }))
+      .map((p) => ({ p, add: p.catalog ? impact(productToItem(p.catalog, "w:" + p.id, "")).combosAdded : undefined }))
       .sort((a, b) => (b.add ?? -1) - (a.add ?? -1));
   }, [wish, closet, profile, tab, ready]);
   const preview = useMemo(() => {

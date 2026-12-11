@@ -3,19 +3,24 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 
 /*
  * AI 착장 이미지: 코디의 옷 사진들로 만든 전신 사진. 서버(/api/lookimage)에 사진 조합별로 저장돼 있다.
- * 키는 서버와 같게 sha256(사진 주소들) 앞 32자.
+ * 키는 서버와 같게 sha256(사진 주소들 + 입는 법) 앞 32자.
  */
 let known = new Set<string>();
-let knownP: Promise<void> | undefined;
+let loadedAt = 0;
+// 만드는 중인 키. 모듈에 두어 다른 화면에 갔다 와도 "만드는 중"이 이어진다 (서버는 화면을 떠나도 끝까지 만든다)
+const pending = new Set<string>();
 let ver = 0;
 const subs = new Set<() => void>();
 const notify = () => (ver++, subs.forEach((f) => f()));
 
+/** 다른 기기나 떠나 있던 사이에 생긴 이미지도 보이게, 화면에 올 때마다 (15초에 한 번까지) 목록을 다시 받는다 */
 function loadKnown() {
-  knownP ??= fetch("/api/lookimage")
+  if (Date.now() - loadedAt < 15_000) return;
+  loadedAt = Date.now();
+  void fetch("/api/lookimage")
     .then((r) => r.json())
     .then((j: { keys?: string[] }) => void (known = new Set(j.keys ?? [])))
-    .catch(() => undefined)
+    .catch(() => void (loadedAt = 0))
     .finally(notify);
 }
 
@@ -31,8 +36,9 @@ export type LookImageState = ReturnType<typeof useLookImage>;
 export function useLookImage(images: string[], styling?: string) {
   const usable = images.filter(Boolean);
   const sig = usable.join("\n");
-  const [key, setKey] = useState<string>();
-  const [state, setState] = useState<"idle" | "loading" | { error: string }>("idle");
+  // [입는 법을 넣은 키, 사진만의 키] — 입는 법이 생기기 전에 만든 이미지도 그대로 보여 준다
+  const [keys, setKeys] = useState<[string, string]>();
+  const [error, setError] = useState<string>();
   useSyncExternalStore(
     (cb) => (subs.add(cb), () => void subs.delete(cb)),
     () => ver,
@@ -40,28 +46,36 @@ export function useLookImage(images: string[], styling?: string) {
   );
   useEffect(() => {
     loadKnown();
-    if (sig.split("\n").length >= 2) void keyOf(sig.split("\n"), styling).then(setKey);
+    const imgs = sig.split("\n");
+    if (imgs.length >= 2) void Promise.all([keyOf(imgs, styling), keyOf(imgs)]).then(setKeys);
   }, [sig, styling]);
 
   async function make() {
-    setState("loading");
+    if (!keys) return;
+    const want = keys[0];
+    setError(undefined);
+    pending.add(want);
+    notify();
     try {
       const r = await fetch("/api/lookimage", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ images: usable, styling }) });
       const j = (await r.json()) as { url?: string; error?: string };
       const k = j.url?.split("k=")[1];
-      if (!k) return setState({ error: j.error ?? "이미지를 만들지 못했어요" });
-      known.add(k);
-      notify();
-      setState("idle");
+      if (k) known.add(k);
+      else setError(j.error ?? "이미지를 만들지 못했어요");
     } catch {
-      setState({ error: "서버에 연결하지 못했어요" });
+      // 앱을 닫거나 새로 고쳐 끊긴 경우에도 서버는 계속 만든다. 다음에 목록을 받으면 보인다
+      setError("연결이 끊겼어요. 서버에서는 계속 만들고 있으니 잠시 뒤에 다시 열어 보세요");
+    } finally {
+      pending.delete(want);
+      notify();
     }
   }
 
+  const have = keys?.find((k) => known.has(k));
   return {
-    url: key && known.has(key) ? `/api/lookimage?k=${key}` : null,
+    url: have ? `/api/lookimage?k=${have}` : null,
     can: usable.length >= 2,
-    state,
+    state: (keys && pending.has(keys[0]) ? "loading" : error ? { error } : "idle") as "idle" | "loading" | { error: string },
     make,
   };
 }
@@ -76,7 +90,7 @@ export function LookImageButton({ li, className = "" }: { li: LookImageState; cl
         disabled={li.state === "loading"}
         className="min-h-10 w-full rounded-full border border-line text-[13px] font-semibold disabled:opacity-60"
       >
-        {li.state === "loading" ? "AI 착장 이미지 만드는 중… (30초~1분)" : "AI 착장 이미지 만들기 (약 100원)"}
+        {li.state === "loading" ? "AI 착장 이미지 만드는 중… (30초~1분)" : "AI 착장 이미지 만들기"}
       </button>
       {typeof li.state === "object" && <p className="mt-1 text-center text-[12px] text-warn">{li.state.error}</p>}
     </div>
