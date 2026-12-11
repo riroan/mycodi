@@ -34,8 +34,8 @@ export interface CatalogProduct {
   shop?: Shop;
 }
 
-export type Shop = "musinsa" | "yemomile";
-export const SHOP_LABEL: Record<Shop, string> = { musinsa: "무신사", yemomile: "예모마일" };
+export type Shop = "musinsa" | "yemomile" | "kream";
+export const SHOP_LABEL: Record<Shop, string> = { musinsa: "무신사", yemomile: "예모마일", kream: "KREAM" };
 
 /** 실제 상품. 앱 데이터(JSON)에서 loadAppData로 채운다 */
 export const CATALOG: CatalogProduct[] = [];
