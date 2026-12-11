@@ -46,6 +46,10 @@ spec:
             - name: MUSINSA_MCP_AUTH
               valueFrom:
                 secretKeyRef: { name: mycodi-env, key: MUSINSA_MCP_AUTH, optional: true }
+            # AI 착장 이미지 (OpenAI gpt-image). 없으면 버튼을 눌러도 안내만 뜬다
+            - name: OPENAI_API_KEY
+              valueFrom:
+                secretKeyRef: { name: mycodi-env, key: OPENAI_API_KEY, optional: true }
           readinessProbe:
             httpGet:
               path: /healthz

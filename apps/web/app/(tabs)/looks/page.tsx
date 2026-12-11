@@ -17,6 +17,7 @@ import {
 } from "@mycodi/engine";
 import { DressCodePanel } from "@/components/DressCode";
 import { ItemThumb } from "@/components/ItemThumb";
+import { LookImage } from "@/components/LookImage";
 import { ShopPanel } from "@/components/Product";
 import {
   OutfitBoard,
@@ -483,6 +484,7 @@ export default function LooksPage() {
         {open && (
           <div className="space-y-4">
             <OutfitBoard pieces={openItems.map(itemToPiece)} />
+            <LookImage images={openItems.map((i) => i.image ?? "")} />
             {renaming ? (
               <div className="flex gap-2">
                 <input
@@ -598,6 +600,7 @@ export default function LooksPage() {
         {openLook && !shopFor && (
           <div className="space-y-4">
             <OutfitBoard pieces={lookPieces(openLook)} />
+            <LookImage images={lookPieces(openLook).map((p) => p.image ?? "")} />
             <p className="text-[15px]">{openLook.look.summary}</p>
             <ul className="divide-y divide-line">
               {openLook.pieces.map((p, i) => (

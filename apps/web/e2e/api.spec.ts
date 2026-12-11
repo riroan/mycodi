@@ -47,4 +47,13 @@ test.describe("예시(mock) API", () => {
     const body = await r.json();
     expect(JSON.stringify(body)).toContain("코트");
   });
+
+  test("착장 이미지: 상품 사진 호스트만 받고, 키가 없으면 만들지 않는다", async ({ request }) => {
+    const images = ["https://image.msscdn.net/a.jpg", "https://yemomile.com/web/product/big/b.webp"];
+    const bad = await request.post("/api/lookimage", { data: { images: ["http://169.254.169.254/x", images[0]] } });
+    expect(bad.status()).toBe(400);
+    expect(await (await request.post("/api/lookimage", { data: { images, dry: true } })).json()).toEqual({ url: null });
+    expect((await request.post("/api/lookimage", { data: { images } })).status()).toBe(503);
+    expect((await request.get("/api/lookimage?k=../../etc")).status()).toBe(400);
+  });
 });
