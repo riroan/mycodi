@@ -4,6 +4,9 @@ import {
   CATALOG,
   LOOKS,
   MOOD_LABEL,
+  SEASON_LABEL,
+  seasonOf,
+  type Season,
   SHOP_LABEL,
   TPO_LABEL,
   completeCost,
@@ -89,7 +92,7 @@ function OutfitCard({
   onOpen: () => void;
 }) {
   const lw = lastWorn(items);
-  const li = useLookImage(items.map((i) => i.image ?? ""));
+  const li = useLookImage(items.map((i) => i.image ?? ""), o.styling);
   return (
     <>
     <button
@@ -314,6 +317,7 @@ export default function LooksPage() {
   const { log, wear } = useWear();
   const toast = useToast();
   const [tab, setTab] = useState<"mine" | "book" | "code">("mine");
+  const [season, setSeason] = useState<Season | "all">(() => seasonOf(new Date().getMonth()));
   useEffect(() => {
     if (new URLSearchParams(location.search).get("code")) {
       setTab("code");
@@ -355,6 +359,9 @@ export default function LooksPage() {
         ),
     [outfits, byId],
   );
+  // 계절을 정해 두지 않은 코디(직접 만든 것)는 어느 계절에서나 보인다
+  const inSeason = (o: SavedOutfit, s: Season) => !o.seasons?.length || o.seasons.includes(s);
+  const mineShown = season === "all" ? mine : mine.filter((x) => inSeason(x.o, season));
   const book = useMemo(
     () =>
       LOOKS.filter((l) => mood === "all" || l.mood === mood)
@@ -452,13 +459,28 @@ export default function LooksPage() {
             }
           />
         ) : (
+          <>
+          <div className="no-scrollbar -mx-4 mb-3 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:px-0">
+            <Chip on={season === "all"} onClick={() => setSeason("all")}>
+              전체
+            </Chip>
+            {(Object.keys(SEASON_LABEL) as Season[]).map((s) => (
+              <Chip key={s} on={season === s} onClick={() => setSeason(s)}>
+                {SEASON_LABEL[s]} {mine.filter((x) => inSeason(x.o, s)).length}
+              </Chip>
+            ))}
+          </div>
+          {mineShown.length === 0 && (
+            <p className="py-12 text-center text-mute">이 계절에 입을 코디가 없어요.</p>
+          )}
           <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {mine.map(({ o, items }) => (
+            {mineShown.map(({ o, items }) => (
               <li key={o.id} className="flex flex-col">
                 <OutfitCard o={o} items={items} onOpen={() => setOpen(o)} />
               </li>
             ))}
           </ul>
+          </>
         )
       ) : (
         <>
@@ -503,6 +525,13 @@ export default function LooksPage() {
         {open && (
           <div className="space-y-4">
             <OutfitBoard pieces={openItems.map(itemToPiece)} />
+            {(open.seasons?.length || open.styling) && (
+              <p className="text-[14px] text-mute">
+                {open.seasons?.map((x) => SEASON_LABEL[x]).join("·")}
+                {open.seasons?.length && open.styling ? " · " : ""}
+                {open.styling}
+              </p>
+            )}
             {renaming ? (
               <div className="flex gap-2">
                 <input

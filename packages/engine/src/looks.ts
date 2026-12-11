@@ -1,5 +1,5 @@
 import { family } from "./color";
-import type { Category, ColorKey, Formality, Item, Tpo, Warmth } from "./types";
+import type { Category, ColorKey, Formality, Item, Season, Tpo, Warmth } from "./types";
 
 export type Mood = "minimal" | "casual" | "classic" | "street" | "sporty";
 
@@ -438,7 +438,16 @@ export interface SavedOutfit {
   createdAt: string;
   /** 즐겨찾기 */
   pinned?: boolean;
+  /** 입는 계절 */
+  seasons?: Season[];
+  /** 입는 법 (단추, 레이어드 등). AI 착장 이미지에도 쓴다 */
+  styling?: string;
 }
+
+export const SEASON_LABEL: Record<Season, string> = { spring: "봄", summer: "여름", fall: "가을", winter: "겨울" };
+/** month: 0~11 */
+export const seasonOf = (month: number): Season =>
+  month >= 2 && month <= 4 ? "spring" : month >= 5 && month <= 7 ? "summer" : month >= 8 && month <= 10 ? "fall" : "winter";
 
 /** 옷장으로 완성되는 룩을 "내 코디"로 미리 만들어 둔다 (처음 실행 시). */
 export function seedOutfits(closet: Item[], createdAt: string): SavedOutfit[] {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LOOKS, matchLook, rankLooks } from "./index";
+import { LOOKS, matchLook, rankLooks, seasonOf } from "./index";
 import { sampleCloset } from "../test/fixtures";
 
 const closet = sampleCloset();
@@ -27,5 +27,11 @@ describe("looks", () => {
   it("ranks warm-weather looks first in summer", () => {
     const top = rankLooks(closet, { temp: 30, tpo: "casual" })[0]!;
     expect(top.look.temp[1]).toBeGreaterThanOrEqual(28);
+  });
+});
+
+describe("seasonOf", () => {
+  it("maps months to Korean seasons", () => {
+    expect([0, 1, 2, 4, 5, 7, 8, 10, 11].map(seasonOf)).toEqual(["winter", "winter", "spring", "spring", "summer", "summer", "fall", "fall", "winter"]);
   });
 });

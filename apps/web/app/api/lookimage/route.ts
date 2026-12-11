@@ -27,9 +27,11 @@ const Img = z
       return false;
     }
   }, "허용하지 않는 사진 주소");
-const Body = z.object({ images: z.array(Img).min(2).max(6), dry: z.boolean().optional() });
+const Body = z.object({ images: z.array(Img).min(2).max(6), styling: z.string().max(300).optional(), dry: z.boolean().optional() });
 
-const keyOf = (images: string[]) => createHash("sha256").update(images.join("\n")).digest("hex").slice(0, 32);
+// 입는 법이 있으면 키에 넣는다 (없으면 예전 키 그대로)
+const keyOf = (images: string[], styling?: string) =>
+  createHash("sha256").update(images.join("\n") + (styling ? `\n#${styling}` : "")).digest("hex").slice(0, 32);
 const fileOf = (key: string) => path.join(DIR, `${key}.png`);
 const urlOf = (key: string) => `/api/lookimage?k=${key}`;
 
@@ -55,10 +57,10 @@ const PROMPT = `Create one realistic full-body fashion photo of a single adult E
 Keep each item's color, fabric, pattern and silhouette faithful to its reference photo. Ignore the people, backgrounds and props in the reference photos.
 Natural standing pose, front view, head to toe visible including the shoes, plain light grey studio background, soft even light. No text, no added logos, no extra accessories.`;
 
-async function generate(images: string[], key: string): Promise<void> {
+async function generate(images: string[], key: string, styling?: string): Promise<void> {
   const form = new FormData();
   form.append("model", MODEL);
-  form.append("prompt", PROMPT);
+  form.append("prompt", styling ? `${PROMPT}\nStyle it exactly like this (how each piece is worn): ${styling}` : PROMPT);
   form.append("quality", "medium");
   form.append("size", "1024x1536");
   const blobs = await Promise.all(images.map(toBlob));
@@ -103,15 +105,15 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "요청 형식 오류" }, { status: 400 });
-  const { images, dry } = parsed.data;
-  const key = keyOf(images);
+  const { images, styling, dry } = parsed.data;
+  const key = keyOf(images, styling);
   if (await exists(key)) return Response.json({ url: urlOf(key) });
   if (dry) return Response.json({ url: null });
   if (!process.env.OPENAI_API_KEY) return Response.json({ error: "OPENAI_API_KEY가 없어 착장 이미지를 만들 수 없어요" }, { status: 503 });
   try {
     let job = inflight.get(key);
     if (!job) {
-      job = generate(images, key).finally(() => inflight.delete(key));
+      job = generate(images, key, styling).finally(() => inflight.delete(key));
       inflight.set(key, job);
     }
     await job;

@@ -19,14 +19,16 @@ function loadKnown() {
     .finally(notify);
 }
 
-async function keyOf(images: string[]): Promise<string> {
-  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(images.join("\n")));
+async function keyOf(images: string[], styling?: string): Promise<string> {
+  const text = images.join("\n") + (styling ? `\n#${styling}` : "");
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 32);
 }
 
 export type LookImageState = ReturnType<typeof useLookImage>;
 
-export function useLookImage(images: string[]) {
+/** styling: 입는 법 (단추, 레이어드 등). 바뀌면 다른 이미지로 친다 */
+export function useLookImage(images: string[], styling?: string) {
   const usable = images.filter(Boolean);
   const sig = usable.join("\n");
   const [key, setKey] = useState<string>();
@@ -38,13 +40,13 @@ export function useLookImage(images: string[]) {
   );
   useEffect(() => {
     loadKnown();
-    if (sig.split("\n").length >= 2) void keyOf(sig.split("\n")).then(setKey);
-  }, [sig]);
+    if (sig.split("\n").length >= 2) void keyOf(sig.split("\n"), styling).then(setKey);
+  }, [sig, styling]);
 
   async function make() {
     setState("loading");
     try {
-      const r = await fetch("/api/lookimage", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ images: usable }) });
+      const r = await fetch("/api/lookimage", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ images: usable, styling }) });
       const j = (await r.json()) as { url?: string; error?: string };
       const k = j.url?.split("k=")[1];
       if (!k) return setState({ error: j.error ?? "이미지를 만들지 못했어요" });
