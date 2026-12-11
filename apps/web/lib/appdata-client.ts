@@ -15,7 +15,8 @@ async function fetchData(): Promise<AppData | undefined> {
 }
 
 /**
- * 받아 둔 데이터가 있으면 바로 쓰고 새 데이터는 뒤에서 받아 다음 실행 때 쓴다 (화면이 도중에 바뀌지 않게).
+ * 받아 둔 데이터가 있으면 새 데이터를 잠깐(1.5초)만 기다려 보고, 늦으면 받아 둔 것을 쓴다
+ * (늦게 온 새 데이터는 저장만 해 두고 다음 실행 때 쓴다 — 화면이 도중에 바뀌지 않게).
  * 처음이면 받아질 때까지 기다린다. 오프라인이면 코드에 든 기본 데이터만 쓴다.
  */
 export async function loadClientData(): Promise<void> {
@@ -26,8 +27,8 @@ export async function loadClientData(): Promise<void> {
     cached = undefined;
   }
   if (cached) {
-    loadAppData(cached);
-    void fetchData();
+    const fresh = await Promise.race([fetchData(), new Promise<undefined>((r) => setTimeout(r, 1500))]);
+    loadAppData(fresh ?? cached);
     return;
   }
   const fresh = await fetchData();

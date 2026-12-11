@@ -8,6 +8,8 @@ const config: NextConfig = {
   transpilePackages: ["@mycodi/engine"],
   images: { unoptimized: true },
   poweredByHeader: false,
+  // 서비스 워커 버전 (빌드할 때마다 바뀐다)
+  env: { NEXT_PUBLIC_BUILD: Date.now().toString(36) },
   async headers() {
     return [
       {

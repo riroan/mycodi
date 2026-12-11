@@ -2,7 +2,8 @@
 // - 설치할 때 주요 화면을 미리 받아 두어, 한 번도 안 연 탭도 오프라인에서 열린다.
 // - /_next/static 은 파일 이름에 해시가 있어 바뀌지 않으므로 캐시 우선.
 // - 화면(HTML·RSC)은 네트워크 우선, 실패하면 캐시. API는 캐시하지 않는다.
-const CACHE = "mycodi-v7";
+// 빌드 버전(?v=)마다 캐시를 따로 두고, 새 버전이 켜지면 예전 캐시는 지운다 (오프라인에서 옛 화면이 남지 않게)
+const CACHE = "mycodi-" + (new URL(self.location.href).searchParams.get("v") || "v7");
 const ROUTES = ["/today", "/closet", "/looks", "/plan", "/trip", "/care", "/care/skin", "/care/hair", "/care/workout", "/care/body", "/care/sleep", "/care/routine", "/shop", "/history", "/report", "/me"];
 
 self.addEventListener("install", (e) => {
