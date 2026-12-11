@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
 
@@ -27,13 +27,23 @@ const Img = z
       return false;
     }
   }, "허용하지 않는 사진 주소");
-const Body = z.object({ images: z.array(Img).min(2).max(6), styling: z.string().max(300).optional(), dry: z.boolean().optional() });
+const Body = z.object({
+  images: z.array(Img).min(2).max(6),
+  // 사진마다 어떤 옷을 쓰라는 설명 (사진 속 다른 옷·소품을 따라 그리지 않게)
+  labels: z.array(z.string().max(160)).max(6).optional(),
+  styling: z.string().max(300).optional(),
+  // 이미 있어도 새로 만든다 (다시 만들기)
+  force: z.boolean().optional(),
+  dry: z.boolean().optional(),
+});
 
 // 입는 법이 있으면 키에 넣는다 (없으면 예전 키 그대로)
 const keyOf = (images: string[], styling?: string) =>
   createHash("sha256").update(images.join("\n") + (styling ? `\n#${styling}` : "")).digest("hex").slice(0, 32);
 const fileOf = (key: string) => path.join(DIR, `${key}.png`);
-const urlOf = (key: string) => `/api/lookimage?k=${key}`;
+// v: 파일 시각. 다시 만들면 주소가 바뀌어 브라우저 캐시를 피한다
+const mtimeOf = (key: string) => stat(fileOf(key)).then((s) => Math.floor(s.mtimeMs), () => 0);
+const urlOf = async (key: string) => `/api/lookimage?k=${key}&v=${await mtimeOf(key)}`;
 
 async function exists(key: string) {
   return readFile(fileOf(key)).then(
@@ -55,12 +65,23 @@ async function toBlob(src: string): Promise<Blob> {
 
 const PROMPT = `Create one realistic full-body fashion photo of a single adult East Asian man wearing ALL of the garments and shoes shown in the reference images together as one outfit.
 Keep each item's color, fabric, pattern and silhouette faithful to its reference photo. Ignore the people, backgrounds and props in the reference photos.
-Natural standing pose, front view, head to toe visible including the shoes, plain light grey studio background, soft even light. No text, no added logos, no extra accessories.`;
+Natural standing pose, front view, head to toe visible including the shoes, plain light grey studio background, soft even light. No text, no added logos.
+Do not add hats, beanies, bags, glasses, jewelry or any other accessory. Do not copy the pose, framing or background of any reference photo.`;
 
-async function generate(images: string[], key: string, styling?: string): Promise<void> {
+function promptFor(labels?: string[], styling?: string): string {
+  const lines = [PROMPT];
+  if (labels?.length) {
+    lines.push("Each reference image is for exactly ONE item. Take only that item from it and ignore everything else in that photo (other garments, people, accessories):");
+    labels.forEach((l, i) => lines.push(`Image ${i + 1}: ${l}`));
+  }
+  if (styling) lines.push(`Style it exactly like this (how each piece is worn): ${styling}`);
+  return lines.join("\n");
+}
+
+async function generate(images: string[], key: string, styling?: string, labels?: string[]): Promise<void> {
   const form = new FormData();
   form.append("model", MODEL);
-  form.append("prompt", styling ? `${PROMPT}\nStyle it exactly like this (how each piece is worn): ${styling}` : PROMPT);
+  form.append("prompt", promptFor(labels, styling));
   form.append("quality", "medium");
   form.append("size", "1024x1536");
   const blobs = await Promise.all(images.map(toBlob));
@@ -91,7 +112,8 @@ export async function GET(req: Request) {
   if (key === null) {
     const names = await readdir(DIR).catch(() => [] as string[]);
     const keys = names.filter((n) => /^[0-9a-f]{32}\.png$/.test(n)).map((n) => n.slice(0, 32));
-    return Response.json({ keys }, { headers: { "Cache-Control": "no-store" } });
+    const v = Object.fromEntries(await Promise.all(keys.map(async (k) => [k, await mtimeOf(k)] as const)));
+    return Response.json({ keys, v }, { headers: { "Cache-Control": "no-store" } });
   }
   if (!/^[0-9a-f]{32}$/.test(key)) return new Response("bad key", { status: 400 });
   try {
@@ -105,19 +127,19 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "요청 형식 오류" }, { status: 400 });
-  const { images, styling, dry } = parsed.data;
+  const { images, labels, styling, force, dry } = parsed.data;
   const key = keyOf(images, styling);
-  if (await exists(key)) return Response.json({ url: urlOf(key) });
+  if (!force && (await exists(key))) return Response.json({ url: await urlOf(key) });
   if (dry) return Response.json({ url: null });
   if (!process.env.OPENAI_API_KEY) return Response.json({ error: "OPENAI_API_KEY가 없어 착장 이미지를 만들 수 없어요" }, { status: 503 });
   try {
     let job = inflight.get(key);
     if (!job) {
-      job = generate(images, key, styling).finally(() => inflight.delete(key));
+      job = generate(images, key, styling, labels).finally(() => inflight.delete(key));
       inflight.set(key, job);
     }
     await job;
-    return Response.json({ url: urlOf(key) });
+    return Response.json({ url: await urlOf(key) });
   } catch (e) {
     return Response.json({ error: e instanceof Error ? e.message : "이미지를 만들지 못했어요" }, { status: 502 });
   }

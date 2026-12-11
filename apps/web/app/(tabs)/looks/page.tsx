@@ -20,7 +20,7 @@ import {
 } from "@mycodi/engine";
 import { DressCodePanel } from "@/components/DressCode";
 import { ItemThumb } from "@/components/ItemThumb";
-import { LookImageButton, LookVisual, useLookImage } from "@/components/LookImage";
+import { LookImageButton, LookVisual, labelOf, useLookImage } from "@/components/LookImage";
 import { ShopPanel } from "@/components/Product";
 import {
   OutfitBoard,
@@ -92,7 +92,7 @@ function OutfitCard({
   onOpen: () => void;
 }) {
   const lw = lastWorn(items);
-  const li = useLookImage(items.map((i) => i.image ?? ""), o.styling);
+  const li = useLookImage(items.map((i) => i.image ?? ""), o.styling, items.map((i) => labelOf(i.name, i.category, i.colors[0])));
   return (
     <>
     <button
@@ -126,7 +126,7 @@ function LookCard({
   onOpen: () => void;
 }) {
   const pieces = lookPieces(m);
-  const li = useLookImage(pieces.map((p) => p.image ?? ""));
+  const li = useLookImage(pieces.map((p) => p.image ?? ""), undefined, pieces.map((p) => labelOf(p.name, p.category, p.colors[0])));
   return (
     <>
       <button
@@ -415,6 +415,9 @@ export default function LooksPage() {
   }
 
   const openItems = open ? outfitItems(open, byId) : [];
+  const openLi = useLookImage(openItems.map((i) => i.image ?? ""), open?.styling, openItems.map((i) => labelOf(i.name, i.category, i.colors[0])));
+  const openPieces = openLook ? lookPieces(openLook) : [];
+  const lookLi = useLookImage(openPieces.map((p) => p.image ?? ""), undefined, openPieces.map((p) => labelOf(p.name, p.category, p.colors[0])));
   const openMissing = openItems.filter((i) => !owned.has(i.id));
 
   return (
@@ -525,6 +528,7 @@ export default function LooksPage() {
         {open && (
           <div className="space-y-4">
             <OutfitBoard pieces={openItems.map(itemToPiece)} />
+            <LookImageButton li={openLi} redo />
             {(open.seasons?.length || open.styling) && (
               <p className="text-[14px] text-mute">
                 {open.seasons?.map((x) => SEASON_LABEL[x]).join("·")}
@@ -647,6 +651,7 @@ export default function LooksPage() {
         {openLook && !shopFor && (
           <div className="space-y-4">
             <OutfitBoard pieces={lookPieces(openLook)} />
+            <LookImageButton li={lookLi} redo />
             <p className="text-[15px]">{openLook.look.summary}</p>
             <ul className="divide-y divide-line">
               {openLook.pieces.map((p, i) => (

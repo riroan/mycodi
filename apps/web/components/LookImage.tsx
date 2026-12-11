@@ -5,7 +5,8 @@ import { useEffect, useState, useSyncExternalStore } from "react";
  * AI 착장 이미지: 코디의 옷 사진들로 만든 전신 사진. 서버(/api/lookimage)에 사진 조합별로 저장돼 있다.
  * 키는 서버와 같게 sha256(사진 주소들 + 입는 법) 앞 32자.
  */
-let known = new Set<string>();
+// 키 → 파일 시각 (다시 만들면 바뀐다)
+let known = new Map<string, number>();
 let loadedAt = 0;
 // 만드는 중인 키. 모듈에 두어 다른 화면에 갔다 와도 "만드는 중"이 이어진다 (서버는 화면을 떠나도 끝까지 만든다)
 const pending = new Set<string>();
@@ -19,7 +20,7 @@ function loadKnown() {
   loadedAt = Date.now();
   void fetch("/api/lookimage")
     .then((r) => r.json())
-    .then((j: { keys?: string[] }) => void (known = new Set(j.keys ?? [])))
+    .then((j: { keys?: string[]; v?: Record<string, number> }) => void (known = new Map((j.keys ?? []).map((k) => [k, j.v?.[k] ?? 0]))))
     .catch(() => void (loadedAt = 0))
     .finally(notify);
 }
@@ -32,9 +33,15 @@ async function keyOf(images: string[], styling?: string): Promise<string> {
 
 export type LookImageState = ReturnType<typeof useLookImage>;
 
-/** styling: 입는 법 (단추, 레이어드 등). 바뀌면 다른 이미지로 친다 */
-export function useLookImage(images: string[], styling?: string) {
+/** AI에게 사진마다 어떤 옷을 쓰라고 알려 주는 설명 */
+export const labelOf = (name: string, category: string, color?: string) => `${name} (${category}${color ? `, color: ${color}` : ""})`;
+
+/**
+ * images[i]의 옷 설명이 labels[i]. styling: 입는 법 (단추, 레이어드 등). 바뀌면 다른 이미지로 친다
+ */
+export function useLookImage(images: string[], styling?: string, labels: string[] = []) {
   const usable = images.filter(Boolean);
+  const usableLabels = images.flatMap((img, i) => (img ? [labels[i] ?? ""] : []));
   const sig = usable.join("\n");
   // [입는 법을 넣은 키, 사진만의 키] — 입는 법이 생기기 전에 만든 이미지도 그대로 보여 준다
   const [keys, setKeys] = useState<[string, string]>();
@@ -50,17 +57,18 @@ export function useLookImage(images: string[], styling?: string) {
     if (imgs.length >= 2) void Promise.all([keyOf(imgs, styling), keyOf(imgs)]).then(setKeys);
   }, [sig, styling]);
 
-  async function make() {
+  async function make(force = false) {
     if (!keys) return;
     const want = keys[0];
     setError(undefined);
     pending.add(want);
     notify();
     try {
-      const r = await fetch("/api/lookimage", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ images: usable, styling }) });
+      const r = await fetch("/api/lookimage", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ images: usable, labels: usableLabels, styling, force }) });
       const j = (await r.json()) as { url?: string; error?: string };
-      const k = j.url?.split("k=")[1];
-      if (k) known.add(k);
+      const u = j.url ? new URL(j.url, location.href).searchParams : undefined;
+      const k = u?.get("k");
+      if (k) known.set(k, Number(u?.get("v") ?? 0));
       else setError(j.error ?? "이미지를 만들지 못했어요");
     } catch {
       // 앱을 닫거나 새로 고쳐 끊긴 경우에도 서버는 계속 만든다. 다음에 목록을 받으면 보인다
@@ -73,24 +81,24 @@ export function useLookImage(images: string[], styling?: string) {
 
   const have = keys?.find((k) => known.has(k));
   return {
-    url: have ? `/api/lookimage?k=${have}` : null,
+    url: have ? `/api/lookimage?k=${have}&v=${known.get(have) ?? 0}` : null,
     can: usable.length >= 2,
     state: (keys && pending.has(keys[0]) ? "loading" : error ? { error } : "idle") as "idle" | "loading" | { error: string },
     make,
   };
 }
 
-/** 아직 이미지가 없을 때 만들기 버튼 */
-export function LookImageButton({ li, className = "" }: { li: LookImageState; className?: string }) {
-  if (li.url || !li.can) return null;
+/** 아직 이미지가 없을 때 만들기 버튼. redo면 이미 있을 때 다시 만들기 버튼 */
+export function LookImageButton({ li, redo = false, className = "" }: { li: LookImageState; redo?: boolean; className?: string }) {
+  if (!li.can || !!li.url !== redo) return null;
   return (
     <div className={className}>
       <button
-        onClick={li.make}
+        onClick={() => li.make(redo)}
         disabled={li.state === "loading"}
         className="min-h-10 w-full rounded-full border border-line text-[13px] font-semibold disabled:opacity-60"
       >
-        {li.state === "loading" ? "AI 착장 이미지 만드는 중… (30초~1분)" : "AI 착장 이미지 만들기"}
+        {li.state === "loading" ? "AI 착장 이미지 만드는 중… (30초~1분)" : redo ? "AI 이미지 다시 만들기" : "AI 착장 이미지 만들기"}
       </button>
       {typeof li.state === "object" && <p className="mt-1 text-center text-[12px] text-warn">{li.state.error}</p>}
     </div>
