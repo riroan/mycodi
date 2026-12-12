@@ -47,7 +47,19 @@ export interface SkinProduct {
   openedOn?: string;
   /** 전성분 (찾아서 넣었을 때) */
   ingredients?: string[];
+  /** 언제·어떻게 쓰는지 한 줄 */
+  use?: string;
 }
+
+/** 단계별로 언제 쓰는지 (제품에 따로 적힌 게 없을 때) */
+export const STEP_USE: Record<Step, string> = {
+  cleanser: "아침·저녁 세수할 때. 미지근한 물로 거품 내 30초 문지르고 헹구기",
+  toner: "세안 직후 물기 있을 때. 손바닥에 덜어 얼굴에 두드려 흡수",
+  serum: "토너 다음, 크림 전에. 2~3방울을 얼굴 전체에 펴 바르기",
+  treatment: "저녁 토너 다음. 고민 부위에만, 처음엔 주 2~3회부터",
+  moisturizer: "아침·저녁 마지막 단계(아침엔 선크림 전). 콩알만큼 얇게",
+  sunscreen: "아침 스킨케어 마지막, 나가기 15분 전. 손가락 두 마디 양",
+};
 
 /** 아침·저녁 모두 쓸 때 한 통을 다 쓰는 대략적인 날 수 (보통 용량 기준) */
 const LIFE_TWICE: Record<Step, number> = {

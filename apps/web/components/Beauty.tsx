@@ -82,6 +82,11 @@ export function BeautyList({ products, onAdd, owned = [], grid }: { products: Be
               <p className="truncate text-[15px] font-semibold">{p.name}</p>
               <PriceLine p={p} />
               <p className="truncate text-[12px] text-mute">{p.detail}</p>
+              {p.use && (
+                <p className="mt-1 rounded-lg bg-panel px-2 py-1 text-[12px]">
+                  <b>언제</b> · {p.use}
+                </p>
+              )}
               <p className="text-[11px] text-mute tabular-nums">
                 ★ {p.rating.toFixed(1)} · 후기 {p.reviews.toLocaleString()}
               </p>

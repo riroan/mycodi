@@ -1,5 +1,5 @@
 import type { CreamKind } from "./creams";
-import type { Active, SkinProduct, SkinType, Step } from "./groom";
+import { STEP_USE, type Active, type SkinProduct, type SkinType, type Step } from "./groom";
 
 /**
  * 그루밍 제품. shop이 없는 건 지어낸 예시(화면에 "예시"로 표시), shop이 있는 건 실제 상품.
@@ -42,6 +42,8 @@ export interface BeautyProduct {
   rating: number;
   reviews: number;
   detail: string;
+  /** 언제·어떻게 쓰는지 한 줄 */
+  use?: string;
   shape: BeautyShape;
   /** 용기 색 */
   tint: string;
@@ -77,5 +79,10 @@ export function hairProductsFor(styleKey: string, thin = false): BeautyProduct[]
 }
 
 export function beautyToSkinProduct(p: BeautyProduct, id: string): SkinProduct {
-  return { id, name: `${p.brand} ${p.name}`, step: p.step ?? "moisturizer", actives: p.actives, am: p.am, pm: p.pm };
+  return { id, name: `${p.brand} ${p.name}`, step: p.step ?? "moisturizer", actives: p.actives, am: p.am, pm: p.pm, use: p.use };
+}
+
+/** 내 제품을 언제 쓰는지: 제품에 적힌 것 → 같은 이름의 올리브영 상품 → 단계 기본 설명 */
+export function whenToUse(p: SkinProduct): string {
+  return p.use ?? BEAUTY.find((b) => `${b.brand} ${b.name}` === p.name)?.use ?? STEP_USE[p.step];
 }

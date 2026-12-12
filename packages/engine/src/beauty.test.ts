@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BEAUTY, HAIR_STYLES, STEP_ORDER, beautyFor, beautyToSkinProduct, hairProductsFor, skinPlan } from "./index";
+import { BEAUTY, HAIR_STYLES, STEP_ORDER, STEP_USE, beautyFor, beautyToSkinProduct, hairProductsFor, skinPlan, whenToUse } from "./index";
 
 describe("beauty catalog", () => {
   it("has unique ids and valid prices", () => {
@@ -25,6 +25,13 @@ describe("beauty catalog", () => {
     const after = skinPlan("oily", [p]);
     expect(after.am.find((s) => s.step === "sunscreen")?.product?.id).toBe("x");
     expect(after.pm.some((s) => s.step === "sunscreen")).toBe(false);
+  });
+  it("says when to use a product: its own note, else the step's", () => {
+    const base = { id: "x", step: "toner" as const, actives: [], am: true, pm: true };
+    expect(whenToUse({ ...base, name: "아무 토너", use: "직접 적은 설명" })).toBe("직접 적은 설명");
+    expect(whenToUse({ ...base, name: "모르는 토너" })).toBe(STEP_USE.toner);
+    const b = { ...beautyFor("toner", "oily")[0]!, use: "세안 직후" };
+    expect(whenToUse(beautyToSkinProduct(b, "y"))).toBe("세안 직후");
   });
 });
 

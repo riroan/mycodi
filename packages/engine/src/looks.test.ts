@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LOOKS, matchLook, rankLooks, seasonOf } from "./index";
+import { LOOKS, lookSeasons, matchLook, rankLooks, seasonOf } from "./index";
 import { sampleCloset } from "../test/fixtures";
 
 const closet = sampleCloset();
@@ -33,5 +33,15 @@ describe("looks", () => {
 describe("seasonOf", () => {
   it("maps months to Korean seasons", () => {
     expect([0, 1, 2, 4, 5, 7, 8, 10, 11].map(seasonOf)).toEqual(["winter", "winter", "spring", "spring", "summer", "summer", "fall", "fall", "winter"]);
+  });
+});
+
+describe("lookSeasons", () => {
+  it("maps a look's temperature range to seasons", () => {
+    expect(lookSeasons([-5, 5])).toEqual(["winter"]);
+    expect(lookSeasons([0, 10])).toEqual(["spring", "fall", "winter"]);
+    expect(lookSeasons([5, 14])).toEqual(["spring", "fall"]);
+    expect(lookSeasons([18, 26])).toEqual(["spring", "summer", "fall"]);
+    expect(lookSeasons([24, 32])).toEqual(["summer"]);
   });
 });

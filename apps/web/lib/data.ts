@@ -84,6 +84,8 @@ export interface WearEntry {
 }
 
 export const useOutfits = () => useStored<SavedOutfit[]>("outfits", []);
+/** 룩북에서 뺀 룩 id */
+export const useHiddenLooks = () => useStored<string[]>("hiddenLooks", []);
 export const useWearLog = () => useStored<Record<string, WearEntry>>("wearLog", {});
 export type SkinLog = Record<string, SkinDay>;
 export const useSkinLog = () => useStored<SkinLog>("skinLog", {});

@@ -27,6 +27,7 @@ import {
   shaveTips,
   type BeardGrowth,
   analyzeIngredients,
+  whenToUse,
 } from "@mycodi/engine";
 import { IngredientPanel } from "@/components/IngredientPanel";
 import { BeautyList } from "@/components/Beauty";
@@ -197,6 +198,9 @@ export function Skin() {
                     <span className="text-[12px] text-mute">
                       {STEP_LABEL[p.step]} · {[p.am && "아침", p.pm && "저녁"].filter(Boolean).join("/")}
                       {sup && ` · 개봉 ${sup.used}일째`}
+                    </span>
+                    <span className="block text-[12px]">
+                      <b>언제</b> · {whenToUse(p)}
                     </span>
                     {p.ingredients && cautionNames(p.ingredients, skin) && (
                       <span className="block text-[12px] text-warn">살펴볼 성분: {cautionNames(p.ingredients, skin)}</span>

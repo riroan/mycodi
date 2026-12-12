@@ -449,6 +449,16 @@ export const SEASON_LABEL: Record<Season, string> = { spring: "봄", summer: "�
 export const seasonOf = (month: number): Season =>
   month >= 2 && month <= 4 ? "spring" : month >= 5 && month <= 7 ? "summer" : month >= 8 && month <= 10 ? "fall" : "winter";
 
+/** 룩의 기온 범위로 입는 계절. 봄·가을은 기온이 같아 함께 묶인다 */
+export function lookSeasons([lo, hi]: [number, number]): Season[] {
+  const s: Season[] = [];
+  if (hi >= 10 && lo <= 20) s.push("spring");
+  if (hi >= 25) s.push("summer");
+  if (hi >= 10 && lo <= 20) s.push("fall");
+  if (lo <= 3) s.push("winter");
+  return s;
+}
+
 /** 옷장으로 완성되는 룩을 "내 코디"로 미리 만들어 둔다 (처음 실행 시). */
 export function seedOutfits(closet: Item[], createdAt: string): SavedOutfit[] {
   return LOOKS.map((l) => matchLook(l, closet))

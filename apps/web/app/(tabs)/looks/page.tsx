@@ -5,6 +5,7 @@ import {
   LOOKS,
   MOOD_LABEL,
   SEASON_LABEL,
+  lookSeasons,
   seasonOf,
   type Season,
   SHOP_LABEL,
@@ -39,7 +40,7 @@ import {
   Sheet,
   inputCls,
 } from "@/components/ui";
-import { useCloset, useOutfits, useWear } from "@/lib/data";
+import { useCloset, useHiddenLooks, useOutfits, useWear } from "@/lib/data";
 import { catalogToProduct } from "@/lib/shop-types";
 import { todayStr, uid } from "@/lib/store";
 
@@ -314,6 +315,7 @@ function Builder({
 export default function LooksPage() {
   const [closet] = useCloset();
   const [outfits, setOutfits] = useOutfits();
+  const [hidden, setHidden] = useHiddenLooks();
   const { log, wear } = useWear();
   const toast = useToast();
   const [tab, setTab] = useState<"mine" | "book" | "code">("mine");
@@ -362,14 +364,22 @@ export default function LooksPage() {
   // 계절을 정해 두지 않은 코디(직접 만든 것)는 어느 계절에서나 보인다
   const inSeason = (o: SavedOutfit, s: Season) => !o.seasons?.length || o.seasons.includes(s);
   const mineShown = season === "all" ? mine : mine.filter((x) => inSeason(x.o, season));
+  const visibleLooks = useMemo(() => LOOKS.filter((l) => !hidden.includes(l.id)), [hidden]);
   const book = useMemo(
     () =>
-      LOOKS.filter((l) => mood === "all" || l.mood === mood)
+      visibleLooks
+        .filter((l) => (mood === "all" || l.mood === mood) && (season === "all" || lookSeasons(l.temp).includes(season)))
         .map((l) => matchLook(l, closet))
         .filter((m) => !onlyOwned || m.owned === m.total)
         .sort((a, b) => b.owned / b.total - a.owned / a.total),
-    [closet, mood, onlyOwned],
+    [closet, mood, onlyOwned, season, visibleLooks],
   );
+
+  function hideLook(id: string) {
+    setHidden((h) => [...h, id]);
+    setOpenLook(null);
+    toast("룩북에서 뺐어요", { label: "되돌리기", run: () => setHidden((h) => h.filter((x) => x !== id)) });
+  }
   const costs = useMemo(() => new Map(book.map((m) => [m.look.id, completeCost(m)?.total])), [book]);
 
   function wearToday(ids: string[], title: string) {
@@ -437,7 +447,7 @@ export default function LooksPage() {
             value={tab}
             options={[
               { v: "mine", label: `내 코디 ${mine.length}` },
-              { v: "book", label: `룩북 ${LOOKS.length}` },
+              { v: "book", label: `룩북 ${visibleLooks.length}` },
               { v: "code", label: "드레스코드" },
             ]}
             onChange={setTab}
@@ -487,6 +497,16 @@ export default function LooksPage() {
         )
       ) : (
         <>
+          <div className="no-scrollbar -mx-4 mb-2 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:px-0">
+            <Chip on={season === "all"} onClick={() => setSeason("all")}>
+              사계절
+            </Chip>
+            {(Object.keys(SEASON_LABEL) as Season[]).map((s) => (
+              <Chip key={s} on={season === s} onClick={() => setSeason(s)}>
+                {SEASON_LABEL[s]} {visibleLooks.filter((l) => lookSeasons(l.temp).includes(s)).length}
+              </Chip>
+            ))}
+          </div>
           <div className="no-scrollbar -mx-4 mb-3 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:px-0">
             <Chip on={mood === "all"} onClick={() => setMood("all")}>
               전체
@@ -516,6 +536,11 @@ export default function LooksPage() {
               </li>
             ))}
           </ul>
+          {hidden.length > 0 && (
+            <button onClick={() => setHidden([])} className="mx-auto mt-4 block min-h-11 px-3 text-[13px] text-mute underline underline-offset-2">
+              뺀 룩 {hidden.length}개 다시 보이기
+            </button>
+          )}
         </>
       )}
 
@@ -740,6 +765,9 @@ export default function LooksPage() {
                 ) : null}
               </p>
             )}
+            <Button variant="ghost" className="w-full text-warn" onClick={() => hideLook(openLook.look.id)}>
+              룩북에서 빼기
+            </Button>
           </div>
         )}
       </Sheet>
