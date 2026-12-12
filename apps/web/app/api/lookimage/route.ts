@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 const MODEL = "gpt-image-2";
 const DIR = path.join(process.env.MYCODI_DATA_DIR ?? "/data", "lookimages");
 // 서버가 받아 오는 사진 주소는 상품 사진 호스트로만 (SSRF 방지)
-const HOSTS = new Set(["image.msscdn.net", "yemomile.com", "kream-phinf.pstatic.net"]);
+const HOSTS = new Set(["image.msscdn.net", "yemomile.com", "kream-phinf.pstatic.net", "image.uniqlo.com"]);
 const DATA_URL = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
 
 const Img = z
