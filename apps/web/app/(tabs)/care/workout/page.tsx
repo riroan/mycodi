@@ -27,7 +27,8 @@ import { Button, Card, Page, Seg, Sheet } from "@/components/ui";
 import { ConsistencyGrid } from "@/components/ConsistencyGrid";
 import { StretchCard } from "@/components/Stretch";
 import { RecoveryCard } from "@/components/RecoveryCard";
-import { useCloset, useLiftLog, useWorkoutLog, useWorkoutProfile } from "@/lib/data";
+import { RunCard } from "@/components/RunCard";
+import { useCloset, useLiftLog, useRunLog, useWorkoutLog, useWorkoutProfile } from "@/lib/data";
 import { LiftSheet } from "@/components/LiftSheet";
 import { FormGuideBox } from "@/components/FormGuide";
 import { RestTimer, type Rest } from "@/components/RestTimer";
@@ -93,6 +94,7 @@ function LiftHistoryCard({ lifts, onOpen, className = "" }: { lifts: LiftLog; on
 export default function WorkoutPage() {
   const [wp, setWp] = useWorkoutProfile();
   const [log, setLog] = useWorkoutLog();
+  const [runs] = useRunLog();
   const [lifts, setLifts] = useLiftLog();
   const [lift, setLift] = useState<string | null>(null);
   // 앞으로 할 날 종목은 기록 대신 자세 미리 보기
@@ -143,6 +145,9 @@ export default function WorkoutPage() {
     });
   }
 
+  // 운동 격자에는 달린 날도 운동한 날로 친다
+  const doneDays = useMemo(() => ({ ...Object.fromEntries(runs.map((r) => [r.date, "달리기"])), ...log.done }), [runs, log.done]);
+
   return (
     <Page
       title="운동"
@@ -173,8 +178,9 @@ export default function WorkoutPage() {
                 {weekStats.volume > 0 && ` · 볼륨 ${weekStats.volume.toLocaleString()}kg`}
               </p>
             )}
-            <ConsistencyGrid done={log.done} today={today} perWeek={wp.daysPerWeek} />
+            <ConsistencyGrid done={doneDays} today={today} perWeek={wp.daysPerWeek} />
           </Card>
+          <RunCard today={today} className="mb-3" />
 
           <ul className="mb-3 grid grid-cols-7 gap-1 lg:mb-0 lg:grid-cols-1 lg:gap-2">
             {week.map((d, i) => {

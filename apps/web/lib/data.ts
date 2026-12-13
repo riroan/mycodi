@@ -12,6 +12,7 @@ import {
   type SkinProduct,
   type SkinType,
   type WorkoutProfile,
+  type Run,
   type BodyLog,
   type StepLog,
   type Order,
@@ -67,6 +68,8 @@ export const useSkinType = () => useStored<SkinType>("skinType", "combination");
 export const useSkinProducts = () => useStored<SkinProduct[]>("skinProducts", []);
 export const useWorkoutProfile = () => useStored<WorkoutProfile>("workout", { goal: "muscle", daysPerWeek: 3, place: "gym", level: "beginner" });
 export const useWorkoutLog = () => useStored<WorkoutLog>("workoutLog", { done: {} });
+/** 건강 앱에서 가져온 달리기 (서버에 스크립트로 넣는다: mycodi-data/health/import_runs.py) */
+export const useRunLog = () => useStored<Run[]>("runLog", []);
 export const useManualWeather = () => useStored<ManualWeather>("manualWeather", { enabled: false, tMin: 3, tMax: 11, rainProb: 10 });
 export const useWishlist = () => useStored<string[]>("wishlist", []);
 /** 찜한 상품 (상품 정보를 통째로 저장해 오프라인에서도 보이게) */
