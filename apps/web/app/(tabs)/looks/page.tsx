@@ -381,8 +381,16 @@ export default function LooksPage() {
         ),
     [outfits, byId],
   );
+  const lookSeasonsOf = (id?: string) => {
+    const l = id ? LOOKS.find((x) => x.id === id) : undefined;
+    return l ? lookSeasons(l.temp) : undefined;
+  };
+
   // 계절을 정해 두지 않은 코디(직접 만든 것)는 어느 계절에서나 보인다
-  const inSeason = (o: SavedOutfit, s: Season) => !o.seasons?.length || o.seasons.includes(s);
+  const inSeason = (o: SavedOutfit, s: Season) => {
+    const ss = o.seasons?.length ? o.seasons : lookSeasonsOf(o.lookId);
+    return !ss?.length || ss.includes(s);
+  };
   const mineShown = season === "all" ? mine : mine.filter((x) => inSeason(x.o, season));
   const visibleLooks = useMemo(() => LOOKS.filter((l) => !hidden.includes(l.id)), [hidden]);
   const matched = useMemo(
@@ -433,6 +441,8 @@ export default function LooksPage() {
           title,
           itemIds: ids,
           lookId,
+          // 룩북에서 저장하면 그 룩의 계절을 따라 내 코디 계절 필터에 맞게 보인다
+          seasons: lookSeasonsOf(lookId),
           createdAt: new Date().toISOString(),
         },
         ...os,
