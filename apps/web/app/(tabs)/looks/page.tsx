@@ -116,6 +116,12 @@ function OutfitCard({
   );
 }
 
+/** 비어 있는 한 조각을 짧게: "남성 블랙 더비" → "블랙 더비" */
+const missingLabel = (m: LookMatch) => {
+  const p = m.pieces.find((x) => !x.item)!.piece;
+  return p.query.replace(/^남성\s*/, "");
+};
+
 /** 룩북 카드: AI 착장 이미지가 있으면 그것을, 없으면 상품 사진 보드와 만들기 버튼 */
 function LookCard({
   m,
@@ -148,10 +154,17 @@ function LookCard({
             {MOOD_LABEL[m.look.mood]} · {m.look.temp[0]}°~{m.look.temp[1]}° ·{" "}
             {m.look.tpos.map((t) => TPO_LABEL[t]).join("·")}
           </p>
-          {m.owned < m.total && cost && (
-            <p className="mt-1 text-[13px] font-semibold text-ac tabular-nums">
-              {cost.toLocaleString()}원이면 완성
+          {m.owned === m.total - 1 ? (
+            <p className="mt-1 truncate text-[13px] font-semibold text-ac tabular-nums">
+              {missingLabel(m)}만 있으면 완성{cost ? ` · ${cost.toLocaleString()}원` : ""}
             </p>
+          ) : (
+            m.owned < m.total &&
+            cost && (
+              <p className="mt-1 text-[13px] font-semibold text-ac tabular-nums">
+                {cost.toLocaleString()}원이면 완성
+              </p>
+            )
           )}
         </div>
       </button>
@@ -330,7 +343,8 @@ export default function LooksPage() {
     return () => window.removeEventListener("mycodi:dresscode", on);
   }, []);
   const [mood, setMood] = useState<Mood | "all">("all");
-  const [onlyOwned, setOnlyOwned] = useState(false);
+  // 옷장 기준 거르기: 전부 있음 / 하나만 없음
+  const [own, setOwn] = useState<"all" | "full" | "one">("all");
   const [open, setOpen] = useState<SavedOutfit | null>(null);
   const [openLook, setOpenLook] = useState<LookMatch | null>(null);
   const [shopFor, setShopFor] = useState<{ query: string; name: string } | null>(null);
@@ -344,6 +358,12 @@ export default function LooksPage() {
     [],
   );
   const shopById = useMemo(() => new Map(CATALOG.map((p) => [p.id, p])), []);
+  const shopIdByUrl = useMemo(() => new Map(CATALOG.flatMap((p) => (p.url ? [[p.url, p.id] as const] : []))), []);
+  // 룩의 조각마다 내 옷, 없으면 같은 상품 id. 하나라도 못 찾으면 undefined
+  const lookIds = (m: LookMatch) => {
+    const ids = m.pieces.map((p) => p.item?.id ?? (p.piece.url ? shopIdByUrl.get(p.piece.url) : undefined));
+    return ids.every(Boolean) ? (ids as string[]) : undefined;
+  };
   const owned = useMemo(() => new Set(closet.map((i) => i.id)), [closet]);
   const byId = useMemo(
     () => new Map([...products, ...closet].map((i) => [i.id, i])),
@@ -374,14 +394,21 @@ export default function LooksPage() {
     [closet, mood, season, visibleLooks],
   );
   const complete = matched.filter((m) => m.owned === m.total);
-  const book = onlyOwned ? complete : matched;
+  const oneShort = matched.filter((m) => m.owned === m.total - 1);
 
   function hideLook(id: string) {
     setHidden((h) => [...h, id]);
     setOpenLook(null);
     toast("룩북에서 뺐어요", { label: "되돌리기", run: () => setHidden((h) => h.filter((x) => x !== id)) });
   }
-  const costs = useMemo(() => new Map(book.map((m) => [m.look.id, completeCost(m)?.total])), [book]);
+  const costs = useMemo(() => new Map(matched.map((m) => [m.look.id, completeCost(m)?.total])), [matched]);
+  // 하나만 없는 룩은 싸게 채울 수 있는 것부터
+  const book =
+    own === "full"
+      ? complete
+      : own === "one"
+        ? [...oneShort].sort((a, b) => (costs.get(a.look.id) ?? Infinity) - (costs.get(b.look.id) ?? Infinity))
+        : matched;
 
   function wearToday(ids: string[], title: string) {
     const prev = log[today];
@@ -509,8 +536,11 @@ export default function LooksPage() {
             ))}
           </div>
           <div className="no-scrollbar -mx-4 mb-3 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:px-0">
-            <Chip on={onlyOwned} onClick={() => setOnlyOwned((v) => !v)}>
+            <Chip on={own === "full"} onClick={() => setOwn((v) => (v === "full" ? "all" : "full"))}>
               내 옷으로 완성 {complete.length}
+            </Chip>
+            <Chip on={own === "one"} onClick={() => setOwn((v) => (v === "one" ? "all" : "one"))}>
+              1개만 더 {oneShort.length}
             </Chip>
             <span
               className="mx-1 w-px shrink-0 self-stretch bg-line"
@@ -765,6 +795,18 @@ export default function LooksPage() {
                   </>
                 ) : null}
               </p>
+            )}
+            {openLook.owned < openLook.total && lookIds(openLook) && (
+              <Button
+                variant="ghost"
+                className="w-full"
+                onClick={() => {
+                  saveOutfit(openLook.look.title, lookIds(openLook)!, openLook.look.id);
+                  setOpenLook(null);
+                }}
+              >
+                빈 칸은 상품으로 채워 내 코디에 저장
+              </Button>
             )}
             <Button variant="ghost" className="w-full text-warn" onClick={() => hideLook(openLook.look.id)}>
               룩북에서 빼기
