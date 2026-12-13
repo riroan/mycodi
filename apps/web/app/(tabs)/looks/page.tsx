@@ -365,15 +365,16 @@ export default function LooksPage() {
   const inSeason = (o: SavedOutfit, s: Season) => !o.seasons?.length || o.seasons.includes(s);
   const mineShown = season === "all" ? mine : mine.filter((x) => inSeason(x.o, season));
   const visibleLooks = useMemo(() => LOOKS.filter((l) => !hidden.includes(l.id)), [hidden]);
-  const book = useMemo(
+  const matched = useMemo(
     () =>
       visibleLooks
         .filter((l) => (mood === "all" || l.mood === mood) && (season === "all" || lookSeasons(l.temp).includes(season)))
         .map((l) => matchLook(l, closet))
-        .filter((m) => !onlyOwned || m.owned === m.total)
         .sort((a, b) => b.owned / b.total - a.owned / a.total),
-    [closet, mood, onlyOwned, season, visibleLooks],
+    [closet, mood, season, visibleLooks],
   );
+  const complete = matched.filter((m) => m.owned === m.total);
+  const book = onlyOwned ? complete : matched;
 
   function hideLook(id: string) {
     setHidden((h) => [...h, id]);
@@ -508,6 +509,13 @@ export default function LooksPage() {
             ))}
           </div>
           <div className="no-scrollbar -mx-4 mb-3 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:px-0">
+            <Chip on={onlyOwned} onClick={() => setOnlyOwned((v) => !v)}>
+              내 옷으로 완성 {complete.length}
+            </Chip>
+            <span
+              className="mx-1 w-px shrink-0 self-stretch bg-line"
+              aria-hidden
+            />
             <Chip on={mood === "all"} onClick={() => setMood("all")}>
               전체
             </Chip>
@@ -516,13 +524,6 @@ export default function LooksPage() {
                 {MOOD_LABEL[m]}
               </Chip>
             ))}
-            <span
-              className="mx-1 w-px shrink-0 self-stretch bg-line"
-              aria-hidden
-            />
-            <Chip on={onlyOwned} onClick={() => setOnlyOwned((v) => !v)}>
-              옷장으로 완성
-            </Chip>
           </div>
           {book.length === 0 && (
             <p className="py-12 text-center text-mute">
