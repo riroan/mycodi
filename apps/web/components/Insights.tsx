@@ -2,20 +2,20 @@
 import { useMemo } from "react";
 import { findInsights } from "@mycodi/engine";
 import { Card } from "@/components/ui";
-import { useLiftLog, useSkinLog, useSleepLog, useWorkoutLog } from "@/lib/data";
+import { useLiftLog, useSkinLog, useSleepLog, useWorkoutDone } from "@/lib/data";
 import { todayStr } from "@/lib/store";
 
 /** 기록 사이의 관계. 찾은 게 없으면 아무것도 그리지 않는다 (empty면 안내). */
 export function Insights({ className = "", empty = false, max = 3 }: { className?: string; empty?: boolean; max?: number }) {
   const [skin] = useSkinLog();
   const [sleep] = useSleepLog();
-  const [wlog] = useWorkoutLog();
+  const doneDays = useWorkoutDone();
   const [lifts] = useLiftLog();
   const today = todayStr();
   const list = useMemo(() => {
-    const workoutDays = new Set([...Object.keys(wlog.done), ...Object.keys(lifts).filter((d) => Object.keys(lifts[d] ?? {}).length > 0)]);
+    const workoutDays = new Set([...Object.keys(doneDays), ...Object.keys(lifts).filter((d) => Object.keys(lifts[d] ?? {}).length > 0)]);
     return findInsights({ skin, sleep, workoutDays }, today);
-  }, [skin, sleep, wlog, lifts, today]);
+  }, [skin, sleep, doneDays, lifts, today]);
 
   if (!list.length && !empty) return null;
   return (

@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { hairDay, type Weather, EVENT_INFO, bedtimeFor, eventName, upcomingEvents, fuelTargets, latestWeight, proteinOf, cycleList, cycleText, fmtMin, mondayIndex, prepSchedule, productSupply, orderAlerts, weeklyPlan } from "@mycodi/engine";
-import { useBodyLog, useCloset, useCycles, useEvents, useFuelLog, usePriceLog, useWishProducts, useHair, useOrders, useProfile, useMorningOn, useTodayAlertsOff, useMorningPrep, useSkinProducts, useSleepLog, useWorkoutLog, useWorkoutProfile } from "@/lib/data";
+import { useBodyLog, useCloset, useCycles, useEvents, useFuelLog, usePriceLog, useWishProducts, useHair, useOrders, useProfile, useMorningOn, useTodayAlertsOff, useMorningPrep, useSkinProducts, useSleepLog, useWorkoutDone, useWorkoutProfile } from "@/lib/data";
 import { todayStr } from "@/lib/store";
 import { loadForecastOnce } from "@/lib/weather";
 import { insightFor, priceDrop } from "@/lib/price";
@@ -13,7 +13,6 @@ const pill = "flex min-h-10 shrink-0 items-center gap-2 rounded-full border bord
 /** 오늘 화면 위쪽: 운동하는 날, 때가 된 관리, 수면 기록 같은 자기관리 알림 줄 */
 export function TodayCare({ onWorkout }: { onWorkout?: () => void }) {
   const [wp] = useWorkoutProfile();
-  const [wlog] = useWorkoutLog();
   const { log } = useCycles();
   const [sleep] = useSleepLog();
   const [products] = useSkinProducts();
@@ -43,9 +42,10 @@ export function TodayCare({ onWorkout }: { onWorkout?: () => void }) {
   const dueRaw = useMemo(() => cycleList(log, today).filter((c) => c.state === "overdue" || c.state === "due").slice(0, 3), [log, today]);
   // 운동한 날 단백질이 모자라면
   const pTarget = fuelTargets(latestWeight(body, me.weight), wp.goal).protein;
-  const pLeftRaw = wlog.done[today] ? pTarget - proteinOf(fuel[today]) : 0;
+  const doneDays = useWorkoutDone();
+  const pLeftRaw = doneDays[today] ? pTarget - proteinOf(fuel[today]) : 0;
   const sleepMissingRaw = Object.keys(sleep).length > 0 && !sleep[today];
-  const workoutTodoRaw = session && !wlog.done[today];
+  const workoutTodoRaw = session && !doneDays[today];
   const lowRaw = products
     .map((p) => ({ p, s: productSupply(p, today) }))
     .filter((x) => x.s && x.s.state !== "ok")

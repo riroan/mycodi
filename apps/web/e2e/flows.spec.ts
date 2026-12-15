@@ -142,6 +142,21 @@ test("내 정보: 건강 앱 내보내기 zip에서 걸음·수면·몸·달리�
   await page.goto("/me");
   await page.getByLabel("건강 앱 내보내기 파일").setInputFiles({ name: "내보내기.zip", mimeType: "application/zip", buffer: Buffer.from(zip) });
   await expect(page.getByText("최근 1년: 걸음 1일 · 수면 1일 · 몸 기록 1일 · 달리기 1번")).toBeVisible();
+  // 기기 저장(IndexedDB)이 끝난 뒤 넘어간다
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          new Promise<number>((res) => {
+            const r = indexedDB.open("keyval-store");
+            r.onsuccess = () => {
+              const g = r.result.transaction("keyval").objectStore("keyval").get("mycodi:runLog");
+              g.onsuccess = () => res((g.result as unknown[] | undefined)?.length ?? 0);
+            };
+          }),
+      ),
+    )
+    .toBe(1);
   await page.goto("/care/workout");
   await expect(page.getByRole("heading", { name: "달리기" })).toBeVisible();
   await expect(page.getByText("5.1", { exact: false }).first()).toBeVisible();

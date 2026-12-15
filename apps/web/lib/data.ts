@@ -70,6 +70,12 @@ export const useWorkoutProfile = () => useStored<WorkoutProfile>("workout", { go
 export const useWorkoutLog = () => useStored<WorkoutLog>("workoutLog", { done: {} });
 /** 건강 앱에서 가져온 달리기 (서버에 스크립트로 넣는다: mycodi-data/health/import_runs.py) */
 export const useRunLog = () => useStored<Run[]>("runLog", []);
+/** 운동한 날 (날짜 → 세션 이름). 완료를 누른 날에 건강 앱 달리기가 있는 날을 더한다. 읽기 전용 */
+export function useWorkoutDone(): Record<string, string> {
+  const [log] = useWorkoutLog();
+  const [runs] = useRunLog();
+  return useMemo(() => ({ ...Object.fromEntries(runs.map((r) => [r.date, "달리기"])), ...log.done }), [runs, log.done]);
+}
 export const useManualWeather = () => useStored<ManualWeather>("manualWeather", { enabled: false, tMin: 3, tMax: 11, rainProb: 10 });
 export const useWishlist = () => useStored<string[]>("wishlist", []);
 /** 찜한 상품 (상품 정보를 통째로 저장해 오프라인에서도 보이게) */

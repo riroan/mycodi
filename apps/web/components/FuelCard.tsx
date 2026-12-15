@@ -21,7 +21,7 @@ import {
   useFuelLog,
   useProfile,
   useStepLog,
-  useWorkoutLog,
+  useWorkoutDone,
   useWorkoutProfile,
 } from "@/lib/data";
 import { todayStr } from "@/lib/store";
@@ -81,8 +81,8 @@ export function FuelCard({
   const tg = useMemo(() => fuelTargets(weight, wp.goal), [weight, wp.goal]);
   const stats = useMemo(() => fuelStats(log, today, tg), [log, today, tg]);
   const [steps] = useStepLog();
-  const [wlog] = useWorkoutLog();
-  const lifting = !!wlog.done[today] || weeklyPlan(wp).some((s) => s.weekday === mondayIndex(new Date().getDay()));
+  const doneDays = useWorkoutDone();
+  const lifting = !!doneDays[today] || weeklyPlan(wp).some((s) => s.weekday === mondayIndex(new Date().getDay()));
   const fat = latestFat(body);
   const en = energyPlan({ weight, height: me.height, fat, steps: steps[today], workout: lifting, goal: wp.goal });
   const day = log[today] ?? {};

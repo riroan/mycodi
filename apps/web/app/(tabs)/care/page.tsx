@@ -36,7 +36,7 @@ import {
   useSkinProducts,
   useSkinType,
   useWearLog,
-  useWorkoutLog,
+  useWorkoutDone, useWorkoutLog,
   useWorkoutProfile,
 } from "@/lib/data";
 import { addDays, todayStr } from "@/lib/store";
@@ -191,7 +191,8 @@ export default function CareHome() {
       ...l,
       [today]: { ...l[today], [k]: !l[today]?.[k] },
     }));
-  const workoutDone = !!wlog.done[today];
+  const doneDays = useWorkoutDone();
+  const workoutDone = !!doneDays[today];
   const toggleWorkout = () =>
     setWlog((l) => {
       const done = { ...l.done };
@@ -223,7 +224,7 @@ export default function CareHome() {
     d = addDays(d, -1)
   )
     skinStreak++;
-  const workoutsThisWeek = week.filter((d) => wlog.done[d]).length;
+  const workoutsThisWeek = week.filter((d) => doneDays[d]).length;
 
   const hour = new Date().getHours();
   const greet =
@@ -363,7 +364,7 @@ export default function CareHome() {
               </div>
               <WeekDots
                 days={week}
-                isDone={(d) => !!wlog.done[d]}
+                isDone={(d) => !!doneDays[d]}
                 today={today}
               />
             </div>

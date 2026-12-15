@@ -28,7 +28,7 @@ import { ConsistencyGrid } from "@/components/ConsistencyGrid";
 import { StretchCard } from "@/components/Stretch";
 import { RecoveryCard } from "@/components/RecoveryCard";
 import { RunCard } from "@/components/RunCard";
-import { useCloset, useLiftLog, useRunLog, useWorkoutLog, useWorkoutProfile } from "@/lib/data";
+import { useCloset, useLiftLog, useWorkoutDone, useWorkoutLog, useWorkoutProfile } from "@/lib/data";
 import { LiftSheet } from "@/components/LiftSheet";
 import { FormGuideBox } from "@/components/FormGuide";
 import { RestTimer, type Rest } from "@/components/RestTimer";
@@ -94,7 +94,6 @@ function LiftHistoryCard({ lifts, onOpen, className = "" }: { lifts: LiftLog; on
 export default function WorkoutPage() {
   const [wp, setWp] = useWorkoutProfile();
   const [log, setLog] = useWorkoutLog();
-  const [runs] = useRunLog();
   const [lifts, setLifts] = useLiftLog();
   const [lift, setLift] = useState<string | null>(null);
   // 앞으로 할 날 종목은 기록 대신 자세 미리 보기
@@ -114,7 +113,8 @@ export default function WorkoutPage() {
   const [sel, setSel] = useState(todayIdx);
   const session = plan.find((s) => s.weekday === sel);
   const next = plan.find((p) => p.weekday > sel) ?? plan[0];
-  const doneThisWeek = week.filter((d) => log.done[d]).length;
+  const doneDays = useWorkoutDone();
+  const doneThisWeek = week.filter((d) => doneDays[d]).length;
   const weekStats = useMemo(() => liftStats(lifts, week[0]!, week[6]!), [lifts, week[0]]); // eslint-disable-line react-hooks/exhaustive-deps
   const selDate = week[sel]!;
   const dayLifts = lifts[selDate] ?? {};
@@ -146,7 +146,6 @@ export default function WorkoutPage() {
   }
 
   // 운동 격자에는 달린 날도 운동한 날로 친다
-  const doneDays = useMemo(() => ({ ...Object.fromEntries(runs.map((r) => [r.date, "달리기"])), ...log.done }), [runs, log.done]);
 
   return (
     <Page
@@ -185,7 +184,7 @@ export default function WorkoutPage() {
           <ul className="mb-3 grid grid-cols-7 gap-1 lg:mb-0 lg:grid-cols-1 lg:gap-2">
             {week.map((d, i) => {
               const s = plan.find((p) => p.weekday === i);
-              const done = !!log.done[d];
+              const done = !!doneDays[d];
               return (
                 <li key={d}>
                   <button
