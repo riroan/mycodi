@@ -162,3 +162,40 @@ test("내 정보: 건강 앱 내보내기 zip에서 걸음·수면·몸·달리�
   await expect(page.getByText("5.1", { exact: false }).first()).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test("옷장: 검색으로 연 옷 추가 창이 저장 뒤 다시 열리지 않는다", async ({ page }) => {
+  const errors = collectErrors(page);
+  await prepare(page, {});
+  await page.goto("/closet");
+  await expect(page.getByRole("heading", { name: "옷장" })).toBeVisible();
+  // ⌘K가 하는 것처럼 같은 페이지에서 주소를 바꾸고 이벤트를 보낸다
+  await page.evaluate(() => {
+    history.pushState(null, "", "/closet?add=1");
+    window.dispatchEvent(new Event("mycodi:add-item"));
+  });
+  const sheet = page.getByRole("dialog");
+  await sheet.getByPlaceholder("예: 싱글 코트").fill("테스트 셔츠");
+  await sheet.getByRole("button", { name: "저장", exact: true }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  // 옷 수가 바뀐 뒤에도 창이 다시 뜨지 않는지 잠깐 지켜본다
+  await page.waitForTimeout(800);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  expect(page.url()).not.toContain("add=1");
+  expect(errors).toEqual([]);
+});
+
+test("오늘: 직접 입력 날씨에 영하 기온을 넣는다", async ({ page }) => {
+  const errors = collectErrors(page);
+  await prepare(page, {});
+  await page.goto("/today");
+  await page.getByRole("button", { name: /직접 입력|수정/ }).first().click();
+  const lo = page.getByRole("textbox", { name: "최저 기온" });
+  await lo.fill("5");
+  await page.getByRole("button", { name: "최저 기온 부호 바꾸기" }).click();
+  await expect(lo).toHaveValue("-5");
+  await page.getByRole("textbox", { name: "최고 기온" }).fill("");
+  await page.getByRole("textbox", { name: "최고 기온" }).fill("3");
+  await page.getByRole("button", { name: "이 날씨로 보기" }).click();
+  await expect(page.getByText("-5°").first()).toBeVisible();
+  expect(errors).toEqual([]);
+});

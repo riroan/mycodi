@@ -20,11 +20,15 @@ export function MissionCard({ className = "" }: { className?: string }) {
   if (off.includes("mission")) return null;
 
   function done() {
-    const prev = log;
     const next = { ...log, [today]: m.key };
-    setLog(next);
+    setLog((l) => ({ ...l, [today]: m.key }));
     const s = missionStreak(next, today);
-    toast(s >= 2 ? `${s}일째 이어가는 중이에요` : "오늘의 한 끗 완료", { label: "되돌리기", run: () => setLog(prev) });
+    const undo = (l: MissionLog) => {
+      if (l[today] !== m.key) return l;
+      const { [today]: _, ...rest } = l;
+      return rest;
+    };
+    toast(s >= 2 ? `${s}일째 이어가는 중이에요` : "오늘의 한 끗 완료", { label: "되돌리기", run: () => setLog(undo) });
   }
 
   return (

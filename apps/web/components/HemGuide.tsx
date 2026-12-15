@@ -34,7 +34,9 @@ export function HemGuide({ item, className = "" }: { item: Item; className?: str
   const [me] = useProfile();
   const shoeSubs = [...new Set(closet.filter((i) => i.category === "shoes" && !i.stored).map((i) => i.sub))].filter((s) => SHOE_LABEL[s]);
   const opts = shoeSubs.length ? shoeSubs : ["sneakers", "loafers"];
-  const [shoe, setShoe] = useState(opts[0]!);
+  // 옷장을 늦게 읽어 오면 처음 고른 값이 목록에 없을 수 있다
+  const [picked, setShoe] = useState<string | null>(null);
+  const shoe = picked && opts.includes(picked) ? picked : opts[0]!;
   const a = hemAdvice(item, shoe, me.height);
   const info = HEM_INFO[a.pick];
 

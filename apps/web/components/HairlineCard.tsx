@@ -38,15 +38,22 @@ export function HairlineCard({ className = "" }: { className?: string }) {
   const toast = useToast();
   const today = todayStr();
   const last = [...checks].sort((a, b) => a.date.localeCompare(b.date)).pop();
-  const [stage, setStage] = useState<HairlineStage>(last?.stage ?? 2);
-  const [crown, setCrown] = useState<0 | 1 | 2>(last?.crown ?? 0);
-  const [shed, setShed] = useState<0 | 1 | 2>(last?.shed ?? 0);
+  // 고른 것만 따로 두고 나머지는 마지막 기록을 따른다 (기록을 늦게 읽어 와도 맞는 값으로 보이게)
+  const [draft, setDraft] = useState<{ stage?: HairlineStage; crown?: 0 | 1 | 2; shed?: 0 | 1 | 2 }>({});
+  const stage = draft.stage ?? last?.stage ?? 2;
+  const crown = draft.crown ?? last?.crown ?? 0;
+  const shed = draft.shed ?? last?.shed ?? 0;
+  const setStage = (v: HairlineStage) => setDraft((d) => ({ ...d, stage: v }));
+  const setCrown = (v: 0 | 1 | 2) => setDraft((d) => ({ ...d, crown: v }));
+  const setShed = (v: 0 | 1 | 2) => setDraft((d) => ({ ...d, shed: v }));
   const r = hairlineReport(checks, today);
 
   function save() {
-    const prev = checks;
-    setChecks([...checks.filter((c) => c.date !== today), { date: today, stage, crown, shed }]);
-    toast("오늘 헤어라인을 기록했어요", { label: "되돌리기", run: () => setChecks(prev) });
+    const before = checks.find((c) => c.date === today);
+    const entry = { date: today, stage, crown, shed };
+    setChecks((cs) => [...cs.filter((c) => c.date !== today), entry]);
+    // 되돌리기는 오늘 기록만 예전대로 (그사이 다른 변화는 건드리지 않게)
+    toast("오늘 헤어라인을 기록했어요", { label: "되돌리기", run: () => setChecks((cs) => [...cs.filter((c) => c.date !== today), ...(before ? [before] : [])]) });
   }
 
   const seg = (v: number, set: (n: 0 | 1 | 2) => void, labels: string[], name: string) => (

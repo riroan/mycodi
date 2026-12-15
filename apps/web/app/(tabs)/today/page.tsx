@@ -452,20 +452,23 @@ export default function TodayPage() {
       <Sheet open={editWeather} onClose={() => setEditWeather(false)} title="날씨 직접 입력">
         <div className="grid grid-cols-3 gap-2">
           <Field label="최저 °C">
-            <input type="number" inputMode="numeric" className={inputCls} value={manual.tMin} onChange={(e) => setManual({ ...manual, tMin: Number(e.target.value) })} />
+            <NumInput value={manual.tMin} signed min={-40} max={50} onChange={(n) => setManual({ ...manual, tMin: n })} label="최저 기온" />
           </Field>
           <Field label="최고 °C">
-            <input type="number" inputMode="numeric" className={inputCls} value={manual.tMax} onChange={(e) => setManual({ ...manual, tMax: Number(e.target.value) })} />
+            <NumInput value={manual.tMax} signed min={-40} max={50} onChange={(n) => setManual({ ...manual, tMax: n })} label="최고 기온" />
           </Field>
           <Field label="강수 %">
-            <input type="number" inputMode="numeric" className={inputCls} value={manual.rainProb} onChange={(e) => setManual({ ...manual, rainProb: Number(e.target.value) })} />
+            <NumInput value={manual.rainProb} min={0} max={100} onChange={(n) => setManual({ ...manual, rainProb: n })} label="강수 확률" />
           </Field>
         </div>
         <div className="mt-4 flex gap-2">
           <Button
             className="flex-1"
             onClick={() => {
-              setManual({ ...manual, enabled: true });
+              // 최저·최고를 거꾸로 넣었으면 바로잡는다
+              const lo = Math.min(manual.tMin, manual.tMax);
+              const hi = Math.max(manual.tMin, manual.tMax);
+              setManual({ ...manual, tMin: lo, tMax: hi, enabled: true });
               setEditWeather(false);
             }}
           >
@@ -488,5 +491,37 @@ export default function TodayPage() {
         {product && <ProductDetail key={product.id} p={product} mock onAdded={() => setProduct(null)} onOpenOther={setProduct} />}
       </Sheet>
     </Page>
+  );
+}
+
+/**
+ * 숫자 칸: 입력 중엔 글자 그대로 두고(비우기·"-" 허용) 숫자가 되면 반영한다.
+ * 아이폰 숫자 키패드엔 마이너스가 없어서 signed 면 ± 버튼을 붙인다.
+ */
+function NumInput({ value, onChange, min, max, signed, label }: { value: number; onChange: (n: number) => void; min: number; max: number; signed?: boolean; label: string }) {
+  const [text, setText] = useState<string | null>(null);
+  const shown = text ?? String(value);
+  const commit = (t: string) => {
+    setText(t);
+    const n = Number(t);
+    if (t.trim() !== "" && t !== "-" && Number.isFinite(n)) onChange(Math.max(min, Math.min(max, Math.round(n))));
+  };
+  return (
+    <div className="flex gap-1">
+      {signed && (
+        <button type="button" aria-label={`${label} 부호 바꾸기`} className="min-h-11 shrink-0 rounded-xl bg-panel px-2.5 text-[15px] font-semibold" onClick={() => commit(shown.startsWith("-") ? shown.slice(1) : `-${shown}`)}>
+          ±
+        </button>
+      )}
+      <input
+        type="text"
+        inputMode="numeric"
+        aria-label={label}
+        className={`${inputCls} min-w-0`}
+        value={shown}
+        onChange={(e) => commit(e.target.value.replace(/[^\d-]/g, ""))}
+        onBlur={() => setText(null)}
+      />
+    </div>
   );
 }

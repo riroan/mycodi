@@ -4,6 +4,7 @@ import { LIFE_STAGE, replaceSoon, laundryList, resaleCandidates, seasonSwap, typ
 import { LaundryPanel } from "@/components/Laundry";
 import { ResalePanel } from "@/components/Resale";
 import { StainGuide } from "@/components/StainGuide";
+import { reinsert, restoreById } from "@/lib/undo";
 import { CareLabel } from "@/components/CareLabel";
 import { ItemThumb } from "@/components/ItemThumb";
 import { Button, Chip, Empty, Page, Sheet } from "@/components/ui";
@@ -96,13 +97,17 @@ export default function ClosetPage() {
     if (sp.get("sell")) setSellOpen(true);
     if (sp.get("stain")) setStainOpen(true);
     if (sp.get("label")) setLabelOpen(true);
-    if (sp.size) history.replaceState(null, "", "/closet");
-    const onItem = (e: Event) => open((e as CustomEvent<string>).detail);
-    const onAdd = () => setEditing("new");
-    const onWash = () => setWashOpen(true);
-    const onSell = () => setSellOpen(true);
-    const onStain = () => setStainOpen(true);
-    const onLabel = () => setLabelOpen(true);
+    // 검색(⌘K)은 같은 페이지에서 주소에 ?add=1 등을 붙이고 이벤트를 보낸다. 주소를 지워 두지 않으면
+    // 옷 수가 바뀌어 이 effect가 다시 돌 때 같은 창이 또 열린다
+    const clear = () => location.search && history.replaceState(null, "", "/closet");
+    if (sp.size) clear();
+    const on = (f: () => void) => () => (clear(), f());
+    const onItem = (e: Event) => (clear(), open((e as CustomEvent<string>).detail));
+    const onAdd = on(() => setEditing("new"));
+    const onWash = on(() => setWashOpen(true));
+    const onSell = on(() => setSellOpen(true));
+    const onStain = on(() => setStainOpen(true));
+    const onLabel = on(() => setLabelOpen(true));
     window.addEventListener("mycodi:label", onLabel);
     window.addEventListener("mycodi:stain", onStain);
     window.addEventListener("mycodi:wash", onWash);
@@ -143,25 +148,25 @@ export default function ClosetPage() {
   const storedCount = closet.filter((i) => i.stored).length;
   const laundry = useMemo(() => laundryList(closet, today), [closet, today]);
   function setLaundry(ids: string[], washed: boolean) {
-    const prev = closet;
     const set = new Set(ids);
+    const prev = closet.filter((i) => set.has(i.id));
     setCloset((c) => c.map((i) => (set.has(i.id) ? (washed ? { ...i, inLaundry: undefined, washedOn: today } : { ...i, inLaundry: true }) : i)));
-    toast(washed ? `${ids.length}벌 옷장으로 돌려놨어요` : `${ids.length}벌 바구니에 넣었어요`, { label: "되돌리기", run: () => setCloset(prev) });
+    toast(washed ? `${ids.length}벌 옷장으로 돌려놨어요` : `${ids.length}벌 바구니에 넣었어요`, { label: "되돌리기", run: () => setCloset(restoreById(prev)) });
   }
   const resale = useMemo(() => resaleCandidates(closet, today), [closet, today]);
   const worn = useMemo(() => replaceSoon(closet, today), [closet, today]);
   const [lifeOpen, setLifeOpen] = useState(false);
   function sold(id: string) {
-    const prev = closet;
-    const it = closet.find((i) => i.id === id);
+    const idx = closet.findIndex((i) => i.id === id);
+    const it = closet[idx];
     setCloset((c) => c.filter((i) => i.id !== id));
-    toast(`${it?.name ?? "옷"} 정리했어요`, { label: "되돌리기", run: () => setCloset(prev) });
+    toast(`${it?.name ?? "옷"} 정리했어요`, it ? { label: "되돌리기", run: () => setCloset(reinsert(it, idx)) } : undefined);
   }
   function setStored(ids: string[], stored: boolean) {
     const set = new Set(ids);
-    const prev = closet;
+    const prev = closet.filter((i) => set.has(i.id));
     setCloset((c) => c.map((i) => (set.has(i.id) ? { ...i, stored: stored || undefined } : i)));
-    toast(stored ? `${ids.length}벌 보관했어요` : `${ids.length}벌 꺼냈어요`, { label: "되돌리기", run: () => setCloset(prev) });
+    toast(stored ? `${ids.length}벌 보관했어요` : `${ids.length}벌 꺼냈어요`, { label: "되돌리기", run: () => setCloset(restoreById(prev)) });
   }
 
   const counts = useMemo(() => {
@@ -175,7 +180,9 @@ export default function ClosetPage() {
       setCloset((prev) => [{ ...d, id: uid(), wornDates: [], createdAt: new Date().toISOString() }, ...prev]);
     } else if (editing) {
       const id = editing.id;
-      setCloset((prev) => prev.map((i) => (i.id === id ? { ...i, ...d } : i)));
+      // 편집기는 이름·색·종류 같은 정보만 고친다. 빨래·보관·착용 기록은 지금 값을 지킨다
+      // (편집기를 연 뒤 '빨래 끝'·'보관'을 눌렀어도 옛 값으로 되돌아가지 않게)
+      setCloset((prev) => prev.map((i) => (i.id === id ? { ...i, ...d, inLaundry: i.inLaundry, washedOn: i.washedOn, stored: i.stored, wornDates: i.wornDates, createdAt: i.createdAt } : i)));
     }
     setEditing(null);
   }
@@ -311,7 +318,7 @@ export default function ClosetPage() {
           <ItemDetail
             item={closet.find((i) => i.id === viewing.id) ?? viewing}
             onEdit={() => {
-              setEditing(viewing);
+              setEditing(closet.find((i) => i.id === viewing.id) ?? viewing);
               setViewing(null);
             }}
             onToggleStored={(it) => setStored([it.id], !it.stored)}

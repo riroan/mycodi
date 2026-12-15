@@ -29,13 +29,17 @@ export function CaffeineCard({ bed, className = "" }: { bed: string; className?:
   function add(key: string) {
     const d = DRINKS.find((x) => x.key === key)!;
     const at = t || now || "12:00";
-    const next: CaffeineEntry[] = [...entries, { t: at, key, mg: d.mg }].sort((a, b) => a.t.localeCompare(b.t));
-    const prev = log;
-    setLog({ ...log, [today]: next });
-    toast(`${at} ${d.label} ${d.mg}mg 기록했어요`, { label: "되돌리기", run: () => setLog(prev) });
+    const entry: CaffeineEntry = { t: at, key, mg: d.mg };
+    setLog((l) => ({ ...l, [today]: [...(l[today] ?? []), entry].sort((a, b) => a.t.localeCompare(b.t)) }));
+    // 되돌리기는 방금 넣은 한 잔만 뺀다 (그사이 더 넣은 건 남게)
+    const drop = (list: CaffeineEntry[]) => {
+      const i = list.findIndex((e) => e.t === entry.t && e.key === entry.key && e.mg === entry.mg);
+      return i < 0 ? list : [...list.slice(0, i), ...list.slice(i + 1)];
+    };
+    toast(`${at} ${d.label} ${d.mg}mg 기록했어요`, { label: "되돌리기", run: () => setLog((l) => ({ ...l, [today]: drop(l[today] ?? []) })) });
   }
   function remove(i: number) {
-    setLog({ ...log, [today]: entries.filter((_, j) => j !== i) });
+    setLog((l) => ({ ...l, [today]: (l[today] ?? []).filter((_, j) => j !== i) }));
   }
 
   // 그래프: 06시부터 잠든 뒤 1시간까지

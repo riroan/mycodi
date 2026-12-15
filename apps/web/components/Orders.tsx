@@ -4,6 +4,7 @@ import { useCloset, useOrders } from "@/lib/data";
 import { catalogToProduct } from "@/lib/shop-types";
 import { useToast } from "@/components/Toast";
 import { todayStr, uid } from "@/lib/store";
+import { restoreById } from "@/lib/undo";
 
 const md = (d: string) => `${Number(d.slice(5, 7))}월 ${Number(d.slice(8, 10))}일`;
 
@@ -25,7 +26,7 @@ export function OrdersPanel() {
   function toCloset(o: Order) {
     const c = CATALOG.find((x) => x.id === o.productId);
     if (!c) return;
-    const prev = orders;
+    const prev = orders.filter((x) => x.id === o.id);
     const p = catalogToProduct(c);
     const it = { ...productToItem(c, uid(), new Date().toISOString()), source: { price: o.price, mall: c.shop ?? "musinsa", url: p.url } };
     setCloset((cl) => [it, ...cl]);
@@ -34,14 +35,13 @@ export function OrdersPanel() {
       label: "되돌리기",
       run: () => {
         setCloset((cl) => cl.filter((i) => i.id !== it.id));
-        setOrders(prev);
+        setOrders(restoreById(prev));
       },
     });
   }
   function returned(o: Order) {
-    const prev = orders;
     update(o.id, { returnedOn: today });
-    toast("반품으로 기록했어요", { label: "되돌리기", run: () => setOrders(prev) });
+    toast("반품으로 기록했어요", { label: "되돌리기", run: () => setOrders(restoreById([o])) });
   }
 
   if (!orders.length) return <p className="rounded-2xl bg-panel p-3 text-[13px] text-mute">아직 주문이 없어요.</p>;

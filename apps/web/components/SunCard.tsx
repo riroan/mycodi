@@ -26,11 +26,15 @@ export function SunCard({ weather, className = "" }: { weather?: Weather; classN
 
   function mark() {
     const t = nowHM();
-    const prev = log;
+    const weekAgo = new Date(Date.now() - 7 * 864e5).toLocaleDateString("sv-SE");
     // 일주일 넘은 기록은 정리
-    const keep = Object.fromEntries(Object.entries(log).filter(([d]) => d >= new Date(Date.now() - 7 * 864e5).toLocaleDateString("sv-SE")));
-    setLog({ ...keep, [today]: [...applied, t] });
-    toast(`${t}에 발랐어요`, { label: "되돌리기", run: () => setLog(prev) });
+    setLog((l) => ({ ...Object.fromEntries(Object.entries(l).filter(([d]) => d >= weekAgo)), [today]: [...(l[today] ?? []), t] }));
+    const undo = (l: Record<string, string[]>) => {
+      const list = l[today] ?? [];
+      const i = list.lastIndexOf(t);
+      return { ...l, [today]: i < 0 ? list : [...list.slice(0, i), ...list.slice(i + 1)] };
+    };
+    toast(`${t}에 발랐어요`, { label: "되돌리기", run: () => setLog(undo) });
   }
 
   return (

@@ -15,6 +15,7 @@ import { useToast } from "@/components/Toast";
 import { useCycles, useEvents } from "@/lib/data";
 import { todayStr, uid } from "@/lib/store";
 import { downloadIcs } from "@/lib/calendar";
+import { reinsert } from "@/lib/undo";
 
 const KINDS = Object.keys(EVENT_INFO) as EventKind[];
 const CYCLE_OF: Record<string, string> = {
@@ -68,11 +69,12 @@ export function EventCard({ className = "" }: { className?: string }) {
     );
   };
   const remove = (p: EventPlan) => {
-    const prev = events;
+    const idx = events.findIndex((e) => e.id === p.event.id);
+    const ev = events[idx] ?? p.event;
     setEvents((list) => list.filter((e) => e.id !== p.event.id));
     toast(`${eventName(p.event)} 일정을 지웠어요`, {
       label: "되돌리기",
-      run: () => setEvents(prev),
+      run: () => setEvents(reinsert(ev, Math.max(0, idx))),
     });
   };
   const toCalendar = (p: EventPlan) => {

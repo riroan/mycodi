@@ -387,6 +387,8 @@ export default function ShopPage() {
     const c = id ? CATALOG.find((x) => x.id === id) : undefined;
     if (c) setOpen({ p: catalogToProduct(c), mock: true });
     if (new URLSearchParams(window.location.search).get("orders")) setOrdersOpen(true);
+    // 한 번 열었으면 주소에서 지운다 (새로고침·뒤로 가기 때 같은 창이 또 열리지 않게)
+    if (window.location.search) history.replaceState(null, "", "/shop");
   }, []);
   const [orders] = useOrders();
   const [ordersOpen, setOrdersOpen] = useState(false);
@@ -395,6 +397,7 @@ export default function ShopPage() {
     const on = () => {
       setOpen(null);
       setOrdersOpen(true);
+      if (window.location.search) history.replaceState(null, "", "/shop");
     };
     window.addEventListener("mycodi:orders", on);
     return () => window.removeEventListener("mycodi:orders", on);

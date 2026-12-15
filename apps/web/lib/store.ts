@@ -119,7 +119,8 @@ async function doSync(): Promise<void> {
   const pulls = [...pulled].filter(([k, e]) => m[k] === e.t).map(([k, e]) => [PREFIX + k, e.v] as [string, unknown]);
   if (pulls.length) await setMany(pulls);
   await set(TIMES, m);
-  if (pulls.length) resetStoreCache();
+  // 바뀐 키만 다시 읽는다 (전부 비우면 모든 화면이 잠깐 빈 값으로 깜빡인다)
+  if (pulls.length) resetStoreCache(pulls.map(([k]) => k.slice(PREFIX.length)));
 }
 
 export function writeStored<T>(key: string, v: T) {
@@ -137,11 +138,19 @@ export function readStored<T>(key: string): T | undefined {
   return values.get(key) as T | undefined;
 }
 
-/** 백업 복원 후처럼 저장소를 통째로 다시 읽어야 할 때 */
-export function resetStoreCache() {
-  values.clear();
-  loading.clear();
-  for (const k of listeners.keys()) emit(k);
+/** 백업 복원 후처럼 저장소를 다시 읽어야 할 때. keys 를 주면 그 키만 */
+export function resetStoreCache(keys?: string[]) {
+  if (!keys) {
+    values.clear();
+    loading.clear();
+    for (const k of listeners.keys()) emit(k);
+    return;
+  }
+  for (const k of keys) {
+    values.delete(k);
+    loading.delete(k);
+    emit(k);
+  }
 }
 
 export function useStored<T>(key: string, initial: T | (() => T)) {
