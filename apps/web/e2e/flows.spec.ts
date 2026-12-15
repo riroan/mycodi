@@ -199,3 +199,15 @@ test("오늘: 직접 입력 날씨에 영하 기온을 넣는다", async ({ page
   await expect(page.getByText("-5°").first()).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test("서버에 못 올리면 저장 대기를 알리고, 다시 연결되면 올린다", async ({ page }) => {
+  await prepare(page, {});
+  await page.route("**/api/store", (r) => (r.request().method() === "PUT" ? r.abort() : r.continue()));
+  await page.goto("/care/sleep");
+  await page.locator("#caf-t").fill("09:00");
+  await page.getByRole("button", { name: /^아메리카노/ }).click();
+  await expect(page.getByText("서버에 저장 대기 중")).toBeVisible();
+  await page.unroute("**/api/store");
+  await page.evaluate(() => window.dispatchEvent(new Event("online")));
+  await expect(page.getByText("서버에 저장 대기 중")).toHaveCount(0);
+});

@@ -6,7 +6,7 @@ import { Sidebar } from "@/components/Sidebar";
 import { TabBar } from "@/components/TabBar";
 import { ToastProvider } from "@/components/Toast";
 import { loadClientData } from "@/lib/appdata-client";
-import { syncStore } from "@/lib/store";
+import { syncStore, useUnsentCount } from "@/lib/store";
 
 /**
  * 모든 데이터가 기기(IndexedDB)에 있고 화면이 오늘 날짜에 따라 달라지므로
@@ -28,7 +28,13 @@ export default function TabsLayout({ children }: { children: React.ReactNode }) 
       void syncStore();
     };
     document.addEventListener("visibilitychange", onShow);
-    return () => document.removeEventListener("visibilitychange", onShow);
+    // 다시 연결되면 못 올린 것을 올린다
+    const onOnline = () => void syncStore();
+    window.addEventListener("online", onOnline);
+    return () => {
+      document.removeEventListener("visibilitychange", onShow);
+      window.removeEventListener("online", onOnline);
+    };
   }, []);
   return (
     <ToastProvider>
@@ -37,6 +43,18 @@ export default function TabsLayout({ children }: { children: React.ReactNode }) 
       <TabBar />
       {mounted && <Onboarding />}
       {mounted && <CommandPalette />}
+      <UnsentNotice />
     </ToastProvider>
+  );
+}
+
+/** 서버에 못 올린 기록이 있으면 탭 바 위에 조용히 알린다 */
+function UnsentNotice() {
+  const n = useUnsentCount();
+  if (!n) return null;
+  return (
+    <div role="status" className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+4.5rem)] z-30 flex justify-center lg:bottom-4 lg:left-64">
+      <p className="rounded-full bg-ink/90 px-3.5 py-1.5 text-[12px] text-bg shadow">서버에 저장 대기 중 · 연결되면 올려요 (기기엔 저장됨)</p>
+    </div>
   );
 }

@@ -72,13 +72,37 @@ const getTimes = () =>
 
 const KEY_OK = /^[A-Za-z0-9_-]{1,64}$/;
 
+/* 서버에 못 올린 키. 화면에 "저장 대기"를 띄우고, 다시 연결되면 syncStore가 올린다 */
+const unsent = new Set<string>();
+const unsentListeners = new Set<() => void>();
+let unsentSnap = 0;
+function setUnsent(key: string, failed: boolean) {
+  if (failed === unsent.has(key)) return;
+  if (failed) unsent.add(key);
+  else unsent.delete(key);
+  unsentSnap = unsent.size;
+  unsentListeners.forEach((l) => l());
+}
+/** 서버에 아직 못 올린 항목 수 */
+export function useUnsentCount(): number {
+  return useSyncExternalStore(
+    (cb) => (unsentListeners.add(cb), () => unsentListeners.delete(cb)),
+    () => unsentSnap,
+    () => 0,
+  );
+}
+
 function push(key: string, v: unknown, t: number) {
   if (!KEY_OK.test(key)) return; // 서버가 받지 않는 키 (기기에만 둔다)
   void fetch("/api/store", {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ key, t, v }),
-  }).catch(() => undefined); // 오프라인이면 다음 실행 때 syncStore가 올린다
+  }).then(
+    // 서버가 더 늦은 값을 갖고 있어 안 받은 것(ok:false)은 실패가 아니다
+    (res) => setUnsent(key, !res.ok),
+    () => setUnsent(key, true), // 오프라인: 다시 연결되거나 다음 실행 때 syncStore가 올린다
+  );
 }
 
 /** 서버와 맞춘다: 서버가 더 최근이면 가져오고, 이 기기에만 있거나 이 기기가 더 최근이면 올린다. */
@@ -92,7 +116,12 @@ async function doSync(): Promise<void> {
   try {
     const res = await fetch("/api/store", { cache: "no-store", signal: AbortSignal.timeout(5000) });
     const j = (await res.json()) as { off?: boolean; entries?: Record<string, { t: number; v: unknown }> };
-    if (!res.ok || j.off || !j.entries) return;
+    if (j.off) {
+      // 서버 저장소를 꺼 둔 배포: 올릴 곳이 없으니 대기도 없다
+      for (const k of [...unsent]) setUnsent(k, false);
+      return;
+    }
+    if (!res.ok || !j.entries) return;
     server = j.entries;
   } catch {
     return;

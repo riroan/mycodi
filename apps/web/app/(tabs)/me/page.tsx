@@ -218,7 +218,10 @@ function AlertsCard() {
   return (
     <Card>
       <h2 className="font-bold">오늘 화면 알림</h2>
-      <div className="flex flex-wrap gap-2">
+      <p className="mt-1 text-[13px] text-mute">
+        켜진 것({ALERTS.length - off.filter((k) => ALERTS.some(([a]) => a === k)).length}/{ALERTS.length})만 오늘 화면 위에 떠요. 눌러서 켜고 끄기
+      </p>
+      <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="오늘 화면 알림 켜고 끄기">
         {ALERTS.map(([k, label]) => (
           <Chip key={k} on={!off.includes(k)} onClick={() => setOff((o) => (o.includes(k) ? o.filter((x) => x !== k) : [...o, k]))}>
             {label}
