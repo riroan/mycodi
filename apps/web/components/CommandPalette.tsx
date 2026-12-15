@@ -51,8 +51,6 @@ const ACTIONS: Entry[] = [
   { key: "a-hairday", label: "머리 지수 (오늘 습도·바람에 머리 버틸까?)", href: "/care/hair", icon: ICONS.hair, words: "머리 지수 습도 부스스 볼륨 왁스 스프레이 드라이 바람" },
   { key: "a-hairline", label: "헤어라인 체크 (M자·정수리 변화 기록)", href: "/care/hair", icon: ICONS.hair, words: "탈모 M자 정수리 헤어라인 노우드 두피 머리 빠짐" },
   { key: "a-glasses", label: "안경테 고르기 (얼굴형·퍼스널 컬러)", href: "/care/hair", icon: ICONS.hair, words: "안경 안경테 뿔테 무테 보잉 웰링턴 보스턴 라운드 얼굴형" },
-  { key: "a-salon", label: "미용실 예약", href: "/care/hair", icon: ICONS.hair, words: "이발 커트 헤어샵 펌" },
-  { key: "a-gym", label: "헬스장 붐비는 시간", href: "/care/workout", icon: ICONS.workout, words: "혼잡도 한산" },
   { key: "a-goal", label: "목표 세우기", href: "/care/body", icon: ICONS.body, words: "감량 증량 목표체중" },
   { key: "a-event", label: "중요한 날 준비 (면접·소개팅)", href: "/care/routine", icon: ICONS.cycle, words: "면접 소개팅 데이트 결혼식 하객 촬영 디데이" },
   { key: "a-trip", label: "여행 짐 싸기", href: "/trip", icon: ICONS.plan, words: "출장 캐리어 패킹" },

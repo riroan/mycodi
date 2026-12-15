@@ -22,6 +22,14 @@ describe("goals", () => {
     expect(s.done).toBe(true);
     expect(s.pct).toBe(100);
   });
+  it("a goal set before any record takes its direction from the first record", () => {
+    const g = { id: "g", kind: "weight" as const, target: 70, start: 70, createdOn: "2026-12-01" };
+    const s = goalStatus(g, { "2026-12-02": { weight: 80 } }, {}, "2026-12-02");
+    expect(s.done).toBe(false);
+    expect(s.pct).toBe(0);
+    expect(goalStatus(g, { "2026-12-02": { weight: 80 }, "2026-12-09": { weight: 69.5 } }, {}, "2026-12-09").current).toBeDefined();
+  });
+
   it("no data", () => {
     expect(goalStatus({ id: "g", kind: "waist", target: 80, start: 85, createdOn: today }, {}, {}, today).text).toContain("기록이 생기면");
   });

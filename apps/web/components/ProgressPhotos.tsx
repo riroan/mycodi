@@ -48,7 +48,9 @@ export function ProgressPhotos({ body }: { body: BodyLog }) {
   const sorted = useMemo(() => [...photos].sort((a, b) => a.date.localeCompare(b.date)), [photos]);
   const [pick, setPick] = useState<{ a?: string; b?: string }>({});
   const before = sorted.find((p) => p.id === pick.a) ?? sorted[0];
-  const after = sorted.find((p) => p.id === pick.b) ?? (sorted.length > 1 ? sorted[sorted.length - 1] : undefined);
+  const afterPick = sorted.find((p) => p.id === pick.b) ?? (sorted.length > 1 ? sorted[sorted.length - 1] : undefined);
+  // 같은 사진끼리는 비교하지 않는다 (한 장뿐일 때 눌러도 '0일 동안'이 되지 않게)
+  const after = afterPick && afterPick.id !== before?.id ? afterPick : undefined;
   const days = before && after ? Math.round((Date.parse(after.date) - Date.parse(before.date)) / 864e5) : 0;
   const wa = before ? weightNear(body, before.date) : undefined;
   const wb = after ? weightNear(body, after.date) : undefined;

@@ -69,6 +69,8 @@ function Stepper({
   unit: string;
   onChange: (v: number) => void;
 }) {
+  // 입력 중엔 글자 그대로 둔다 ("22." 처럼 소수점까지만 친 상태를 지우지 않게)
+  const [text, setText] = useState<string | null>(null);
   const btn =
     "flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-panel text-[22px] font-medium active:scale-95 transition";
   return (
@@ -81,11 +83,15 @@ function Stepper({
         <div className="relative min-w-0 flex-1">
           <input
             inputMode="decimal"
-            value={Number.isFinite(value) ? fmtKg(value) : ""}
+            value={text ?? (Number.isFinite(value) ? fmtKg(value) : "")}
             onChange={(e) => {
-              const n = parseFloat(e.target.value.replace(",", "."));
-              onChange(Number.isFinite(n) ? Math.max(0, n) : 0);
+              const t = e.target.value.replace(",", ".").replace(/[^\d.]/g, "");
+              setText(t);
+              const n = parseFloat(t);
+              if (Number.isFinite(n)) onChange(Math.max(0, n));
+              else if (t === "") onChange(0);
             }}
+            onBlur={() => setText(null)}
             aria-label={label}
             className="h-12 w-full rounded-2xl border border-line bg-card pr-7 text-center text-[20px] font-semibold tabular-nums outline-none focus:border-ac"
           />

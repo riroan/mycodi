@@ -259,7 +259,11 @@ function Browse({ onOpen, wishIds, closet, profile }: { onOpen: (p: Product, moc
     const id = ++seq.current;
     const t = setTimeout(
       () => {
-        if (!q.trim() && cat === "all") return setRes(null);
+        // 앞서 보낸 검색이 아직 안 끝났어도 로딩 표시를 끈다 (그 결과는 seq로 버려진다)
+        if (!q.trim() && cat === "all") {
+          setLoading(false);
+          return setRes(null);
+        }
         setLoading(true);
         search(q.trim(), cat === "all" ? undefined : cat)
           .then((r) => id === seq.current && setRes(r))

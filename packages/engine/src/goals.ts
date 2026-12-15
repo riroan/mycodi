@@ -62,9 +62,25 @@ export function goalCurrent(g: Pick<UserGoal, "kind" | "lift">, body: BodyLog, l
   return bodyTrend(body, g.kind, today).latest?.smooth;
 }
 
+/**
+ * 출발점. 기록이 하나도 없을 때 세운 목표는 start가 target과 같게 저장돼 있어 방향을 알 수 없다
+ * (그대로 쓰면 첫 기록이 목표와 반대쪽이어도 '달성'이 된다). 그럴 땐 세운 뒤 첫 기록을 출발점으로 본다.
+ */
+export function goalStart(g: UserGoal, body: BodyLog, lifts: LiftLog, today: string): number {
+  if (g.start !== g.target) return g.start;
+  const pts =
+    g.kind === "lift"
+      ? topSets(lifts, g.lift ?? "").filter((p) => p.date <= today)
+      : bodyTrend(body, g.kind, today).points.map((p) => ({ date: p.date, v: p.value }));
+  const first = pts.find((p) => p.date >= g.createdOn) ?? pts[pts.length - 1];
+  return first?.v ?? g.start;
+}
+
 export function goalStatus(g: UserGoal, body: BodyLog, lifts: LiftLog, today: string): GoalStatus {
   const unit = g.kind === "waist" ? "cm" : "kg";
   const current = goalCurrent(g, body, lifts, today);
+  const start = goalStart(g, body, lifts, today);
+  g = { ...g, start };
   const dir = Math.sign(g.target - g.start) || 1;
   if (current === undefined) return { unit, pct: 0, done: false, text: g.kind === "lift" ? "이 종목 기록이 생기면 계산해요" : "기록이 생기면 계산해요" };
   const span = Math.abs(g.target - g.start) || 1;

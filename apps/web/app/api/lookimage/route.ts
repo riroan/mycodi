@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { mkdir, readFile, readdir, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
+import { crossSite, readJsonLimited } from "@/lib/guard";
 
 export const dynamic = "force-dynamic";
 
@@ -125,7 +126,11 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  const parsed = Body.safeParse(await req.json().catch(() => null));
+  const blocked = crossSite(req);
+  if (blocked) return blocked;
+  const read = await readJsonLimited(req, 30 * 1024 * 1024);
+  if (!read.ok) return read.res;
+  const parsed = Body.safeParse(read.value);
   if (!parsed.success) return Response.json({ error: "요청 형식 오류" }, { status: 400 });
   const { images, labels, styling, force, dry } = parsed.data;
   const key = keyOf(images, styling);

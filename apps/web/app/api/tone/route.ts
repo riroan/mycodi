@@ -2,6 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { toneFromSkin } from "@mycodi/engine";
 import { ClaudeRefusal, claudeConfigured, claudeMock, tonePhoto } from "@/lib/claude";
+import { crossSite, readJsonLimited } from "@/lib/guard";
 
 const u8 = z.number().int().min(0).max(255);
 const Body = z.object({
@@ -11,9 +12,13 @@ const Body = z.object({
 });
 
 export async function POST(req: Request) {
+  const blocked = crossSite(req);
+  if (blocked) return blocked;
+  const read = await readJsonLimited(req, 4 * 1024 * 1024);
+  if (!read.ok) return read.res;
   const mock = claudeMock();
   if (!claudeConfigured() && !mock) return Response.json({ error: "ANTHROPIC_API_KEY가 없어 사진 분석을 쓸 수 없습니다." }, { status: 503 });
-  const parsed = Body.safeParse(await req.json().catch(() => null));
+  const parsed = Body.safeParse(read.value);
   if (!parsed.success) return Response.json({ error: "이미지 형식이 올바르지 않습니다." }, { status: 400 });
   if (mock) {
     if (!parsed.data.skin) return Response.json({ error: "피부색을 읽지 못했어요." }, { status: 400 });

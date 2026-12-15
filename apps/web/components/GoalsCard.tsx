@@ -12,7 +12,7 @@ function Stepper({ value, step, unit, onChange }: { value: number; step: number;
   const r = (v: number) => Math.round(v * 10) / 10;
   return (
     <div className="flex items-center gap-2">
-      <button onClick={() => onChange(r(value - step))} className="grid size-12 place-items-center rounded-2xl bg-panel text-[22px]" aria-label="줄이기">
+      <button onClick={() => onChange(Math.max(step, r(value - step)))} disabled={value - step < step} className="grid size-12 disabled:opacity-40 place-items-center rounded-2xl bg-panel text-[22px]" aria-label="줄이기">
         −
       </button>
       <p className="flex-1 text-center text-[28px] font-semibold tabular-nums">

@@ -57,3 +57,22 @@ test.describe("예시(mock) API", () => {
     expect((await request.get("/api/lookimage?k=../../etc")).status()).toBe(400);
   });
 });
+
+test.describe("보안", () => {
+  test.beforeEach(({}, info) => test.skip(info.project.name !== "desktop"));
+
+  test("다른 사이트에서 보낸 쓰기 요청은 막는다", async ({ request }) => {
+    for (const [path, method] of [["/api/store", "put"], ["/api/health", "post"], ["/api/lookimage", "post"], ["/api/outfit", "post"], ["/api/tag", "post"], ["/api/tone", "post"]] as const) {
+      const r = await request[method](path, { headers: { "Sec-Fetch-Site": "cross-site", "Content-Type": "text/plain" }, data: "{}" });
+      expect(r.status(), path).toBe(403);
+      const o = await request[method](path, { headers: { Origin: "https://evil.example", "Content-Type": "text/plain" }, data: "{}" });
+      expect(o.status(), path).toBe(403);
+    }
+  });
+
+  test("보안 헤더", async ({ request }) => {
+    const h = (await request.get("/today")).headers();
+    expect(h["content-security-policy"]).toContain("object-src 'none'");
+    expect(h["x-frame-options"]).toBe("DENY");
+  });
+});

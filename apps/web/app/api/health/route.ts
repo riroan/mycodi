@@ -1,5 +1,6 @@
 import { applyHealthDay, type BodyLog, type SleepLog, type StepLog } from "@mycodi/engine";
 import { STORE_OFF, readEntry, withKey, writeEntry } from "@/lib/userdata-server";
+import { crossSite, readJsonLimited, sameSecret } from "@/lib/guard";
 
 /**
  * 아이폰 단축어가 하루치 건강 값을 보내는 곳. 매일 밤 자동화로 부르면 걸음·수면·몸 기록이 쌓인다.
@@ -15,9 +16,13 @@ const seoulToday = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Asi
 
 export async function POST(req: Request) {
   const token = process.env.MYCODI_HEALTH_TOKEN;
-  if (token && req.headers.get("authorization") !== `Bearer ${token}`) return Response.json({ error: "토큰이 맞지 않아요" }, { status: 401 });
+  const blocked = crossSite(req);
+  if (blocked) return blocked;
+  if (token && !sameSecret(req.headers.get("authorization"), `Bearer ${token}`)) return Response.json({ error: "토큰이 맞지 않아요" }, { status: 401 });
   if (STORE_OFF) return Response.json({ error: "저장소가 꺼져 있어요" }, { status: 503 });
-  const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
+  const read = await readJsonLimited(req, 64 * 1024);
+  if (!read.ok) return read.res;
+  const body = read.value as Record<string, unknown> | null;
   if (!body || typeof body !== "object") return Response.json({ error: "JSON 본문이 필요해요" }, { status: 400 });
 
   // 세 키를 차례로 잠가 읽고-합치고-쓰는 사이에 앱의 쓰기가 끼지 않게

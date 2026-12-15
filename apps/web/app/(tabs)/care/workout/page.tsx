@@ -425,7 +425,12 @@ export default function WorkoutPage() {
           </Button>
         </div>
       </Sheet>
-      {lift === null && hist === null && <RestTimer floating rest={rest} onChange={setRest} onOpen={() => rest?.name && setLift(rest.name)} />}
+      {lift === null && hist === null && <RestTimer floating rest={rest} onChange={setRest} onOpen={() => {
+          if (!rest?.name) return;
+          // 고른 날 계획에 있는 종목이면 세트 기록 창, 아니면 종목 기록 창으로 (빈 창이 뜨지 않게)
+          if (session?.exercises.some((e) => e.name === rest.name)) setLift(rest.name);
+          else setHist(rest.name);
+        }} />}
       <Sheet open={lift !== null} onClose={closeLift} title={lift ?? ""}>
         {lift && liftPlan && (
           <LiftSheet

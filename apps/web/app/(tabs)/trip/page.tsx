@@ -41,7 +41,7 @@ export default function TripPage() {
   const [profile] = useProfile();
   const [products] = useSkinProducts();
   const prefs = usePrefs();
-  const [st, setSt] = useStored<TripState>("trip", {
+  const [st, setSt, tripReady] = useStored<TripState>("trip", {
     start: addDays(today, 2),
     days: 3,
     climate: "forecast",
@@ -50,6 +50,10 @@ export default function TripPage() {
     checked: [],
   });
   const set = (p: Partial<TripState>) => setSt((s) => ({ ...s, ...p }));
+  // 지난 여행이면 새 여행으로 (예전 날짜·체크 표시가 남아 지난 날짜로 짐을 싸지 않게)
+  useEffect(() => {
+    if (tripReady && addDays(st.start, st.days - 1) < today) setSt((s) => ({ ...s, start: addDays(today, 2), tpos: [], checked: [] }));
+  }, [tripReady, st.start, st.days, today, setSt]);
 
   const [fc, setFc] = useState<Forecast | null>(null);
   useEffect(() => {
@@ -115,11 +119,7 @@ export default function TripPage() {
   }, [products]);
 
   const toggleCheck = (k: string) =>
-    set({
-      checked: st.checked.includes(k)
-        ? st.checked.filter((x) => x !== k)
-        : [...st.checked, k],
-    });
+    setSt((s) => ({ ...s, checked: s.checked.includes(k) ? s.checked.filter((x) => x !== k) : [...s.checked, k] }));
   const allKeys = plan
     ? [
         ...plan.items.filter((x) => !x.wearOut).map((x) => x.item.id),
