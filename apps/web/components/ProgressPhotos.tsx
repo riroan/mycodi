@@ -91,7 +91,7 @@ export function ProgressPhotos({ body }: { body: BodyLog }) {
         <div className="min-w-0">
           <h2 className="text-[17px] font-bold">변화 사진</h2>
           <p className="text-[12px] text-mute">
-            {sinceLast === undefined ? "사진은 이 기기에만 저장돼요" : sinceLast >= 14 ? `마지막 사진이 ${sinceLast}일 전이에요. 한 장 남겨 볼까요?` : `마지막 사진 ${sinceLast === 0 ? "오늘" : `${sinceLast}일 전`} · 이 기기에만 저장`}
+            {sinceLast === undefined ? "첫 사진을 남겨 두면 변화가 보여요" : sinceLast >= 14 ? `마지막 사진이 ${sinceLast}일 전이에요. 한 장 남겨 볼까요?` : `마지막 사진 ${sinceLast === 0 ? "오늘" : `${sinceLast}일 전`}`}
           </p>
         </div>
         <button onClick={() => input.current?.click()} className="min-h-11 shrink-0 rounded-full bg-ink px-4 text-[14px] font-semibold text-bg">

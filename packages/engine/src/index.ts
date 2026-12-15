@@ -63,3 +63,4 @@ export * from "./dresscode";
 export * from "./hem";
 export * from "./appdata";
 export * from "./run";
+export * from "./healthxml";

@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { HealthImportCard } from "@/components/HealthImport";
 import { useRef, useState } from "react";
 import { TPO_LABEL, type Tpo } from "@mycodi/engine";
 import {
@@ -157,10 +158,12 @@ export default function MePage() {
           </p>
         </Card>
 
+        <HealthImportCard />
+
         <Card>
           <h2 className="font-bold">백업과 복원</h2>
           <p className="mt-1 text-[14px] text-mute">
-            데이터는 이 기기에만 있어요. 가끔 백업하세요.
+            데이터는 내 서버에 저장되고 이 기기에 사본이 있어요. 따로 보관하려면 백업하세요.
           </p>
           <div className="mt-3 flex gap-2">
             <Button className="flex-1" onClick={() => void backup()}>

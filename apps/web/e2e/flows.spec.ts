@@ -120,3 +120,30 @@ test("코디: 옷장이 비어도 전체 상품에서 골라 코디를 저장한
   await expect(page.getByRole("link", { name: /원 · 무신사 ↗/ }).first()).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test("내 정보: 건강 앱 내보내기 zip에서 걸음·수면·몸·달리기를 가져온다", async ({ page }) => {
+  const errors = collectErrors(page);
+  await prepare(page, {});
+  const d = await page.evaluate(() => {
+    const t = new Date(Date.now() - 86400000);
+    return t.toLocaleDateString("sv-SE");
+  });
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<HealthData>
+ <Record type="HKQuantityTypeIdentifierStepCount" sourceName="iPhone" unit="count" startDate="${d} 08:00:00 +0900" endDate="${d} 08:10:00 +0900" value="6543"/>
+ <Record type="HKCategoryTypeIdentifierSleepAnalysis" sourceName="Watch" startDate="${d} 00:30:00 +0900" endDate="${d} 07:10:00 +0900" value="HKCategoryValueSleepAnalysisAsleepCore"/>
+ <Record type="HKQuantityTypeIdentifierBodyMass" sourceName="Scale" unit="kg" startDate="${d} 07:20:00 +0900" endDate="${d} 07:20:00 +0900" value="71.2"/>
+ <Workout workoutActivityType="HKWorkoutActivityTypeRunning" duration="30" durationUnit="min" startDate="${d} 19:00:00 +0900" endDate="${d} 19:30:00 +0900">
+  <WorkoutStatistics type="HKQuantityTypeIdentifierDistanceWalkingRunning" sum="5.1" unit="km"/>
+ </Workout>
+</HealthData>`;
+  const { zipSync, strToU8 } = await import("fflate");
+  const zip = zipSync({ "apple_health_export/export.xml": strToU8(xml), "apple_health_export/export_cda.xml": strToU8("<x/>") });
+  await page.goto("/me");
+  await page.getByLabel("건강 앱 내보내기 파일").setInputFiles({ name: "내보내기.zip", mimeType: "application/zip", buffer: Buffer.from(zip) });
+  await expect(page.getByText("최근 1년: 걸음 1일 · 수면 1일 · 몸 기록 1일 · 달리기 1번")).toBeVisible();
+  await page.goto("/care/workout");
+  await expect(page.getByRole("heading", { name: "달리기" })).toBeVisible();
+  await expect(page.getByText("5.1", { exact: false }).first()).toBeVisible();
+  expect(errors).toEqual([]);
+});
