@@ -49,6 +49,9 @@ export default function SleepPage() {
   const exists = !!log[date];
 
   function save() {
+    // 잠든 시각과 깬 시각을 거꾸로 넣으면 24시간 가까이로 잡힌다: 2~16시간만 받는다
+    const mins = sleepMinutes(e);
+    if (mins < 120 || mins > 16 * 60) return toast(`${fmtDuration(mins)}은 잠으로 보기 어려워요. 잠든·깬 시각을 확인해 주세요`);
     const before = log[date];
     setLog((l) => ({ ...l, [date]: e }));
     setDraft({});
@@ -150,7 +153,7 @@ export default function SleepPage() {
             <div>
               <p className="text-[12px] text-mute">부족분</p>
               <p className="text-[24px] font-semibold leading-tight tabular-nums">{week.count ? (week.debt >= 60 ? `${Math.round(week.debt / 6) / 10}h` : `${week.debt}분`) : "—"}</p>
-              <p className="text-[12px] text-mute">7시간 30분 기준</p>
+              <p className="text-[12px] text-mute">목표 7시간 30분 기준</p>
             </div>
           </div>
           {week.verdict && (

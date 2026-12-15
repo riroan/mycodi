@@ -54,7 +54,7 @@ export function BudgetBar({ className = "" }: { className?: string }) {
         >
           <label className="flex min-h-11 flex-1 items-center gap-1 rounded-xl border border-line bg-card px-3">
             <span className="sr-only">한 달 예산 (만원)</span>
-            <input inputMode="numeric" autoFocus value={draft} onChange={(e) => setDraft(e.target.value.replace(/[^0-9]/g, ""))} className="min-w-0 flex-1 bg-transparent text-[15px] tabular-nums outline-none" placeholder="30" />
+            <input inputMode="numeric" autoFocus value={draft} onChange={(e) => setDraft(e.target.value.replace(/[^0-9]/g, "").slice(0, 4))} className="min-w-0 flex-1 bg-transparent text-[15px] tabular-nums outline-none" placeholder="30" />
             <span className="text-[13px] text-mute">만원</span>
           </label>
           <button className="min-h-11 rounded-xl bg-ink px-4 text-[14px] font-semibold text-bg">저장</button>

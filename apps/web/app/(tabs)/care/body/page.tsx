@@ -53,15 +53,22 @@ export default function BodyPage() {
   const entries = useMemo(() => Object.entries(log).sort((a, b) => b[0].localeCompare(a[0])), [log]);
 
   function save() {
-    const w = parseFloat(form.weight);
-    const c = parseFloat(form.waist);
+    // 칸마다 따로 본다: 비우면 그 값은 지우고, 잘못 넣었으면 저장하지 않고 알려 준다
+    // (예전엔 잘못된 칸을 조용히 버리고 저장해서 있던 허리둘레가 사라졌다)
+    const fields = [
+      ["weight", "몸무게", 20, 300],
+      ["waist", "허리둘레", 40, 200],
+      ["muscle", "골격근량", 10, 80],
+      ["fat", "체지방률", 2, 60],
+    ] as const;
     const e: BodyEntry = {};
-    if (w > 20 && w < 300) e.weight = Math.round(w * 10) / 10;
-    if (c > 40 && c < 200) e.waist = Math.round(c * 10) / 10;
-    const m = parseFloat(form.muscle);
-    const f = parseFloat(form.fat);
-    if (m > 10 && m < 80) e.muscle = Math.round(m * 10) / 10;
-    if (f > 2 && f < 60) e.fat = Math.round(f * 10) / 10;
+    for (const [k, label, lo, hi] of fields) {
+      const raw = form[k].trim().replace(",", ".");
+      if (!raw) continue;
+      const n = Number(raw);
+      if (!Number.isFinite(n) || n <= lo || n >= hi) return toast(`${label} 값을 확인해 주세요 (${lo}~${hi})`);
+      e[k] = Math.round(n * 10) / 10;
+    }
     if (!e.weight && !e.waist && !e.muscle && !e.fat) return toast("몸무게나 허리둘레를 넣어 주세요");
     const prev = log[date];
     setLog((l) => ({ ...l, [date]: e }));

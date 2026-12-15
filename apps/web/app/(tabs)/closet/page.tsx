@@ -8,7 +8,7 @@ import { reinsert, restoreById } from "@/lib/undo";
 import { CareLabel } from "@/components/CareLabel";
 import { ItemThumb } from "@/components/ItemThumb";
 import { Button, Chip, Empty, Page, Sheet } from "@/components/ui";
-import { useCloset, useProfile } from "@/lib/data";
+import { useCloset, useOutfits, useProfile } from "@/lib/data";
 import { useToast } from "@/components/Toast";
 import { todayStr, uid } from "@/lib/store";
 import { ItemDetail } from "./ItemDetail";
@@ -80,6 +80,7 @@ export default function ClosetPage() {
   const [stainOpen, setStainOpen] = useState(false);
   const [labelOpen, setLabelOpen] = useState(false);
   const [profile] = useProfile();
+  const [outfits] = useOutfits();
   const toast = useToast();
   const today = todayStr();
 
@@ -190,7 +191,16 @@ export default function ClosetPage() {
   function remove() {
     if (editing && editing !== "new") {
       const id = editing.id;
+      const idx = closet.findIndex((i) => i.id === id);
+      const it = closet[idx];
       setCloset((prev) => prev.filter((i) => i.id !== id));
+      // 저장한 코디에 이 옷이 들어 있었으면 같이 알린다 (그 코디엔 빈칸이 생긴다)
+      const used = outfits.filter((o) => o.itemIds.includes(id)).length;
+      if (it)
+        toast(`${it.name} 삭제했어요${used ? ` · 내 코디 ${used}개에서 빠져요` : ""}`, {
+          label: "되돌리기",
+          run: () => setCloset(reinsert(it, Math.max(0, idx))),
+        });
     }
     setEditing(null);
   }

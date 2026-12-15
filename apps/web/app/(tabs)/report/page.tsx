@@ -348,12 +348,13 @@ export default function ReportPage() {
 
         <Card>
           <SectionHead title="한 주 한눈에" />
-          <div className="-mx-1 overflow-x-auto px-1">
-            <table className="w-full min-w-[320px] table-fixed border-separate border-spacing-0 text-[13px]">
+          {/* 360px 폰에서도 일요일 칸까지 보이게 최소 너비를 줄였다. 그래도 넘치면 키보드로도 스크롤 */}
+          <div className="-mx-1 overflow-x-auto px-1" tabIndex={0} role="region" aria-label="한 주 한눈에 표">
+            <table className="w-full min-w-[272px] table-fixed border-separate border-spacing-0 text-[13px]">
               <thead>
                 <tr>
                   <th
-                    className="w-[72px] pb-1 text-left font-normal text-mute"
+                    className="w-[60px] pb-1 text-left font-normal text-mute"
                     scope="col"
                   >
                     <span className="sr-only">항목</span>

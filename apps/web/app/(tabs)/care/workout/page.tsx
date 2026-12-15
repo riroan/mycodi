@@ -31,7 +31,7 @@ import { RunCard } from "@/components/RunCard";
 import { useCloset, useLiftLog, useWorkoutDone, useWorkoutLog, useWorkoutProfile } from "@/lib/data";
 import { LiftSheet } from "@/components/LiftSheet";
 import { FormGuideBox } from "@/components/FormGuide";
-import { RestTimer, type Rest } from "@/components/RestTimer";
+import { RestTimer, useRest, type Rest } from "@/components/RestTimer";
 import { Spark } from "@/components/Spark";
 import { useToast } from "@/components/Toast";
 import { todayStr } from "@/lib/store";
@@ -98,7 +98,7 @@ export default function WorkoutPage() {
   const [lift, setLift] = useState<string | null>(null);
   // 앞으로 할 날 종목은 기록 대신 자세 미리 보기
   const [guide, setGuide] = useState<string | null>(null);
-  const [rest, setRest] = useState<Rest | null>(null);
+  const [rest, setRest] = useRest();
   /** 종목별 기록에서 연 종목 (오늘 날짜로 기록) */
   const [hist, setHist] = useState<string | null>(null);
   const toast = useToast();

@@ -95,7 +95,7 @@ export function sleepStats(log: SleepLog, today: string, days = 7, target = SLEE
   else if (bedSpread > 60) verdict = { tone: "warn", text: `잠드는 시각이 들쭉날쭉해요 (±${bedSpread}분). 같은 시각에 눕는 게 시간보다 중요해요` };
   else if (avg > 9 * 60 + 30) verdict = { tone: "info", text: `평균 ${fmtDuration(avg)}. 오래 자도 피곤하면 수면의 질을 점검해 보세요` };
   else if (avg >= 7 * 60) verdict = { tone: "good", text: `평균 ${fmtDuration(avg)}, 규칙적이에요. 이대로만` };
-  else verdict = { tone: "info", text: `평균 ${fmtDuration(avg)}. 7시간까지 조금만 더` };
+  else verdict = { tone: "info", text: `평균 ${fmtDuration(avg)}. 최소 7시간까지 조금만 더` };
 
   return { nights, count, avg, avgBed: fmtHM(mb), avgWake: fmtHM(mean(wakes)), bedSpread, debt, verdict };
 }

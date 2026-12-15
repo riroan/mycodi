@@ -55,7 +55,13 @@ const ACTIONS: Entry[] = [
   { key: "a-event", label: "중요한 날 준비 (면접·소개팅)", href: "/care/routine", icon: ICONS.cycle, words: "면접 소개팅 데이트 결혼식 하객 촬영 디데이" },
   { key: "a-trip", label: "여행 짐 싸기", href: "/trip", icon: ICONS.plan, words: "출장 캐리어 패킹" },
   { key: "a-report", label: "주간 리포트 공유", href: "/report", icon: ICONS.report, words: "점수" },
-  { key: "a-backup", label: "백업 파일 만들기", href: "/me", icon: ICONS.me, words: "내보내기 복원 설정" },
+  { key: "a-backup", label: "백업·복원 (내 정보)", href: "/me", icon: ICONS.me, words: "백업 내보내기 복원 설정 파일" },
+  { key: "a-health", label: "건강 앱에서 가져오기 (걸음·수면·체중·달리기)", href: "/me", icon: ICONS.me, words: "건강 애플 헬스 아이폰 단축어 걸음 수면 체중 달리기 동기화 가져오기" },
+  { key: "a-profile", label: "키·몸무게·추위·회사 복장", href: "/me", icon: ICONS.me, words: "키 몸무게 체중 추위 더위 복장 프로필 내 정보" },
+  { key: "a-alerts", label: "오늘 화면 알림 켜고 끄기", href: "/me", icon: ICONS.me, words: "알림 설정 끄기 켜기" },
+  { key: "a-tone", label: "퍼스널 컬러 체크", href: "/me", icon: ICONS.me, words: "퍼스널 컬러 톤 웜톤 쿨톤 봄 여름 가을 겨울 체크" },
+  { key: "a-wish", label: "찜한 상품", href: "/shop?tab=wish", icon: ICONS.shop, words: "찜 위시 관심 하트 가격" },
+  { key: "a-budget", label: "이번 달 옷 예산", href: "/shop", icon: ICONS.shop, words: "예산 옷값 지출 이번달 돈" },
 ];
 
 function matches(e: Entry, q: string) {
@@ -122,6 +128,8 @@ export function CommandPalette() {
     if (e.item) window.dispatchEvent(new CustomEvent("mycodi:item", { detail: e.item.id }));
     if (e.href.endsWith("?add=1")) window.dispatchEvent(new Event("mycodi:add-item"));
     if (e.href.endsWith("?wash=1")) window.dispatchEvent(new Event("mycodi:wash"));
+    const tab = e.href.match(/^\/shop\?tab=(\w+)/)?.[1];
+    if (tab) window.dispatchEvent(new CustomEvent("mycodi:shop-tab", { detail: tab }));
     if (e.href.endsWith("?code=1")) window.dispatchEvent(new Event("mycodi:dresscode"));
     if (e.href.endsWith("?label=1")) window.dispatchEvent(new Event("mycodi:label"));
     if (e.href.endsWith("?stain=1")) window.dispatchEvent(new Event("mycodi:stain"));

@@ -1,4 +1,5 @@
 "use client";
+import { mergeValues } from "@mycodi/engine";
 import { get, set } from "idb-keyval";
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 
@@ -72,6 +73,23 @@ const getTimes = () =>
 
 const KEY_OK = /^[A-Za-z0-9_-]{1,64}$/;
 
+/*
+ * 키별로 이 기기 사본이 바탕으로 삼은 서버 시각. 오프라인에서 고친 사이 다른 기기도 같은 키를 고쳤는지
+ * (둘 다 이 시각 뒤에 바뀌었는지) 알아야 한쪽을 통째로 버리지 않고 합칠 수 있다.
+ */
+const BASE = "mycodi~base";
+let baseP: Promise<Record<string, number>> | undefined;
+const getBase = () =>
+  (baseP ??= get<Record<string, number>>(BASE).then(
+    (m) => m ?? {},
+    (): Record<string, number> => ({}),
+  ));
+function setBase(key: string, t: number) {
+  void getBase()
+    .then((b) => ((b[key] = Math.max(b[key] ?? 0, t)), set(BASE, b)))
+    .catch(() => undefined);
+}
+
 /* 서버에 못 올린 키. 화면에 "저장 대기"를 띄우고, 다시 연결되면 syncStore가 올린다 */
 const unsent = new Set<string>();
 const unsentListeners = new Set<() => void>();
@@ -100,7 +118,11 @@ function push(key: string, v: unknown, t: number) {
     body: JSON.stringify({ key, t, v }),
   }).then(
     // 서버가 더 늦은 값을 갖고 있어 안 받은 것(ok:false)은 실패가 아니다
-    (res) => setUnsent(key, !res.ok),
+    async (res) => {
+      setUnsent(key, !res.ok);
+      const j = (await res.json().catch(() => null)) as { ok?: boolean } | null;
+      if (res.ok && j?.ok) setBase(key, t);
+    },
     () => setUnsent(key, true), // 오프라인: 다시 연결되거나 다음 실행 때 syncStore가 올린다
   );
 }
@@ -128,26 +150,43 @@ async function doSync(): Promise<void> {
   }
   const { entries, setMany } = await import("idb-keyval");
   const m = await getTimes();
+  const base = await getBase();
   const local = new Map<string, unknown>();
   for (const [k, v] of await entries()) if (typeof k === "string" && k.startsWith(PREFIX)) local.set(k.slice(PREFIX.length), v);
   const pulled = new Map<string, { t: number; v: unknown }>();
+  const merged: string[] = [];
+  const now = Date.now();
   for (const [k, e] of Object.entries(server)) {
-    if (e.t > (m[k] ?? 0)) {
+    const lt = m[k] ?? 0;
+    const b = base[k];
+    // 이 기기도(오프라인에서) 고쳤고 서버도 그 뒤에 다른 기기가 고쳤다: 둘 다 살려 합친다
+    if (b !== undefined && local.has(k) && lt > b && e.t > b && lt !== e.t) {
+      const v = mergeValues(e.v, local.get(k), lt > e.t ? "local" : "server");
+      pulled.set(k, { t: now, v });
+      m[k] = now;
+      merged.push(k);
+      continue;
+    }
+    if (e.t > lt) {
       pulled.set(k, e);
       m[k] = e.t;
-    }
+      base[k] = e.t;
+    } else if (e.t === lt) base[k] = e.t;
   }
   for (const [k, v] of local) {
+    if (merged.includes(k)) continue;
     const s = server[k];
     const lt = m[k] ?? 0;
     if (!s) push(k, v, (m[k] = lt || 1)); // 이 기기에만 있던 데이터 (처음 연결)
     else if (lt > s.t) push(k, v, lt); // 오프라인일 때 고친 것
   }
+  for (const k of merged) push(k, pulled.get(k)!.v, now);
   if (pulled.size && !(await get(PRESYNC))) await set(PRESYNC, Object.fromEntries(local));
   // 받는 사이 이 기기에서 고친 키(시각이 바뀐 키)는 서버 값으로 덮지 않는다. 고친 값은 이미 올라갔다
   const pulls = [...pulled].filter(([k, e]) => m[k] === e.t).map(([k, e]) => [PREFIX + k, e.v] as [string, unknown]);
   if (pulls.length) await setMany(pulls);
   await set(TIMES, m);
+  await set(BASE, base);
   // 바뀐 키만 다시 읽는다 (전부 비우면 모든 화면이 잠깐 빈 값으로 깜빡인다)
   if (pulls.length) resetStoreCache(pulls.map(([k]) => k.slice(PREFIX.length)));
 }
@@ -251,13 +290,27 @@ export async function exportAll(): Promise<{ app: "mycodi"; version: 1; exported
 }
 
 /** 백업 JSON을 덮어쓴다. 형식이 다르면 예외를 던진다. */
-export async function importAll(json: unknown): Promise<number> {
+/** 자주 쓰는 키가 목록인지 객체인지 (기기에 아직 값이 없을 때 백업 값을 거르는 데 쓴다) */
+const LISTS = new Set(["closet", "outfits", "orders", "events", "goals", "wishProducts", "recentProducts", "skinProducts", "runLog", "bodyPhotos", "restockWatch", "wishlist", "hairlineChecks", "todayAlertsOff"]);
+const OBJECTS = new Set(["profile", "bodyLog", "sleepLog", "stepLog", "fuelLog", "liftLog", "workoutLog", "wearLog", "cycles", "skinLog", "caffeineLog", "missionLog", "hair", "workout"]);
+const kindOf = (v: unknown) => (Array.isArray(v) ? "list" : v !== null && typeof v === "object" ? "object" : typeof v);
+
+/** 백업 JSON을 덮어쓴다. 형식이 다르면 예외를 던진다. 모양이 맞지 않는 항목은 건너뛰고 알려 준다 */
+export async function importAll(json: unknown): Promise<{ restored: number; skipped: string[] }> {
   const b = json as { app?: string; data?: Record<string, unknown> };
-  if (!b || b.app !== "mycodi" || typeof b.data !== "object" || !b.data) throw new Error("mycodi 백업 파일이 아니에요");
-  const { setMany } = await import("idb-keyval");
-  const pairs = Object.entries(b.data)
-    .filter(([k]) => KEY_OK.test(k))
-    .map(([k, v]) => [PREFIX + k, v] as [string, unknown]);
+  if (!b || b.app !== "mycodi" || typeof b.data !== "object" || !b.data || Array.isArray(b.data)) throw new Error("mycodi 백업 파일이 아니에요");
+  const { setMany, getMany } = await import("idb-keyval");
+  const entries = Object.entries(b.data).filter(([k]) => KEY_OK.test(k));
+  const cur = await getMany(entries.map(([k]) => PREFIX + k));
+  const skipped: string[] = [];
+  const pairs: [string, unknown][] = [];
+  entries.forEach(([k, v], i) => {
+    const want = cur[i] !== undefined ? kindOf(cur[i]) : LISTS.has(k) ? "list" : OBJECTS.has(k) ? "object" : undefined;
+    // 지금 값과 모양이 다르면(목록 자리에 객체 등) 덮어쓰지 않는다. 덮으면 서버의 멀쩡한 기록까지 바뀐다
+    if (v === null || v === undefined || (want && kindOf(v) !== want)) skipped.push(k);
+    else pairs.push([PREFIX + k, v]);
+  });
+  if (!pairs.length) throw new Error("복원할 수 있는 항목이 없어요");
   await setMany(pairs);
   // 복원한 값은 지금 고친 것으로 보고 서버에도 올린다
   const t = Date.now();
@@ -265,5 +318,5 @@ export async function importAll(json: unknown): Promise<number> {
   for (const [k, v] of pairs) push(k.slice(PREFIX.length), v, (m[k.slice(PREFIX.length)] = t));
   await set(TIMES, m);
   resetStoreCache();
-  return pairs.length;
+  return { restored: pairs.length, skipped };
 }

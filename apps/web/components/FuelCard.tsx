@@ -110,7 +110,10 @@ export function FuelCard({
         })),
     });
   };
-  const removeProtein = (id: string) =>
+  const removeProtein = (id: string) => {
+    const list = day.protein ?? [];
+    const idx = list.findIndex((p) => p.id === id);
+    const item = list[idx];
     setLog((l) => ({
       ...l,
       [today]: {
@@ -118,6 +121,17 @@ export function FuelCard({
         protein: (l[today]?.protein ?? []).filter((p) => p.id !== id),
       },
     }));
+    if (item)
+      toast(`${item.name} ${item.g}g 뺐어요`, {
+        label: "되돌리기",
+        run: () =>
+          setLog((l) => {
+            const cur = l[today]?.protein ?? [];
+            if (cur.some((p) => p.id === id)) return l;
+            return { ...l, [today]: { ...l[today], protein: [...cur.slice(0, idx), item, ...cur.slice(idx)] } };
+          }),
+      });
+  };
   const setWater = (n: number) =>
     setLog((l) => ({ ...l, [today]: { ...l[today], water: Math.max(0, n) } }));
   const cups = Math.max(tg.water, water);
@@ -147,39 +161,6 @@ export function FuelCard({
             </span>
           </div>
           <Bar value={protein} max={tg.protein} />
-          {(day.protein?.length ?? 0) > 0 && (
-            <ul className="mt-2 flex flex-wrap gap-1.5">
-              {day.protein!.map((p) => (
-                <li key={p.id}>
-                  <button
-                    onClick={() => removeProtein(p.id)}
-                    className="flex min-h-8 items-center gap-1 rounded-full bg-acbg px-2.5 text-[12px] text-ac"
-                    aria-label={`${p.name} ${p.g}g 지우기`}
-                  >
-                    {p.name} {p.g}g{" "}
-                    <span aria-hidden className="opacity-60">
-                      ×
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-          {(kcal > 0 || (left > 0 && protein > 0)) && (
-            <p className="mt-2 text-[12px] text-mute tabular-nums">
-              {kcal > 0 && <>찾아 넣은 음식 약 {kcal.toLocaleString()}kcal</>}
-              {kcal > 0 && left > 0 && protein > 0 && " · "}
-              {left > 0 && protein > 0 &&
-                (fill.length > 0 ? (
-                  <>
-                    남은 {left}g 채우기:{" "}
-                    <span className="text-ink">{fill.map((x) => `${x.name} ${x.n > 1 ? `${x.unit}×${x.n}` : x.unit}`).join(" + ")}</span>
-                  </>
-                ) : (
-                  <>{left}g 더 필요해요. 끼니마다 25~30g씩 나눠 드세요</>
-                ))}
-            </p>
-          )}
           <div className="-mx-1 mt-2.5 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none] lg:flex-wrap lg:overflow-visible">
             {PROTEIN_FOODS.map((f) => (
               <button
@@ -238,6 +219,39 @@ export function FuelCard({
               </form>
             )}
           </div>
+          {(day.protein?.length ?? 0) > 0 && (
+            <ul className="mt-2 flex flex-wrap gap-1.5">
+              {day.protein!.map((p) => (
+                <li key={p.id}>
+                  <button
+                    onClick={() => removeProtein(p.id)}
+                    className="flex min-h-8 items-center gap-1 rounded-full bg-acbg px-2.5 text-[12px] text-ac"
+                    aria-label={`${p.name} ${p.g}g 지우기`}
+                  >
+                    {p.name} {p.g}g{" "}
+                    <span aria-hidden className="opacity-60">
+                      ×
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {(kcal > 0 || (left > 0 && protein > 0)) && (
+            <p className="mt-2 text-[12px] text-mute tabular-nums">
+              {kcal > 0 && <>찾아 넣은 음식 약 {kcal.toLocaleString()}kcal</>}
+              {kcal > 0 && left > 0 && protein > 0 && " · "}
+              {left > 0 && protein > 0 &&
+                (fill.length > 0 ? (
+                  <>
+                    남은 {left}g 채우기:{" "}
+                    <span className="text-ink">{fill.map((x) => `${x.name} ${x.n > 1 ? `${x.unit}×${x.n}` : x.unit}`).join(" + ")}</span>
+                  </>
+                ) : (
+                  <>{left}g 더 필요해요. 끼니마다 25~30g씩 나눠 드세요</>
+                ))}
+            </p>
+          )}
           {q !== null && (
             <div className="mt-2 rounded-2xl border border-line p-2">
               <input

@@ -93,6 +93,7 @@ export function Onboarding() {
           <Option key={o.v} on={p.dressCode === o.v} title={o.label} hint={o.hint} onClick={() => setP({ ...p, dressCode: o.v })} />
         ))}
       </div>
+      <p className="mb-2 mt-6 text-[13px] text-mute">자주 가는 자리 (여러 개)</p>
       <div className="flex flex-wrap gap-2">
         {(Object.keys(TPO_LABEL) as Tpo[]).map((t) => (
           <Chip key={t} on={p.mainTpos.includes(t)} onClick={() => toggleTpo(t)}>
@@ -115,6 +116,7 @@ export function Onboarding() {
           />
         ))}
       </div>
+      <p className="mb-2 mt-6 text-[13px] text-mute">일주일에 운동하는 날</p>
       <Seg value={wp.daysPerWeek} options={[2, 3, 4, 5].map((n) => ({ v: n, label: `${n}일` }))} onChange={(daysPerWeek) => setWp({ ...wp, daysPerWeek })} />
       <div className="mt-6 grid grid-cols-2 gap-2">
         <label className="block">
@@ -130,6 +132,7 @@ export function Onboarding() {
           />
         </label>
         <label className="block">
+          <span className="mb-1 block text-[13px] text-mute">몸무게 (kg, 선택)</span>
           <input
             inputMode="numeric"
             className={inputCls}

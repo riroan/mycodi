@@ -149,6 +149,26 @@ export function Field({
 export const inputCls =
   "h-11 w-full rounded-xl border border-line bg-card px-3 text-ink outline-none focus:border-ac";
 
+/*
+ * 시트를 닫는 탭 바로 뒤의 두 번째 탭(더블 탭)이 시트 아래에 있던 하단 탭 바를 누르지 않게,
+ * 닫히고 잠깐은 탭 바 클릭을 삼킨다.
+ */
+let sheetClosedAt = 0;
+let guardOn = false;
+function installGhostGuard() {
+  if (guardOn || typeof document === "undefined") return;
+  guardOn = true;
+  const swallow = (e: Event) => {
+    // 시트 저장 버튼 바로 아래에 있는 하단 탭 바·사이드바 이동만 막는다 (다른 버튼은 바로 눌려야 한다)
+    const onNav = e.target instanceof Element && !!e.target.closest("nav");
+    if (onNav && openSheets === 0 && Date.now() - sheetClosedAt < 400) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  };
+  document.addEventListener("click", swallow, true);
+}
+
 export function Sheet({
   open,
   onClose,
@@ -192,11 +212,13 @@ export function Sheet({
       }
     };
     window.addEventListener("keydown", onKey);
+    installGhostGuard();
     openSheets++;
     document.body.style.overflow = "hidden";
     return () => {
       window.removeEventListener("keydown", onKey);
       openSheets = Math.max(0, openSheets - 1);
+      sheetClosedAt = Date.now();
       if (!openSheets) document.body.style.overflow = "";
       prev?.focus?.({ preventScroll: true });
     };

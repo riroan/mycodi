@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 export interface Rest {
   /** 끝나는 시각 (ms) */
@@ -7,6 +7,43 @@ export interface Rest {
   total: number;
   /** 어느 종목 다음 휴식인지 */
   name?: string;
+}
+
+/*
+ * 휴식 타이머는 화면을 옮기거나 새로고침해도 이어진다 (세트 사이에 다른 탭을 보는 일이 흔하다).
+ * 끝나는 시각만 있으면 되므로 서버에 올리지 않고 이 탭(sessionStorage)에만 둔다.
+ */
+const KEY = "mycodi~rest";
+let shared: Rest | null | undefined;
+const subs = new Set<() => void>();
+function readRest(): Rest | null {
+  if (shared !== undefined) return shared;
+  try {
+    const r = JSON.parse(sessionStorage.getItem(KEY) ?? "null") as Rest | null;
+    shared = r && typeof r.end === "number" && r.end > Date.now() - 4000 ? r : null;
+  } catch {
+    shared = null;
+  }
+  return shared;
+}
+function writeRest(r: Rest | null) {
+  shared = r;
+  try {
+    if (r) sessionStorage.setItem(KEY, JSON.stringify(r));
+    else sessionStorage.removeItem(KEY);
+  } catch {
+    /* 저장 못 해도 이 화면에선 돈다 */
+  }
+  subs.forEach((f) => f());
+}
+/** 휴식 상태를 여러 화면이 함께 쓴다 */
+export function useRest(): [Rest | null, (r: Rest | null) => void] {
+  const r = useSyncExternalStore(
+    (cb) => (subs.add(cb), () => subs.delete(cb)),
+    readRest,
+    () => null,
+  );
+  return [r, writeRest];
 }
 
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
@@ -55,8 +92,10 @@ export function RestTimer({
       <div className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+140px)] z-30 flex justify-center px-4 lg:bottom-24 lg:left-64">
         <div className="pointer-events-auto flex items-center gap-1 overflow-hidden rounded-full bg-ink py-1 pl-1 pr-1 text-bg shadow-lg">
           <button onClick={onOpen} className="relative flex min-h-10 items-center gap-2 rounded-full px-3 text-[14px]">
-            <span className="font-semibold tabular-nums" aria-live="polite">
-              {over ? "다음 세트!" : `휴식 ${fmt(left)}`}
+            <span className="font-semibold tabular-nums">{over ? "다음 세트!" : `휴식 ${fmt(left)}`}</span>
+            {/* 스크린리더엔 매초 숫자 대신 끝났을 때만 알린다 */}
+            <span className="sr-only" aria-live="polite">
+              {over ? "휴식 끝, 다음 세트" : ""}
             </span>
             {rest.name && !over && <span className="max-w-[120px] truncate opacity-60">{rest.name}</span>}
           </button>
@@ -78,9 +117,10 @@ export function RestTimer({
       <div className="flex items-center gap-2">
         <div className="min-w-0 flex-1">
           <p className={`text-[12px] ${over ? "opacity-80" : "text-mute"}`}>{over ? "휴식 끝" : "세트 사이 휴식"}</p>
-          <p className="text-[26px] font-bold leading-tight tabular-nums" aria-live="polite">
-            {over ? "다음 세트!" : fmt(left)}
-          </p>
+          <p className="text-[26px] font-bold leading-tight tabular-nums">{over ? "다음 세트!" : fmt(left)}</p>
+          <span className="sr-only" aria-live="polite">
+            {over ? "휴식 끝, 다음 세트" : ""}
+          </span>
         </div>
         {!over && (
           <>

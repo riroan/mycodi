@@ -48,10 +48,16 @@ export default function MePage() {
   }
 
   async function restore(f: File) {
+    let json: unknown;
     try {
-      const n = await importAll(JSON.parse(await f.text()));
-      setRestoreMsg(`${n}개 항목을 복원했어요. 새로 고침합니다…`);
-      setTimeout(() => location.reload(), 700);
+      json = JSON.parse(await f.text());
+    } catch {
+      return setRestoreMsg("백업 파일(.json)을 읽지 못했어요. '백업 파일 만들기'로 받은 파일을 골라 주세요.");
+    }
+    try {
+      const r = await importAll(json);
+      setRestoreMsg(`${r.restored}개 항목을 복원했어요${r.skipped.length ? ` (모양이 맞지 않아 ${r.skipped.length}개는 건너뜀)` : ""}. 새로 고침합니다…`);
+      setTimeout(() => location.reload(), r.skipped.length ? 2500 : 700);
     } catch (e) {
       setRestoreMsg(e instanceof Error ? e.message : "복원하지 못했어요");
     }
@@ -83,24 +89,10 @@ export default function MePage() {
         <Card className="space-y-3">
           <div className="grid grid-cols-2 gap-2">
             <Field label="키 (cm)">
-              <input
-                className={inputCls}
-                inputMode="numeric"
-                value={p.height ?? ""}
-                onChange={(e) =>
-                  setP({ ...p, height: Number(e.target.value) || undefined })
-                }
-              />
+              <BodyNum value={p.height} min={100} max={230} onChange={(n) => setP({ ...p, height: n })} />
             </Field>
             <Field label="몸무게 (kg)">
-              <input
-                className={inputCls}
-                inputMode="numeric"
-                value={p.weight ?? ""}
-                onChange={(e) =>
-                  setP({ ...p, weight: Number(e.target.value) || undefined })
-                }
-              />
+              <BodyNum value={p.weight} min={30} max={250} onChange={(n) => setP({ ...p, weight: n })} />
             </Field>
           </div>
           <div>
@@ -229,5 +221,35 @@ function AlertsCard() {
         ))}
       </div>
     </Card>
+  );
+}
+
+/**
+ * 키·몸무게 칸: 입력하는 동안은 글자 그대로 두고(72. 처럼 소수점까지 친 상태 유지),
+ * 맞는 범위의 숫자일 때만 저장한다. 비우면 지운다. 범위를 벗어나면 칸 아래에 알려 준다.
+ */
+function BodyNum({ value, min, max, onChange }: { value?: number; min: number; max: number; onChange: (n: number | undefined) => void }) {
+  const [text, setText] = useState<string | null>(null);
+  const shown = text ?? (value !== undefined ? String(value) : "");
+  const n = Number(shown.replace(",", "."));
+  const bad = shown.trim() !== "" && !(Number.isFinite(n) && n >= min && n <= max);
+  return (
+    <>
+      <input
+        className={`${inputCls} ${bad ? "border-warn" : ""}`}
+        inputMode="decimal"
+        value={shown}
+        aria-invalid={bad}
+        onChange={(e) => {
+          const t = e.target.value.replace(/[^\d.,]/g, "");
+          setText(t);
+          const v = Number(t.replace(",", "."));
+          if (t.trim() === "") onChange(undefined);
+          else if (Number.isFinite(v) && v >= min && v <= max) onChange(Math.round(v * 10) / 10);
+        }}
+        onBlur={() => setText(null)}
+      />
+      {bad && <span className="mt-1 block text-[12px] text-warn">{min}~{max} 사이로 넣어 주세요</span>}
+    </>
   );
 }

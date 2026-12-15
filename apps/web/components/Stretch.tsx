@@ -176,7 +176,7 @@ export function StretchCard({ className = "", hint }: { className?: string; hint
                 <span className="min-w-0 flex-1">
                   <span className="block text-[15px] font-semibold">{r.title}</span>
                   <span className="block text-[12px] text-mute">
-                    {r.when} · {Math.round(routineSeconds(r) / 60)}분 · {r.steps.length}동작
+                    {r.when} · {Math.round(routineSeconds(r) / 60)}분 · {r.steps.length}동작{r.steps.some((s) => s.sides) ? " (양쪽)" : ""}
                   </span>
                 </span>
               </button>

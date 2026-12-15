@@ -393,7 +393,8 @@ export function matchLook(look: Look, closet: Item[]): LookMatch {
     let best: Item | undefined;
     let bestScore = -1;
     for (const it of closet) {
-      if (used.has(it.id)) continue;
+      // 넣어 둔 옷·빨래 바구니 옷으로는 지금 입을 수 있는 룩이 아니다
+      if (used.has(it.id) || it.stored || it.inLaundry) continue;
       const s = pieceScore(piece, it);
       if (s > bestScore) {
         best = it;

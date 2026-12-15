@@ -84,5 +84,11 @@ export function beautyToSkinProduct(p: BeautyProduct, id: string): SkinProduct {
 
 /** 내 제품을 언제 쓰는지: 제품에 적힌 것 → 같은 이름의 올리브영 상품 → 단계 기본 설명 */
 export function whenToUse(p: SkinProduct): string {
-  return p.use ?? BEAUTY.find((b) => `${b.brand} ${b.name}` === p.name)?.use ?? STEP_USE[p.step];
+  const own = p.use ?? BEAUTY.find((b) => `${b.brand} ${b.name}` === p.name)?.use;
+  if (own) return own;
+  // 단계 기본 설명은 아침·저녁 둘 다 쓰는 걸 가정하므로, 한쪽만 쓰는 제품이면 그에 맞춘다
+  const base = STEP_USE[p.step];
+  if (p.am && !p.pm) return `아침에만 · ${base.replace(/^아침·저녁 /, "").replace(/\(아침엔 선크림 전\)/, "(선크림 전)")}`;
+  if (p.pm && !p.am) return `저녁에만 · ${base.replace(/^아침·저녁 /, "").replace(/\(아침엔 선크림 전\)/, "").replace(/^저녁 /, "")}`;
+  return base;
 }

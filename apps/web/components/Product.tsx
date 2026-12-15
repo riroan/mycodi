@@ -119,9 +119,17 @@ export function ProductDetail({ p, mock, onAdded, narrow, onOpenOther }: { p: Pr
   const order = orders.find((o) => o.productId === p.id && !o.closetOn && !o.returnedOn);
   function placeOrder() {
     const o = { id: uid(), productId: p.id, name: p.name, price: p.salePrice ?? p.price, size: chosen, orderedOn: today };
+    // 되돌리면 찜도 원래대로 (주문하며 찜에서 뺐다)
+    const wishedBefore = wish.find((x) => x.id === p.id);
     setOrders((os) => [o, ...os]);
     setWish((w) => w.filter((x) => x.id !== p.id));
-    toast("주문을 기록했어요. 쇼핑 → 주문·배송에서 따라가요", { label: "되돌리기", run: () => setOrders((os) => os.filter((x) => x.id !== o.id)) });
+    toast("주문을 기록했어요. 쇼핑 → 주문·배송에서 따라가요", {
+      label: "되돌리기",
+      run: () => {
+        setOrders((os) => os.filter((x) => x.id !== o.id));
+        if (wishedBefore) setWish((w) => (w.some((x) => x.id === p.id) ? w : [wishedBefore, ...w]));
+      },
+    });
   }
   const owned = closet.some((i) => i.source?.url === p.url && i.name === item?.name);
 
@@ -133,9 +141,16 @@ export function ProductDetail({ p, mock, onAdded, narrow, onOpenOther }: { p: Pr
   function addToCloset() {
     if (!p.catalog) return;
     const it = { ...productToItem(p.catalog, uid(), new Date().toISOString()), source: { price: p.salePrice ?? p.price, mall: p.catalog.shop ?? "musinsa", url: p.url } };
+    const wishedBefore = wish.find((x) => x.id === p.id);
     setCloset((c) => [it, ...c]);
     setWish((w) => w.filter((x) => x.id !== p.id));
-    toast("옷장에 넣었어요", { label: "되돌리기", run: () => setCloset((c) => c.filter((i) => i.id !== it.id)) });
+    toast("옷장에 넣었어요", {
+      label: "되돌리기",
+      run: () => {
+        setCloset((c) => c.filter((i) => i.id !== it.id));
+        if (wishedBefore) setWish((w) => (w.some((x) => x.id === p.id) ? w : [wishedBefore, ...w]));
+      },
+    });
     onAdded?.();
   }
 

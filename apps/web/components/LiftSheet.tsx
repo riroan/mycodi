@@ -61,12 +61,14 @@ function Stepper({
   value,
   step,
   unit,
+  integer,
   onChange,
 }: {
   label: string;
   value: number;
   step: number;
   unit: string;
+  integer?: boolean;
   onChange: (v: number) => void;
 }) {
   // 입력 중엔 글자 그대로 둔다 ("22." 처럼 소수점까지만 친 상태를 지우지 않게)
@@ -82,10 +84,11 @@ function Stepper({
         </button>
         <div className="relative min-w-0 flex-1">
           <input
-            inputMode="decimal"
+            inputMode={integer ? "numeric" : "decimal"}
             value={text ?? (Number.isFinite(value) ? fmtKg(value) : "")}
             onChange={(e) => {
-              const t = e.target.value.replace(",", ".").replace(/[^\d.]/g, "");
+              // 반복·시간 칸은 정수만 (8.5회를 넣으면 9로 저장되던 것)
+              const t = integer ? e.target.value.replace(/\D/g, "") : e.target.value.replace(",", ".").replace(/[^\d.]/g, "");
               setText(t);
               const n = parseFloat(t);
               if (Number.isFinite(n)) onChange(Math.max(0, n));
@@ -203,7 +206,7 @@ export function LiftSheet({
 
       <div className="mt-4 flex flex-col gap-3 sm:flex-row">
         {kind === "weight" && <Stepper label="무게" value={w} step={stepFor(name)} unit="kg" onChange={setW} />}
-        <Stepper label={kind === "time" ? "시간" : "반복"} value={r} step={kind === "time" ? 5 : 1} unit={unit} onChange={(v) => setR(Math.round(v))} />
+        <Stepper label={kind === "time" ? "시간" : "반복"} value={r} step={kind === "time" ? 5 : 1} unit={unit} integer onChange={(v) => setR(Math.round(v))} />
       </div>
       {kind === "weight" && usesBarbell(name) && <Plates total={w} />}
       {kind === "weight" && sets.length === 0 && warmupSets(w, usesBarbell(name)).length > 0 && (
@@ -215,8 +218,8 @@ export function LiftSheet({
           </p>
         </div>
       )}
-      <Button variant="accent" className="mt-3 w-full" onClick={add}>
-        {sets.length + 1}세트 기록
+      <Button variant="accent" className="mt-3 w-full" onClick={add} disabled={r <= 0}>
+        {r <= 0 ? `${kind === "time" ? "시간" : "반복 수"}을 넣어 주세요` : `${sets.length + 1}세트 기록`}
       </Button>
 
       <div className="mt-5">

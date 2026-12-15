@@ -57,11 +57,12 @@ export function HealthImportCard() {
     let imp: HealthImport;
     try {
       const ok = await streamExport(file, (t) => reader.feed(t), setProgress);
-      if (!ok) throw new Error("zip 안에 export.xml 이 없어요");
+      if (!ok) throw new Error("건강 앱 내보내기 파일이 아니거나 깨졌어요. 건강 앱에서 받은 \"내보내기.zip\"을 골라 주세요");
       imp = reader.result();
     } catch (e) {
       setProgress(null);
-      setMsg(e instanceof Error ? e.message : "읽지 못했어요");
+      // 압축 해제기 같은 내부 오류는 영어라 쉬운 말로 바꾼다
+      setMsg(e instanceof Error && /[가-힣]/.test(e.message) ? e.message : "파일을 읽지 못했어요. 건강 앱에서 받은 \"내보내기.zip\"이 맞는지 확인해 주세요");
       return;
     }
     setProgress(null);

@@ -23,7 +23,7 @@ export async function POST(req: Request) {
   const read = await readJsonLimited(req, 64 * 1024);
   if (!read.ok) return read.res;
   const body = read.value as Record<string, unknown> | null;
-  if (!body || typeof body !== "object") return Response.json({ error: "JSON 본문이 필요해요" }, { status: 400 });
+  if (!body || typeof body !== "object" || Array.isArray(body)) return Response.json({ error: "JSON 본문이 필요해요" }, { status: 400 });
 
   // 세 키를 차례로 잠가 읽고-합치고-쓰는 사이에 앱의 쓰기가 끼지 않게
   try {
@@ -42,6 +42,8 @@ export async function POST(req: Request) {
             r.sleep && writeEntry(KEYS.sleep, { t: t(sl), v: r.sleep }),
             r.body && writeEntry(KEYS.body, { t: t(bd), v: r.body }),
           ]);
+          // 아무것도 못 넣었으면 단축어에서 바로 알 수 있게 실패로 돌려준다
+          if (!r.saved.length) return Response.json({ ok: false, error: "저장할 값이 없어요. steps·bed·wake·weight·fat·waist 를 확인해 주세요", date: r.date }, { status: 422 });
           return Response.json({ ok: true, date: r.date, saved: r.saved });
         }),
       ),

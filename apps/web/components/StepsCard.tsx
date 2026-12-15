@@ -22,8 +22,10 @@ export function StepsCard({ className = "" }: { className?: string }) {
   const max = Math.max(STEP_GOAL * 1.25, ...week.days.map((d) => d.steps ?? 0));
 
   function save() {
-    const n = Math.round(Number(draft));
-    if (!Number.isFinite(n) || n < 0 || n > 100000) return toast("0~100,000 사이로 넣어 주세요");
+    // 쉼표(12,345)는 자릿수로 보고, 소수점·마이너스는 잘못 친 것으로 본다 (예전엔 12.5가 125가 됐다)
+    const t = draft.replace(/,/g, "");
+    const n = Number(t);
+    if (!/^\d+$/.test(t) || n > 100000) return toast("0~100,000 사이의 정수로 넣어 주세요");
     setLog((l) => ({ ...l, [today]: n }));
     setDraft("");
   }
@@ -91,12 +93,28 @@ export function StepsCard({ className = "" }: { className?: string }) {
           inputMode="numeric"
           placeholder="오늘 걸음 수"
           value={draft}
-          onChange={(e) => setDraft(e.target.value.replace(/[^0-9]/g, ""))}
+          onChange={(e) => setDraft(e.target.value.replace(/[^0-9.,-]/g, ""))}
           className="min-h-11 min-w-0 flex-1 rounded-xl border border-line bg-card px-3 text-[15px] tabular-nums"
         />
         <button disabled={!draft} className="min-h-11 rounded-xl bg-ink px-4 text-[14px] font-semibold text-bg disabled:opacity-40">
           저장
         </button>
+        {now !== undefined && (
+          <button
+            type="button"
+            onClick={() => {
+              const prev = now;
+              setLog((l) => {
+                const { [today]: _, ...rest } = l;
+                return rest;
+              });
+              toast("오늘 걸음 기록을 지웠어요", { label: "되돌리기", run: () => setLog((l) => ({ ...l, [today]: prev })) });
+            }}
+            className="min-h-11 rounded-xl px-3 text-[13px] text-mute hover:bg-panel"
+          >
+            지우기
+          </button>
+        )}
       </form>
     </Card>
   );

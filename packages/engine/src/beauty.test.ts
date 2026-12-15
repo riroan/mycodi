@@ -30,6 +30,9 @@ describe("beauty catalog", () => {
     const base = { id: "x", step: "toner" as const, actives: [], am: true, pm: true };
     expect(whenToUse({ ...base, name: "아무 토너", use: "직접 적은 설명" })).toBe("직접 적은 설명");
     expect(whenToUse({ ...base, name: "모르는 토너" })).toBe(STEP_USE.toner);
+    const night = whenToUse({ ...base, name: "레티놀 세럼", step: "moisturizer", am: false, pm: true });
+    expect(night.startsWith("저녁에만")).toBe(true);
+    expect(night).not.toContain("아침");
     const b = { ...beautyFor("toner", "oily")[0]!, use: "세안 직후" };
     expect(whenToUse(beautyToSkinProduct(b, "y"))).toBe("세안 직후");
   });

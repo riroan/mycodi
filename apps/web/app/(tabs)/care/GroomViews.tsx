@@ -43,6 +43,7 @@ import { HairlineCard } from "@/components/HairlineCard";
 import { useHair, useProfile, useSkinProducts, useSkinType } from "@/lib/data";
 import { todayStr, uid } from "@/lib/store";
 import { loadForecastOnce } from "@/lib/weather";
+import { reinsert } from "@/lib/undo";
 
 function RoutineList({
   title,
@@ -220,7 +221,14 @@ export function Skin() {
                     <button className="min-h-11 px-2 text-[13px] text-mute" onClick={() => setOpening(p.id)}>
                       {sup ? "개봉일" : "개봉일 넣기"}
                     </button>
-                    <button className="min-h-11 px-2 text-[13px] text-mute" onClick={() => setProducts((ps) => ps.filter((x) => x.id !== p.id))}>
+                    <button
+                      className="min-h-11 px-2 text-[13px] text-mute"
+                      onClick={() => {
+                        const idx = products.findIndex((x) => x.id === p.id);
+                        setProducts((ps) => ps.filter((x) => x.id !== p.id));
+                        toast(`${p.name} 뺐어요`, { label: "되돌리기", run: () => setProducts(reinsert(p, Math.max(0, idx))) });
+                      }}
+                    >
                       빼기
                     </button>
                   </span>

@@ -109,7 +109,7 @@ function BudgetCard({ closet, profile, onOpen, wishIds }: { closet: Item[]; prof
   const [budget, setBudget] = useState(200000);
   const [plan, setPlan] = useState<{ budget: number; picks: BudgetPick[]; spent: number } | null>(null);
   const [busy, setBusy] = useState(false);
-  const [, setWish] = useWishProducts();
+  const [wish, setWish] = useWishProducts();
   const toast = useToast();
 
   function run(b: number) {
@@ -161,8 +161,9 @@ function BudgetCard({ closet, profile, onOpen, wishIds }: { closet: Item[]; prof
               variant="ghost"
               className="bg-bg"
               onClick={() => {
+                const fresh = products.filter((p) => !wish.some((x) => x.id === p.id));
                 setWish((w) => [...products.filter((p) => !w.some((x) => x.id === p.id)), ...w]);
-                toast(`${products.length}개를 찜했어요`);
+                toast(fresh.length ? `${fresh.length}개를 찜했어요` : "이미 모두 찜해 두었어요");
               }}
             >
               모두 찜하기
@@ -383,7 +384,14 @@ function Browse({ onOpen, wishIds, closet, profile }: { onOpen: (p: Product, moc
   );
 }
 
+/** 받침이 있으면 "을", 없으면 "를" */
+const eulReul = (w: string) => {
+  const c = w.charCodeAt(w.length - 1);
+  return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? "을" : "를";
+};
+
 export default function ShopPage() {
+  const toast = useToast();
   const [closet, setCloset, ready] = useCloset();
   const [profile] = useProfile();
   const [wish] = useWishProducts();
@@ -410,7 +418,20 @@ export default function ShopPage() {
       if (window.location.search) history.replaceState(null, "", "/shop");
     };
     window.addEventListener("mycodi:orders", on);
-    return () => window.removeEventListener("mycodi:orders", on);
+    // ⌘K로 같은 쇼핑 화면에서 탭을 바꿀 때
+    const onTab = (e: Event) => {
+      const t = (e as CustomEvent<string>).detail;
+      if (t === "wish" || t === "browse" || t === "pick") {
+        setOpen(null);
+        setTab(t);
+        history.replaceState(null, "", "/shop");
+      }
+    };
+    window.addEventListener("mycodi:shop-tab", onTab);
+    return () => {
+      window.removeEventListener("mycodi:orders", on);
+      window.removeEventListener("mycodi:shop-tab", onTab);
+    };
   }, []);
   const [priceLog] = usePriceLog();
   const today = todayStr();
@@ -442,10 +463,10 @@ export default function ShopPage() {
 
   function markOwned(g: Gap) {
     const e = g.essential;
-    setCloset((prev) => [
-      { id: uid(), name: e.name.replace(/^\S+\s/, ""), category: e.category, sub: e.sub, colors: [e.color], warmth: e.warmth, formality: e.formality, wornDates: [], createdAt: new Date().toISOString() },
-      ...prev,
-    ]);
+    const it = { id: uid(), name: e.name.replace(/^\S+\s/, ""), category: e.category, sub: e.sub, colors: [e.color], warmth: e.warmth, formality: e.formality, wornDates: [], createdAt: new Date().toISOString() };
+    setCloset((prev) => [it, ...prev]);
+    // 카드가 바로 사라지므로 무엇이 어디로 갔는지 알리고 되돌릴 수 있게
+    toast(`${e.name}${eulReul(e.name)} 옷장에 넣었어요`, { label: "되돌리기", run: () => setCloset((c) => c.filter((i) => i.id !== it.id)) });
   }
 
   const openP = (p: Product, mock: boolean) => setOpen({ p, mock });

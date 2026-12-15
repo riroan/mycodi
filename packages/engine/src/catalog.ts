@@ -138,8 +138,29 @@ export function budgetPlan(closet: Item[], profile: Profile, budget: number, max
     const imp = impact(productToItem(p, "plan:" + p.id, ""));
     return { product: p, ...imp, score: (imp.combosAdded + imp.unblocks * 60) / finalPrice(p) };
   };
+  // 상의·하의·신발 중 빠진 종류가 있으면 옷 하나로는 조합이 안 생겨 점수가 모두 0이다.
+  // 그럴 땐 빠진 종류마다 무난한(무채색·캐주얼~스마트) 상품 중 싼 것으로 첫 세트를 먼저 맞춘다
+  const missing = (["top", "bottom", "shoes"] as const).filter((c) => !pool.some((i) => i.category === c && !i.stored));
+  if (missing.length) {
+    const NEUTRAL = new Set(["white", "black", "navy", "grey", "charcoal", "indigo", "beige", "ivory", "denim"]);
+    const starter = missing.map((c) =>
+      CATALOG.filter((p) => p.category === c && p.formality >= 2 && p.formality <= 3 && p.warmth >= 2 && p.warmth <= 3 && NEUTRAL.has(p.colors[0]!)).sort((a, b) => finalPrice(a) - finalPrice(b))[0],
+    );
+    const total = starter.reduce((a, p) => a + (p ? finalPrice(p) : 0), 0);
+    if (starter.every(Boolean) && total <= budget) {
+      const items = starter.map((p) => productToItem(p!, "plan:" + p!.id, ""));
+      const full = [...pool, ...items];
+      starter.forEach((p, i) => {
+        const imp = impactAgainst(full.filter((x) => x !== items[i]), profile)(items[i]!);
+        picks.push({ product: p!, combosAdded: imp.combosAdded, unblocks: imp.unblocks });
+      });
+      pool = full;
+      left -= total;
+      impact = impactAgainst(pool, profile);
+    }
+  }
   // 첫 판은 모두 계산하고, 그 뒤로는 점수 상위 몇 개만 다시 계산한다 (lazy greedy).
-  let cands = CATALOG.filter((p) => finalPrice(p) <= budget && !owned(p))
+  let cands = CATALOG.filter((p) => finalPrice(p) <= left && !owned(p))
     .map(evalP)
     .filter((c) => c.score > 0)
     .sort((a, b) => b.score - a.score);

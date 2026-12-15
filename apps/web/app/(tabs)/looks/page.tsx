@@ -271,6 +271,9 @@ function Builder({
                     className={`shrink-0 rounded-2xl p-0.5 ${sel[c] === i.id ? "ring-2 ring-ac" : ""}`}
                   >
                     <ItemThumb item={i} className="h-20 w-16" />
+                    {/* 사진 없는 옷은 그림이 같아 보이므로 이름과 상태를 같이 */}
+                    <span className={`mt-0.5 block w-16 truncate text-center text-[11px] ${sel[c] === i.id ? "font-semibold text-ink" : "text-mute"}`}>{i.name}</span>
+                    {(i.stored || i.inLaundry) && <span className="block w-16 text-center text-[10px] text-warn">{i.stored ? "보관 중" : "빨래"}</span>}
                     {src === "shop" && i.source?.price && (
                       <span className="mt-0.5 block w-16 text-center text-[11px] text-mute tabular-nums">
                         {i.source.price.toLocaleString()}원
@@ -603,29 +606,22 @@ export default function LooksPage() {
               </p>
             )}
             {renaming ? (
-              <div className="flex gap-2">
-                <input
-                  className={inputCls}
-                  defaultValue={open.title}
-                  autoFocus
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      const t = e.currentTarget.value.trim();
-                      if (t)
-                        setOutfits((os) =>
-                          os.map((o) =>
-                            o.id === open.id ? { ...o, title: t } : o,
-                          ),
-                        );
-                      setOpen({ ...open, title: t || open.title });
-                      setRenaming(false);
-                    }
-                  }}
-                />
-                <Button variant="ghost" onClick={() => setRenaming(false)}>
+              <form
+                className="flex gap-2"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const t = String(new FormData(e.currentTarget).get("title") ?? "").trim();
+                  if (t) setOutfits((os) => os.map((o) => (o.id === open.id ? { ...o, title: t } : o)));
+                  setOpen({ ...open, title: t || open.title });
+                  setRenaming(false);
+                }}
+              >
+                <input name="title" aria-label="코디 이름" className={inputCls} defaultValue={open.title} autoFocus maxLength={40} />
+                <Button type="submit">저장</Button>
+                <Button type="button" variant="ghost" onClick={() => setRenaming(false)}>
                   취소
                 </Button>
-              </div>
+              </form>
             ) : null}
             <ul className="divide-y divide-line">
               {openItems.map((i) => (

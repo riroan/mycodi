@@ -8,18 +8,32 @@ import { todayStr, uid } from "@/lib/store";
 
 const KIND_LABEL: Record<GoalKind, string> = { weight: "몸무게", waist: "허리", lift: "운동 무게" };
 
-function Stepper({ value, step, unit, onChange }: { value: number; step: number; unit: string; onChange: (v: number) => void }) {
-  const r = (v: number) => Math.round(v * 10) / 10;
+function Stepper({ value, step, unit, min, max, onChange }: { value: number; step: number; unit: string; min: number; max: number; onChange: (v: number) => void }) {
+  const r = (v: number) => Math.min(max, Math.max(min, Math.round(v * 10) / 10));
+  // 숫자를 직접 칠 수도 있게 (72→65kg를 ±로 14번 누르지 않게)
+  const [text, setText] = useState<string | null>(null);
   return (
     <div className="flex items-center gap-2">
-      <button onClick={() => onChange(Math.max(step, r(value - step)))} disabled={value - step < step} className="grid size-12 disabled:opacity-40 place-items-center rounded-2xl bg-panel text-[22px]" aria-label="줄이기">
+      <button onClick={() => onChange(r(value - step))} disabled={value - step < min} className="grid size-12 disabled:opacity-40 place-items-center rounded-2xl bg-panel text-[22px]" aria-label="줄이기">
         −
       </button>
-      <p className="flex-1 text-center text-[28px] font-semibold tabular-nums">
-        {fmtKg(value)}
-        <span className="ml-1 text-[15px] font-normal text-mute">{unit}</span>
-      </p>
-      <button onClick={() => onChange(r(value + step))} className="grid size-12 place-items-center rounded-2xl bg-panel text-[22px]" aria-label="늘리기">
+      <label className="flex flex-1 items-baseline justify-center gap-1">
+        <input
+          inputMode="decimal"
+          aria-label={`목표 (${unit})`}
+          className="w-28 bg-transparent text-center text-[28px] font-semibold tabular-nums outline-none focus:underline"
+          value={text ?? fmtKg(value)}
+          onChange={(e) => {
+            const t = e.target.value.replace(",", ".").replace(/[^\d.]/g, "");
+            setText(t);
+            const n = Number(t);
+            if (t && Number.isFinite(n) && n >= min && n <= max) onChange(Math.round(n * 10) / 10);
+          }}
+          onBlur={() => setText(null)}
+        />
+        <span className="text-[15px] text-mute">{unit}</span>
+      </label>
+      <button onClick={() => onChange(r(value + step))} disabled={value + step > max} className="grid size-12 disabled:opacity-40 place-items-center rounded-2xl bg-panel text-[22px]" aria-label="늘리기">
         +
       </button>
     </div>
@@ -131,7 +145,14 @@ export function GoalsCard({ className = "" }: { className?: string }) {
             ))}
           {!(kind === "lift" && !liftNames.length) && (
             <>
-              <Stepper value={target} step={kind === "lift" ? 2.5 : kind === "waist" ? 1 : 0.5} unit={kind === "waist" ? "cm" : "kg"} onChange={setTarget} />
+              <Stepper
+                value={target}
+                step={kind === "lift" ? 2.5 : kind === "waist" ? 1 : 0.5}
+                min={kind === "lift" ? 2.5 : kind === "waist" ? 50 : 35}
+                max={kind === "lift" ? 400 : kind === "waist" ? 150 : 200}
+                unit={kind === "waist" ? "cm" : "kg"}
+                onChange={setTarget}
+              />
               <p className="text-center text-[13px] text-mute">
                 {cur !== undefined ? `지금 ${fmtKg(Math.round(cur * 10) / 10)}${kind === "waist" ? "cm" : "kg"}` : "아직 기록이 없어요. 기록이 생기면 거기서부터 재요"}
               </p>

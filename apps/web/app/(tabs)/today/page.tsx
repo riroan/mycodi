@@ -59,7 +59,7 @@ export default function TodayPage() {
   const [closet, , closetReady] = useCloset();
   const [profile] = useProfile();
   const [manual, setManual] = useManualWeather();
-  const [, setOutfits] = useOutfits();
+  const [outfits, setOutfits] = useOutfits();
   const { log, wear } = useWear();
   const prefs = usePrefs();
   const toast = useToast();
@@ -78,7 +78,14 @@ export default function TodayPage() {
   const [ai, setAi] = useState<{ key: string; picks: AiPick[] } | null>(null);
   const [aiState, setAiState] = useState<"idle" | "loading" | "error" | "off">("idle");
   const [aiMsg, setAiMsg] = useState("");
-  const [editWeather, setEditWeather] = useState(false);
+  const [editWeather, setEditWeatherRaw] = useState(false);
+  // 직접 입력은 '이 날씨로 보기'를 눌러야 반영한다 (닫기는 취소)
+  const [wDraft, setWDraft] = useState<typeof manual | null>(null);
+  const setEditWeather = (open: boolean) => {
+    setWDraft(null);
+    setEditWeatherRaw(open);
+  };
+  const w = wDraft ?? manual;
   const today = todayStr();
 
   useEffect(() => {
@@ -100,7 +107,9 @@ export default function TodayPage() {
 
   const weather: Weather | undefined = manual.enabled ? { tMin: manual.tMin, tMax: manual.tMax, rainProb: manual.rainProb } : fx?.today;
 
-  const plan = useMemo(() => (weather && closetReady ? planToday(closet, { weather, tpo, today, prefs }, profile) : null), [weather, closet, closetReady, tpo, today, profile, prefs]);
+  // 오늘 입었다고 기록한 것 때문에 오늘 추천이 다시 섞이지 않게, 오늘 착용은 빼고 계산한다
+  const planCloset = useMemo(() => closet.map((i) => (i.wornDates.includes(today) ? { ...i, wornDates: i.wornDates.filter((d) => d !== today) } : i)), [closet, today]);
+  const plan = useMemo(() => (weather && closetReady ? planToday(planCloset, { weather, tpo, today, prefs }, profile) : null), [weather, planCloset, closetReady, tpo, today, profile, prefs]);
   const fixes = useMemo(() => (plan && plan.picks.length === 0 && weather ? unblockFor(closet, { weather, tpo, today }, profile).map(catalogToProduct) : []), [plan, closet, weather, tpo, today, profile]);
   const [product, setProduct] = useState<Product | null>(null);
   const planKey = plan ? `${tpo}:${weather?.tMin}:${weather?.tMax}:${plan.candidates.map((c) => c.top.id + c.bottom.id).join()}` : "";
@@ -156,7 +165,11 @@ export default function TodayPage() {
     }
   }
 
+  // 누른 뒤 화면이 바뀌는 사이 두 번째 탭이 다른 카드를 누르지 않게 잠깐 막는다
+  const lastWear = useRef(0);
   function wearPick(ids: string[], title: string) {
+    if (Date.now() - lastWear.current < 700) return;
+    lastWear.current = Date.now();
     const prev = log[today];
     if (prev && sameSet(prev.itemIds, ids)) {
       wear(today, null);
@@ -168,6 +181,7 @@ export default function TodayPage() {
   }
 
   function savePick(ids: string[], title: string) {
+    if (outfits.some((o) => sameSet(o.itemIds, ids))) return toast("이미 내 코디에 있어요");
     setOutfits((os) => [{ id: uid(), title: title === RANK[0] || RANK.includes(title) ? `${TPO_LABEL[tpo]} ${today.slice(5).replace("-", "/")}` : title, itemIds: ids, createdAt: new Date().toISOString() }, ...os]);
     toast("내 코디에 저장했어요");
   }
@@ -282,6 +296,7 @@ export default function TodayPage() {
         <Card className="mb-5 flex items-center gap-4">
           <OutfitBoard pieces={yItems.map(itemToPiece)} className="w-20 shrink-0 sm:w-24" />
           <div className="min-w-0 flex-1">
+            <p className="text-[13px] text-mute">어제 입은 코디</p>
             <p className="truncate text-[15px] font-semibold">{log[yesterday]?.title || yItems.map((i) => i.name).join(" · ")}</p>
             <RateOutfit date={yesterday} className="mt-2" onRate={() => setKeepY(true)} />
           </div>
@@ -452,13 +467,13 @@ export default function TodayPage() {
       <Sheet open={editWeather} onClose={() => setEditWeather(false)} title="날씨 직접 입력">
         <div className="grid grid-cols-3 gap-2">
           <Field label="최저 °C">
-            <NumInput value={manual.tMin} signed min={-40} max={50} onChange={(n) => setManual({ ...manual, tMin: n })} label="최저 기온" />
+            <NumInput value={w.tMin} signed min={-40} max={50} onChange={(n) => setWDraft({ ...w, tMin: n })} label="최저 기온" />
           </Field>
           <Field label="최고 °C">
-            <NumInput value={manual.tMax} signed min={-40} max={50} onChange={(n) => setManual({ ...manual, tMax: n })} label="최고 기온" />
+            <NumInput value={w.tMax} signed min={-40} max={50} onChange={(n) => setWDraft({ ...w, tMax: n })} label="최고 기온" />
           </Field>
           <Field label="강수 %">
-            <NumInput value={manual.rainProb} min={0} max={100} onChange={(n) => setManual({ ...manual, rainProb: n })} label="강수 확률" />
+            <NumInput value={w.rainProb} min={0} max={100} onChange={(n) => setWDraft({ ...w, rainProb: n })} label="강수 확률" />
           </Field>
         </div>
         <div className="mt-4 flex gap-2">
@@ -466,9 +481,9 @@ export default function TodayPage() {
             className="flex-1"
             onClick={() => {
               // 최저·최고를 거꾸로 넣었으면 바로잡는다
-              const lo = Math.min(manual.tMin, manual.tMax);
-              const hi = Math.max(manual.tMin, manual.tMax);
-              setManual({ ...manual, tMin: lo, tMax: hi, enabled: true });
+              const lo = Math.min(w.tMin, w.tMax);
+              const hi = Math.max(w.tMin, w.tMax);
+              setManual({ ...w, tMin: lo, tMax: hi, enabled: true });
               setEditWeather(false);
             }}
           >

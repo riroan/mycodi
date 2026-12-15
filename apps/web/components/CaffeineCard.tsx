@@ -39,7 +39,13 @@ export function CaffeineCard({ bed, className = "" }: { bed: string; className?:
     toast(`${at} ${d.label} ${d.mg}mg 기록했어요`, { label: "되돌리기", run: () => setLog((l) => ({ ...l, [today]: drop(l[today] ?? []) })) });
   }
   function remove(i: number) {
+    const e = entries[i];
     setLog((l) => ({ ...l, [today]: (l[today] ?? []).filter((_, j) => j !== i) }));
+    if (e)
+      toast(`${e.t} ${DRINKS.find((d) => d.key === e.key)?.label ?? "음료"} 지웠어요`, {
+        label: "되돌리기",
+        run: () => setLog((l) => ({ ...l, [today]: [...(l[today] ?? []), e].sort((a, b) => a.t.localeCompare(b.t)) })),
+      });
   }
 
   // 그래프: 06시부터 잠든 뒤 1시간까지

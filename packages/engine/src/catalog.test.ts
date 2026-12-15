@@ -47,6 +47,14 @@ describe("catalog", () => {
     expect(new Set(picks.map((x) => x.product.sub)).size).toBe(picks.length);
     console.log("budgetPlan", Math.round(ms), "ms", picks.map((x) => `${x.product.name} ${finalPrice(x.product)} +${x.combosAdded}`));
   });
+  it("an empty closet gets a starter top, bottom and shoes", () => {
+    const { picks, spent } = budgetPlan([], DEFAULT_PROFILE, 200000);
+    const cats = picks.map((x) => x.product.category);
+    expect(cats).toEqual(expect.arrayContaining(["top", "bottom", "shoes"]));
+    expect(spent).toBeLessThanOrEqual(200000);
+    expect(picks.some((x) => x.combosAdded > 0)).toBe(true);
+    expect(budgetPlan([], DEFAULT_PROFILE, 10000).picks).toEqual([]);
+  });
   it("finds products similar to a closet item", () => {
     for (const item of sampleCloset()) {
       const r = searchCatalog(similarQuery(item), { category: item.category });
