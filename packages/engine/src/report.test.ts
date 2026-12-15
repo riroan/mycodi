@@ -51,6 +51,20 @@ describe("weeklyReport", () => {
     expect(r.highlights).toContain("스트레칭 3번");
   });
 
+  it("달리기는 운동한 날로 세고 거리를 모은다", () => {
+    const run = (date: string, km: number) => ({ start: `${date}T07:00:00+09:00`, date, min: km * 6, km });
+    const r = weeklyReport(
+      { wear: {}, skin: {}, workoutDone: { "2026-12-08": "상체" }, workoutTarget: 3, lifts: {}, body: {}, closet: [], runs: [run("2026-12-07", 5), run("2026-12-08", 3.2), run("2026-12-12", 10), run("2026-11-30", 7)] },
+      "2026-12-07",
+      "2026-12-10",
+    );
+    expect(r.runs).toEqual({ n: 2, km: 8.2, min: 49 });
+    expect(r.workout.done).toBe(2);
+    expect(r.days[0]!.workout).toBe("달리기");
+    expect(r.days[1]!.workout).toBe("상체");
+    expect(r.highlights).toContain("달리기 2번 · 8.2km");
+  });
+
   it("빈 기록", () => {
     const r = weeklyReport({ wear: {}, skin: {}, workoutDone: {}, workoutTarget: 3, lifts: {}, body: {}, closet: [] }, "2026-12-07", "2026-12-10");
     expect(r.score).toBe(0);

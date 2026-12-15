@@ -27,6 +27,7 @@ import {
   useFuelLog,
   useStretchLog,
   useStepLog,
+  useRunLog,
   useGoals,
   useProfile,
   useWearLog,
@@ -148,6 +149,7 @@ export default function ReportPage() {
   const [fuel] = useFuelLog();
   const [stretch] = useStretchLog();
   const [steps] = useStepLog();
+  const [runs] = useRunLog();
   const [goals] = useGoals();
   const [me] = useProfile();
   const toast = useToast();
@@ -170,6 +172,7 @@ export default function ReportPage() {
         .protein,
       goals,
       steps,
+      runs,
     }),
     [
       wear,
@@ -187,6 +190,7 @@ export default function ReportPage() {
       me.weight,
       goals,
       steps,
+      runs,
     ],
   );
   const r = useMemo(
@@ -465,6 +469,15 @@ export default function ReportPage() {
                 </li>
               ))}
             </ul>
+          )}
+          {r.runs.n > 0 && (
+            <div className="mt-3 flex items-baseline justify-between gap-2 border-t border-line pt-3">
+              <span className="text-[13px] text-mute">달리기 · {r.runs.n}번</span>
+              <span className="text-[15px] font-semibold tabular-nums">
+                {r.runs.km}km
+                <span className="ml-1 text-[12px] font-normal text-mute">{r.runs.min}분</span>
+              </span>
+            </div>
           )}
         </Card>
 
