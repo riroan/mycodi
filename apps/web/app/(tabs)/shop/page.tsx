@@ -20,6 +20,8 @@ type Tab = "pick" | "browse" | "wish";
 
 const search = (q: string, cat?: Category) => searchProducts(q, cat);
 
+const CAT_KO: Record<string, string> = { outer: "아우터", top: "상의", bottom: "하의", shoes: "신발" };
+
 function GapCard({ gap, rank, onOwned, onOpen, wishIds }: { gap: Gap; rank: number; onOwned: () => void; onOpen: (p: Product, mock: boolean) => void; wishIds: Set<string> }) {
   const e = gap.essential;
   const [res, setRes] = useState<SearchResult | null>(null);
@@ -49,7 +51,11 @@ function GapCard({ gap, rank, onOwned, onOpen, wishIds }: { gap: Gap; rank: numb
       </div>
       <h2 className="mt-3 text-[18px] font-bold">{e.name}</h2>
       <p className="mt-0.5 text-[14px]">
-        {gap.unblocks > 0 ? (
+        {gap.starter ? (
+          <>
+            옷장에 <b className="text-ac">{CAT_KO[e.category]}</b>{e.category === "shoes" ? "이" : "가"} 없어요 · 가장 무난한 첫 {CAT_KO[e.category]}
+          </>
+        ) : gap.unblocks > 0 ? (
           <>
             지금은 코디가 안 나오는 날씨·자리 <b className="text-ac">{gap.unblocks}곳</b>을 해결
           </>
@@ -479,7 +485,7 @@ export default function ShopPage() {
           <h2 className="mb-1 text-[18px] font-bold">빠진 기본템</h2>
           {!ready ? null : gaps.length === 0 ? (
             <Card>
-              <p>지금 옷장은 기본템이 잘 갖춰져 있어요. 둘러보기에서 취향대로 골라 보세요.</p>
+              <p>{closet.length ? "지금 옷장은 기본템이 잘 갖춰져 있어요. 둘러보기에서 취향대로 골라 보세요." : "옷장에 옷을 넣으면 무엇이 빠졌는지 알려 드려요."}</p>
             </Card>
           ) : (
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:gap-5 xl:grid-cols-3">

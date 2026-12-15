@@ -379,7 +379,7 @@ export default function HistoryPage() {
         </Card>
       </div>
 
-      <SectionTitle>옷값 결산</SectionTitle>
+      {spend && <SectionTitle>옷값 결산</SectionTitle>}
       {spend ? (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-6">
           <Card>
@@ -443,7 +443,7 @@ export default function HistoryPage() {
           </ul>
         </>
       ) : (
-        <Empty title="모든 옷을 골고루 입고 있어요" />
+        <Empty title={closet.length ? "모든 옷을 골고루 입고 있어요" : "옷장이 비어 있어요"} />
       )}
 
       <Sheet

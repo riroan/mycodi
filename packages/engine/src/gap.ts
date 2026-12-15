@@ -46,7 +46,17 @@ export interface Gap {
   combosAdded: number;
   /** 지금 조합이 하나도 안 나오는 상황 중 이것으로 해결되는 수 */
   unblocks: number;
+  /** 옷장에 이 종류가 아예 없어 하나만 더해선 조합이 안 생길 때: 먼저 갖출 첫 옷 */
+  starter?: boolean;
 }
+
+/** 종류별로 가장 무난한 첫 옷 (옷장이 거의 비었을 때) */
+const STARTERS: Record<Category, string[]> = {
+  top: ["tee-white", "oxford-white"],
+  bottom: ["jeans-indigo", "chino-beige"],
+  shoes: ["sneakers-white"],
+  outer: ["cardigan-navy", "coat-charcoal"],
+};
 
 const SCENARIOS = [30, 24, 19, 14, 10, 6, 0];
 const GOOD = 0.7;
@@ -96,7 +106,17 @@ export function findGaps(closet: Item[], profile: Profile, limit = 6): Gap[] {
     if (combosAdded > 0 || unblocks > 0) gaps.push({ essential: e, combosAdded, unblocks });
   }
   gaps.sort((a, b) => b.unblocks - a.unblocks || b.combosAdded - a.combosAdded);
-  return gaps.slice(0, limit);
+  // 상의·하의·신발 중 하나라도 없으면 옷 하나로는 조합이 안 생겨 목록이 비므로, 빠진 종류의 첫 옷을 앞에 둔다
+  const missing = (["top", "bottom", "shoes"] as Category[]).filter((c) => !closet.some((i) => i.category === c && !i.stored));
+  const starters = missing
+    // 종류마다 첫째 후보부터 (티셔츠·데님·스니커즈 → 셔츠·치노)
+    .flatMap((c) => STARTERS[c].map((k, i) => ({ k, i })))
+    .sort((a, b) => a.i - b.i)
+    .map((x) => x.k)
+    .map((k) => ESSENTIALS.find((e) => e.key === k)!)
+    .filter((e) => !owned(closet, e) && !gaps.some((g) => g.essential.key === e.key))
+    .map((essential): Gap => ({ essential, combosAdded: 0, unblocks: 0, starter: true }));
+  return [...starters, ...gaps].slice(0, limit);
 }
 
 /** 옷 하나를 더했을 때 늘어나는 좋은 조합 수와, 새로 코디가 가능해지는 날씨·자리 수. */

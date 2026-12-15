@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_PROFILE, impactOf, rankOutfits, type Item, type Tpo } from "./index";
+import { DEFAULT_PROFILE, findGaps, impactOf, rankOutfits, type Item, type Tpo } from "./index";
 import { sampleCloset } from "../test/fixtures";
 
 // 예전 방식: 옷장 전체를 다시 세어 비교한다
@@ -24,5 +24,12 @@ describe("impactOf counts only combos with the new item", () => {
         unblocks: after.filter((n, i) => n > 0 && before[i] === 0).length,
       });
     }
+  });
+
+  it("empty closet suggests a first top, bottom and shoes instead of nothing", () => {
+    const g = findGaps([], DEFAULT_PROFILE, 6);
+    expect(g.length).toBeGreaterThan(0);
+    expect(g.every((x) => x.starter)).toBe(true);
+    expect(new Set(g.map((x) => x.essential.category))).toEqual(new Set(["top", "bottom", "shoes"]));
   });
 });

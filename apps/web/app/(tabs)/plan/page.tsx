@@ -25,6 +25,8 @@ function defaultTpo(date: string, mainTpos: Tpo[]): Tpo {
 export default function PlanPage() {
   const today = todayStr();
   const [closet, , closetReady] = useCloset();
+  // 상의·하의·신발 중 하나라도 없으면 어떤 날도 코디가 안 나온다: 날마다 빈 칸 대신 한 번만 안내
+  const noBasics = closetReady && (["top", "bottom", "shoes"] as const).some((c) => !closet.some((i) => i.category === c && !i.stored));
   const [profile] = useProfile();
   const [, setOutfits] = useOutfits();
   const { log, wear } = useWear();
@@ -134,7 +136,23 @@ fc?.mock && <p className="text-[14px] font-semibold text-warn">예보를 못 불
             <span className="text-[13px] font-semibold text-ac">보기 →</span>
           </button>
         )}
-        <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:gap-5 xl:grid-cols-3">
+        {noBasics && (
+          <Empty
+            title="옷장을 채우면 매일 코디를 짜 드려요"
+            body="상의·하의·신발이 하나씩만 있어도 날씨와 일정에 맞춰 골라요."
+            action={
+              <div className="flex justify-center gap-2">
+                <Link href="/closet?add=1" className="inline-flex min-h-11 items-center rounded-full bg-ink px-4 text-[14px] font-semibold text-bg">
+                  옷 등록하기
+                </Link>
+                <Link href="/shop" className="inline-flex min-h-11 items-center rounded-full bg-panel px-4 text-[14px] font-semibold">
+                  빠진 기본템
+                </Link>
+              </div>
+            }
+          />
+        )}
+        <ul className={`grid grid-cols-1 gap-3 md:grid-cols-2 lg:gap-5 xl:grid-cols-3 ${noBasics ? "mt-4" : ""}`}>
           {plan.map((d, idx) => {
             const dt = new Date(d.date + "T00:00:00");
             const items = d.pick ? outfitItems(d.pick) : [];
@@ -237,6 +255,9 @@ fc?.mock && <p className="text-[14px] font-semibold text-warn">예보를 못 불
                       </div>
                     </>
                   ) : (
+                    noBasics ? (
+                      <p className="text-[13px] text-mute">옷장을 채우면 여기에 코디가 떠요</p>
+                    ) : (
                     <div className="flex flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-line px-4 py-10 text-center">
                       <p className="text-[14px] font-semibold">이 날씨·자리에 맞는 조합이 없어요</p>
                       {fixes.get(d.date) ? (
@@ -249,6 +270,7 @@ fc?.mock && <p className="text-[14px] font-semibold text-warn">예보를 못 불
                         </Link>
                       )}
                     </div>
+                    )
                   )}
                 </Card>
               </li>
