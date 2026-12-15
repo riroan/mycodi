@@ -50,6 +50,10 @@ spec:
             - name: OPENAI_API_KEY
               valueFrom:
                 secretKeyRef: { name: mycodi-env, key: OPENAI_API_KEY, optional: true }
+            # 단축어로 건강 기록 보낼 때 받는 토큰 (/api/health). 없으면 토큰 없이 받는다 (Tailscale 안)
+            - name: MYCODI_HEALTH_TOKEN
+              valueFrom:
+                secretKeyRef: { name: mycodi-env, key: MYCODI_HEALTH_TOKEN, optional: true }
           readinessProbe:
             httpGet:
               path: /healthz

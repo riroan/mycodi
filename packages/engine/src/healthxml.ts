@@ -181,3 +181,61 @@ export function mergeHealth(
   const stepsN = Object.keys(imp.steps).filter((d) => cur.steps[d] !== imp.steps[d]).length;
   return { steps, sleep, body, runs, added: { steps: stepsN, sleep: sleepN, body: bodyN, runs: newRuns.length } };
 }
+
+/** 단축어가 보내는 하루치 건강 값 (숫자가 글자로 와도 된다) */
+export interface HealthDayInput {
+  date?: unknown;
+  steps?: unknown;
+  bed?: unknown;
+  wake?: unknown;
+  weight?: unknown;
+  fat?: unknown;
+  waist?: unknown;
+}
+
+const numOf = (x: unknown): number | undefined => {
+  if (typeof x === "string" && !/\d/.test(x)) return undefined;
+  const n = typeof x === "number" ? x : typeof x === "string" ? Number(x.replace(/[,\s]/g, "").replace(/[^\d.+-]+$/, "")) : NaN;
+  return Number.isFinite(n) ? n : undefined;
+};
+const hmOf = (x: unknown): string | undefined => {
+  const m = typeof x === "string" ? x.match(/(\d{1,2}):(\d{2})/) : null;
+  return m && Number(m[1]) < 24 ? `${m[1]!.padStart(2, "0")}:${m[2]}` : undefined;
+};
+
+/**
+ * 하루치 값을 기록에 합친다. 없는 값은 건드리지 않고, 수면은 기분(feel)을 남긴다.
+ * 잘못된 값은 건너뛰고 무엇을 넣었는지 돌려준다.
+ */
+export function applyHealthDay(
+  cur: { steps: StepLog; sleep: SleepLog; body: BodyLog },
+  input: HealthDayInput,
+  today: string,
+): { date: string; steps?: StepLog; sleep?: SleepLog; body?: BodyLog; saved: string[] } {
+  const date = typeof input.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(input.date.slice(0, 10)) ? input.date.slice(0, 10) : today;
+  const saved: string[] = [];
+  const out: { date: string; steps?: StepLog; sleep?: SleepLog; body?: BodyLog; saved: string[] } = { date, saved };
+  const steps = numOf(input.steps);
+  if (steps !== undefined && steps >= 0 && steps < 200000) {
+    out.steps = { ...cur.steps, [date]: Math.round(steps) };
+    saved.push("steps");
+  }
+  const bed = hmOf(input.bed);
+  const wake = hmOf(input.wake);
+  if (bed && wake) {
+    out.sleep = { ...cur.sleep, [date]: { ...cur.sleep[date], bed, wake } };
+    saved.push("sleep");
+  }
+  const e = { ...cur.body[date] };
+  const w = numOf(input.weight);
+  if (w !== undefined && w > 20 && w < 300) e.weight = round1(w);
+  const f = numOf(input.fat);
+  if (f !== undefined && f > 0 && f < 70) e.fat = round1(f <= 1 ? f * 100 : f);
+  const wa = numOf(input.waist);
+  if (wa !== undefined && wa > 40 && wa < 200) e.waist = round1(wa);
+  if (JSON.stringify(e) !== JSON.stringify(cur.body[date] ?? {})) {
+    out.body = { ...cur.body, [date]: e };
+    saved.push("body");
+  }
+  return out;
+}

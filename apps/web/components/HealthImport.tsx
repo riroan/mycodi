@@ -116,6 +116,39 @@ export function HealthImportCard() {
           {msg}
         </p>
       )}
+      <ShortcutHelp />
     </Card>
+  );
+}
+
+/** 아이폰 단축어 자동화로 매일 보내는 법 */
+function ShortcutHelp() {
+  const toast = useToast();
+  const [url, setUrl] = useState("");
+  return (
+    <details className="mt-3 rounded-2xl bg-panel p-3 text-[13px]" onToggle={() => setUrl(`${location.origin}/api/health`)}>
+      <summary className="cursor-pointer font-semibold">매일 자동으로: 단축어로 보내기</summary>
+      <ol className="mt-2 list-decimal space-y-1.5 pl-4">
+        <li>단축어 → 자동화 → 새로운 자동화 → 특정 시간(예: 매일 23:30) → 즉시 실행</li>
+        <li>
+          동작 추가: <b>건강 샘플 찾기</b>로 오늘 걸음(합계), 어젯밤 수면(잠든·깬 시각, HH:mm), 최근 체중·체지방
+        </li>
+        <li>
+          <b>URL 콘텐츠 가져오기</b> · 방법 POST · 요청 본문 JSON
+          <code className="mt-1 block rounded-lg bg-card px-2 py-1.5 text-[12px]">{"{ steps, bed, wake, weight, fat }"}</code>
+        </li>
+      </ol>
+      <div className="mt-2 flex items-center gap-2">
+        <code className="min-w-0 flex-1 truncate rounded-lg bg-card px-2 py-1.5 text-[12px]">{url || "/api/health"}</code>
+        <button
+          type="button"
+          className="min-h-9 shrink-0 rounded-full px-3 text-[13px] font-semibold text-ac hover:bg-card"
+          onClick={() => void navigator.clipboard?.writeText(url).then(() => toast("주소를 복사했어요"), () => toast("복사하지 못했어요"))}
+        >
+          주소 복사
+        </button>
+      </div>
+      <p className="mt-2 text-mute">빠진 값은 건너뛰고, 손으로 남긴 수면 기분은 그대로 둬요. 앱은 다음에 열 때 받아 와요.</p>
+    </details>
   );
 }

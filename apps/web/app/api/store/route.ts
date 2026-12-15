@@ -1,5 +1,4 @@
-import { mkdir, readFile, readdir, rename, writeFile } from "node:fs/promises";
-import path from "node:path";
+import { KEY, STORE_OFF, listKeys, readEntry, writeEntry, type Entry } from "@/lib/userdata-server";
 
 /**
  * 내 데이터(옷장·코디·기록·프로필…) 저장소. 키마다 /data/userdata/<key>.json 에 {t: 고친 시각(ms), v: 값}.
@@ -8,43 +7,24 @@ import path from "node:path";
  */
 export const dynamic = "force-dynamic";
 
-const DIR = path.join(process.env.MYCODI_DATA_DIR ?? "/data", "userdata");
-const OFF = process.env.MYCODI_STORE === "off";
-const KEY = /^[A-Za-z0-9_-]{1,64}$/;
-type Entry = { t: number; v: unknown };
-
-async function read(key: string): Promise<Entry | undefined> {
-  try {
-    return JSON.parse(await readFile(path.join(DIR, `${key}.json`), "utf8")) as Entry;
-  } catch {
-    return undefined;
-  }
-}
-
 export async function GET() {
-  if (OFF) return Response.json({ off: true });
-  const names = await readdir(DIR).catch(() => [] as string[]);
+  if (STORE_OFF) return Response.json({ off: true });
   const entries: Record<string, Entry> = {};
-  for (const n of names) {
-    const key = n.replace(/\.json$/, "");
-    if (!n.endsWith(".json") || !KEY.test(key)) continue;
-    const e = await read(key);
+  for (const key of await listKeys()) {
+    const e = await readEntry(key);
     if (e) entries[key] = e;
   }
   return Response.json({ entries }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function PUT(req: Request) {
-  if (OFF) return Response.json({ ok: true });
+  if (STORE_OFF) return Response.json({ ok: true });
   const b = (await req.json().catch(() => null)) as { key?: unknown; t?: unknown; v?: unknown } | null;
   if (!b || typeof b.key !== "string" || !KEY.test(b.key) || typeof b.t !== "number" || !Number.isFinite(b.t) || b.v === undefined)
     return Response.json({ error: "요청 형식 오류" }, { status: 400 });
-  const cur = await read(b.key);
+  const cur = await readEntry(b.key);
   // 다른 기기가 더 늦게 고친 값이면 덮어쓰지 않는다
   if (cur && cur.t > b.t) return Response.json({ ok: false, t: cur.t });
-  await mkdir(DIR, { recursive: true });
-  const file = path.join(DIR, `${b.key}.json`);
-  await writeFile(`${file}.tmp`, JSON.stringify({ t: b.t, v: b.v }));
-  await rename(`${file}.tmp`, file);
+  await writeEntry(b.key, { t: b.t, v: b.v });
   return Response.json({ ok: true });
 }

@@ -167,6 +167,18 @@ POD=$(kubectl -n mycodi get pod -l app=mycodi -o name | head -1)
 for f in looks beauty catalog; do kubectl -n mycodi cp ~/mycodi-data/$f.json ${POD#pod/}:/data/$f.json; done
 ```
 
+### 아이폰 건강 앱 연동
+
+웹앱은 건강 앱(HealthKit)을 직접 못 읽어서 두 가지 길을 둡니다.
+
+- **한 번에 가져오기**: 건강 앱 → 프로필 → 모든 건강 데이터 내보내기 → 내 정보의 "건강 앱에서 가져오기"에서 zip 선택. 브라우저에서 읽어 최근 1년 걸음·수면·체중·체지방·허리둘레·달리기를 합칩니다.
+- **매일 자동**: 단축어 자동화(매일 23:30 등)가 `POST /api/health`로 하루치를 보냅니다. 본문 JSON `{ "date"?: "YYYY-MM-DD", "steps", "bed": "23:40", "wake": "07:05", "weight", "fat", "waist" }`(모두 선택, 숫자는 글자여도 됨, date 없으면 서울 기준 오늘). 서버의 `stepLog`·`sleepLog`·`bodyLog`에 합치고 앱은 다음 실행 때 받아 갑니다. `MYCODI_HEALTH_TOKEN`을 정하면 `Authorization: Bearer <토큰>` 헤더가 맞아야 받습니다.
+
+```bash
+curl -X POST https://<주소>/api/health -H 'Content-Type: application/json' \
+  -d '{"steps":8123,"bed":"23:40","wake":"07:05","weight":72.3}'
+```
+
 ### 쿠버네티스 최초 설치
 
 매니페스트는 `deploy/k8s/` 에 있습니다. 사용자 데이터는 휴대폰(IndexedDB)에만 있고, 서버는 앱 데이터 JSON만 PVC에 둡니다. 환경 변수는 모두 선택입니다.

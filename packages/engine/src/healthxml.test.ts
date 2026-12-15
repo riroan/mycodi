@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HealthXmlReader, mergeHealth } from "./healthxml";
+import { HealthXmlReader, applyHealthDay, mergeHealth } from "./healthxml";
 
 const XML = `<?xml version="1.0" encoding="UTF-8"?>
 <HealthData locale="ko_KR">
@@ -72,5 +72,23 @@ describe("mergeHealth", () => {
     expect(m.body["2026-12-14"]).toEqual({ weight: 72.3, fat: 18.3, waist: 80 });
     expect(m.runs.length).toBe(1);
     expect(m.added).toEqual({ steps: 1, sleep: 0, body: 1, runs: 0 });
+  });
+});
+
+describe("applyHealthDay", () => {
+  const cur = { steps: { "2026-12-14": 10 }, sleep: { "2026-12-15": { bed: "01:00", wake: "08:00", feel: 2 as const } }, body: { "2026-12-15": { waist: 81 } } };
+  it("merges a day from Shortcuts, accepting numbers as text", () => {
+    const r = applyHealthDay(cur, { date: "2026-12-15", steps: "8,123", bed: "23:40", wake: "7:05", weight: "72.34 kg", fat: 0.181 }, "2026-12-16");
+    expect(r.date).toBe("2026-12-15");
+    expect(r.steps).toEqual({ "2026-12-14": 10, "2026-12-15": 8123 });
+    expect(r.sleep!["2026-12-15"]).toEqual({ bed: "23:40", wake: "07:05", feel: 2 });
+    expect(r.body!["2026-12-15"]).toEqual({ waist: 81, weight: 72.3, fat: 18.1 });
+    expect(r.saved).toEqual(["steps", "sleep", "body"]);
+  });
+  it("skips missing or bad values and defaults to today", () => {
+    const r = applyHealthDay(cur, { steps: "", weight: "abc", bed: "23:00" }, "2026-12-16");
+    expect(r.date).toBe("2026-12-16");
+    expect(r.saved).toEqual([]);
+    expect(r.steps ?? r.sleep ?? r.body).toBeUndefined();
   });
 });
