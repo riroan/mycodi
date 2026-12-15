@@ -70,7 +70,10 @@ const getTimes = () =>
     (): Record<string, number> => ({}),
   ));
 
+const KEY_OK = /^[A-Za-z0-9_-]{1,64}$/;
+
 function push(key: string, v: unknown, t: number) {
+  if (!KEY_OK.test(key)) return; // 서버가 받지 않는 키 (기기에만 둔다)
   void fetch("/api/store", {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
@@ -79,7 +82,12 @@ function push(key: string, v: unknown, t: number) {
 }
 
 /** 서버와 맞춘다: 서버가 더 최근이면 가져오고, 이 기기에만 있거나 이 기기가 더 최근이면 올린다. */
-export async function syncStore(): Promise<void> {
+let syncing: Promise<void> | undefined;
+export function syncStore(): Promise<void> {
+  return (syncing ??= doSync().finally(() => (syncing = undefined)));
+}
+
+async function doSync(): Promise<void> {
   let server: Record<string, { t: number; v: unknown }>;
   try {
     const res = await fetch("/api/store", { cache: "no-store", signal: AbortSignal.timeout(5000) });
@@ -93,10 +101,10 @@ export async function syncStore(): Promise<void> {
   const m = await getTimes();
   const local = new Map<string, unknown>();
   for (const [k, v] of await entries()) if (typeof k === "string" && k.startsWith(PREFIX)) local.set(k.slice(PREFIX.length), v);
-  const pulls: [string, unknown][] = [];
+  const pulled = new Map<string, { t: number; v: unknown }>();
   for (const [k, e] of Object.entries(server)) {
     if (e.t > (m[k] ?? 0)) {
-      pulls.push([PREFIX + k, e.v]);
+      pulled.set(k, e);
       m[k] = e.t;
     }
   }
@@ -106,7 +114,9 @@ export async function syncStore(): Promise<void> {
     if (!s) push(k, v, (m[k] = lt || 1)); // 이 기기에만 있던 데이터 (처음 연결)
     else if (lt > s.t) push(k, v, lt); // 오프라인일 때 고친 것
   }
-  if (pulls.length && !(await get(PRESYNC))) await set(PRESYNC, Object.fromEntries(local));
+  if (pulled.size && !(await get(PRESYNC))) await set(PRESYNC, Object.fromEntries(local));
+  // 받는 사이 이 기기에서 고친 키(시각이 바뀐 키)는 서버 값으로 덮지 않는다. 고친 값은 이미 올라갔다
+  const pulls = [...pulled].filter(([k, e]) => m[k] === e.t).map(([k, e]) => [PREFIX + k, e.v] as [string, unknown]);
   if (pulls.length) await setMany(pulls);
   await set(TIMES, m);
   if (pulls.length) resetStoreCache();
@@ -207,12 +217,14 @@ export async function importAll(json: unknown): Promise<number> {
   const b = json as { app?: string; data?: Record<string, unknown> };
   if (!b || b.app !== "mycodi" || typeof b.data !== "object" || !b.data) throw new Error("mycodi 백업 파일이 아니에요");
   const { setMany } = await import("idb-keyval");
-  const pairs = Object.entries(b.data).map(([k, v]) => [PREFIX + k, v] as [string, unknown]);
+  const pairs = Object.entries(b.data)
+    .filter(([k]) => KEY_OK.test(k))
+    .map(([k, v]) => [PREFIX + k, v] as [string, unknown]);
   await setMany(pairs);
   // 복원한 값은 지금 고친 것으로 보고 서버에도 올린다
   const t = Date.now();
   const m = await getTimes();
-  for (const [k, v] of Object.entries(b.data)) push(k, v, (m[k] = t));
+  for (const [k, v] of pairs) push(k.slice(PREFIX.length), v, (m[k.slice(PREFIX.length)] = t));
   await set(TIMES, m);
   resetStoreCache();
   return pairs.length;

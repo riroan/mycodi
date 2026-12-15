@@ -27,6 +27,8 @@ function when(s: string | undefined): { ms: number; date: string; hm: string; is
 
 const SLEEP_ASLEEP = /SleepAnalysisAsleep/;
 
+const nextDay = (d: string) => new Date(Date.parse(d + "T00:00:00Z") + 86400000).toISOString().slice(0, 10);
+
 interface OpenWorkout {
   run: Partial<Run> & { start: string; date: string };
   km?: number;
@@ -108,11 +110,13 @@ export class HealthXmlReader {
       const s = when(a.startDate);
       const e = when(a.endDate);
       if (!s || !e || e.date < this.since) return;
-      // 낮잠(오후에 깬 것)은 뺀다
-      const wakeH = Number(e.hm.slice(0, 2));
-      if (wakeH >= 14) return;
-      const n = this.nights.get(e.date);
-      if (!n) this.nights.set(e.date, { from: s.ms, to: e.ms, bed: s.hm, wake: e.hm });
+      // 밤잠은 깬 날로 묶는다. 저녁(18시~)에 끝난 조각은 그날 밤에 잠든 앞부분이라 다음 날 아침 몫,
+      // 오후(14~18시)에 끝난 조각은 낮잠이라 뺀다
+      const endH = Number(e.hm.slice(0, 2));
+      if (endH >= 14 && endH < 18) return;
+      const night = endH >= 18 ? nextDay(e.date) : e.date;
+      const n = this.nights.get(night);
+      if (!n) this.nights.set(night, { from: s.ms, to: e.ms, bed: s.hm, wake: e.hm });
       else {
         if (s.ms < n.from) Object.assign(n, { from: s.ms, bed: s.hm });
         if (e.ms > n.to) Object.assign(n, { to: e.ms, wake: e.hm });

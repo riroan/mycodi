@@ -8,15 +8,20 @@ const DIR = process.env.MYCODI_DATA_DIR ?? "/data";
 const FILES = { looks: "looks.json", beauty: "beauty.json", catalog: "catalog.json" } as const;
 
 let cache: { key: string; data: AppData } | undefined;
+/** 파일별로 마지막으로 제대로 읽은 값. 복사 도중처럼 반쯤 쓴 파일을 만나면 이걸 쓴다 */
+const lastGood = new Map<string, { mtime: number; value: unknown }>();
 
 async function readJson(file: string): Promise<{ mtime: number; value: unknown }> {
   const p = path.join(/*turbopackIgnore: true*/ DIR, file);
   try {
     const [s, text] = await Promise.all([stat(/*turbopackIgnore: true*/ p), readFile(/*turbopackIgnore: true*/ p, "utf8")]);
-    return { mtime: s.mtimeMs, value: JSON.parse(text) };
+    const r = { mtime: s.mtimeMs, value: JSON.parse(text) as unknown };
+    lastGood.set(file, r);
+    return r;
   } catch (e) {
-    if ((e as NodeJS.ErrnoException).code !== "ENOENT") console.error(`[appdata] ${p} 읽기 실패`, e);
-    return { mtime: 0, value: [] };
+    if ((e as NodeJS.ErrnoException).code === "ENOENT") return { mtime: 0, value: [] };
+    console.error(`[appdata] ${p} 읽기 실패`, e);
+    return lastGood.get(file) ?? { mtime: 0, value: [] };
   }
 }
 

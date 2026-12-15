@@ -25,4 +25,13 @@ describe("caffeine", () => {
     expect(late.clearAt).not.toBeNull();
     expect(caffeineReport([], "23:00").total).toBe(0);
   });
+
+  it("verdict and clearAt agree just under the 50mg line", () => {
+    // 18시 99.2mg → 5시간 뒤 23시엔 49.6mg (반올림하면 50)
+    const e = [{ t: "18:00", key: "a", mg: 99.2 }];
+    const r = caffeineReport(e, "23:00");
+    expect(r.verdict).toBe("good");
+    expect(r.atBed).toBeLessThan(50);
+    expect(r.clearAt).toBeNull();
+  });
 });

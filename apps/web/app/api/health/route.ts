@@ -1,5 +1,5 @@
 import { applyHealthDay, type BodyLog, type SleepLog, type StepLog } from "@mycodi/engine";
-import { STORE_OFF, readEntry, writeEntry } from "@/lib/userdata-server";
+import { STORE_OFF, readEntry, withKey, writeEntry } from "@/lib/userdata-server";
 
 /**
  * 아이폰 단축어가 하루치 건강 값을 보내는 곳. 매일 밤 자동화로 부르면 걸음·수면·몸 기록이 쌓인다.
@@ -20,17 +20,30 @@ export async function POST(req: Request) {
   const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
   if (!body || typeof body !== "object") return Response.json({ error: "JSON 본문이 필요해요" }, { status: 400 });
 
-  const [st, sl, bd] = await Promise.all([readEntry(KEYS.steps), readEntry(KEYS.sleep), readEntry(KEYS.body)]);
-  const obj = <T,>(e: { v: unknown } | undefined) => (e && e.v && typeof e.v === "object" && !Array.isArray(e.v) ? (e.v as T) : ({} as T));
-  const r = applyHealthDay({ steps: obj<StepLog>(st), sleep: obj<SleepLog>(sl), body: obj<BodyLog>(bd) }, body, seoulToday());
+  // 세 키를 차례로 잠가 읽고-합치고-쓰는 사이에 앱의 쓰기가 끼지 않게
+  try {
+    return await withKey(KEYS.steps, () =>
+      withKey(KEYS.sleep, () =>
+        withKey(KEYS.body, async () => {
+          const [st, sl, bd] = await Promise.all([readEntry(KEYS.steps), readEntry(KEYS.sleep), readEntry(KEYS.body)]);
+          const obj = <T,>(e: { v: unknown } | undefined) => (e && e.v && typeof e.v === "object" && !Array.isArray(e.v) ? (e.v as T) : ({} as T));
+          const r = applyHealthDay({ steps: obj<StepLog>(st), sleep: obj<SleepLog>(sl), body: obj<BodyLog>(bd) }, body, seoulToday());
 
-  // 기기에서 고친 시각보다 늦게 찍어야 다음 동기화 때 서버 값이 이긴다
-  const now = Date.now();
-  const t = (e: { t: number } | undefined) => Math.max(now, (e?.t ?? 0) + 1);
-  await Promise.all([
-    r.steps && writeEntry(KEYS.steps, { t: t(st), v: r.steps }),
-    r.sleep && writeEntry(KEYS.sleep, { t: t(sl), v: r.sleep }),
-    r.body && writeEntry(KEYS.body, { t: t(bd), v: r.body }),
-  ]);
-  return Response.json({ ok: true, date: r.date, saved: r.saved });
+          // 기기에서 고친 시각보다 늦게 찍어야 다음 동기화 때 서버 값이 이긴다
+          const now = Date.now();
+          const t = (e: { t: number } | undefined) => Math.max(now, (e?.t ?? 0) + 1);
+          await Promise.all([
+            r.steps && writeEntry(KEYS.steps, { t: t(st), v: r.steps }),
+            r.sleep && writeEntry(KEYS.sleep, { t: t(sl), v: r.sleep }),
+            r.body && writeEntry(KEYS.body, { t: t(bd), v: r.body }),
+          ]);
+          return Response.json({ ok: true, date: r.date, saved: r.saved });
+        }),
+      ),
+    );
+  } catch (e) {
+    // 저장된 파일을 못 읽으면 빈 기록으로 덮어쓰지 않고 멈춘다
+    console.error("[health] 저장소 읽기 실패", e);
+    return Response.json({ error: "저장된 기록을 읽지 못했어요" }, { status: 500 });
+  }
 }

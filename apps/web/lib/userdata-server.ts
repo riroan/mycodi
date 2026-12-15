@@ -10,12 +10,27 @@ export type Entry = { t: number; v: unknown };
 
 const fileOf = (key: string) => path.join(/*turbopackIgnore: true*/ USERDATA_DIR, `${key}.json`);
 
+/** 없으면 undefined. 파일은 있는데 못 읽으면 예외 (빈 값으로 여겨 덮어쓰지 않게) */
 export async function readEntry(key: string): Promise<Entry | undefined> {
+  let text: string;
   try {
-    return JSON.parse(await readFile(/*turbopackIgnore: true*/ fileOf(key), "utf8")) as Entry;
-  } catch {
-    return undefined;
+    text = await readFile(/*turbopackIgnore: true*/ fileOf(key), "utf8");
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === "ENOENT") return undefined;
+    throw e;
   }
+  return JSON.parse(text) as Entry;
+}
+
+/** 같은 키를 고치는 요청은 한 줄로 세운다 (읽고-비교하고-쓰는 사이에 다른 쓰기가 끼지 않게) */
+const queues = new Map<string, Promise<unknown>>();
+export function withKey<T>(key: string, fn: () => Promise<T>): Promise<T> {
+  const prev = queues.get(key) ?? Promise.resolve();
+  const next = prev.then(fn, fn);
+  const tail = next.catch(() => undefined);
+  queues.set(key, tail);
+  void tail.then(() => queues.get(key) === tail && queues.delete(key));
+  return next;
 }
 
 export async function listKeys(): Promise<string[]> {
@@ -27,6 +42,7 @@ export async function listKeys(): Promise<string[]> {
 export async function writeEntry(key: string, e: Entry): Promise<void> {
   await mkdir(/*turbopackIgnore: true*/ USERDATA_DIR, { recursive: true });
   const file = fileOf(key);
-  await writeFile(/*turbopackIgnore: true*/ `${file}.tmp`, JSON.stringify(e));
-  await rename(/*turbopackIgnore: true*/ `${file}.tmp`, file);
+  const tmp = `${file}.${process.pid}.${Math.random().toString(36).slice(2)}.tmp`;
+  await writeFile(/*turbopackIgnore: true*/ tmp, JSON.stringify(e));
+  await rename(/*turbopackIgnore: true*/ tmp, file);
 }

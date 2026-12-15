@@ -52,7 +52,7 @@ export function fuelTargets(weight: number | undefined, goal: Goal) {
 
 export const proteinOf = (d?: FuelDay) => (d?.protein ?? []).reduce((a, p) => a + p.g, 0);
 
-/** 최근 n일 목표 달성 현황 (오늘 제외한 지난 날만 평균에 반영) */
+/** 최근 n일 목표 달성 현황. 기록·달성 횟수엔 오늘도 넣고, 평균은 아직 끝나지 않은 오늘을 빼고 낸다 */
 export function fuelStats(log: FuelLog, today: string, targets: { protein: number; water: number }, days = 7) {
   const list = Array.from({ length: days }, (_, i) => {
     const date = addDays(today, i - days + 1);
@@ -62,6 +62,7 @@ export function fuelStats(log: FuelLog, today: string, targets: { protein: numbe
   const logged = list.filter((x) => x.logged);
   const proteinHit = logged.filter((x) => x.protein >= targets.protein).length;
   const waterHit = logged.filter((x) => x.water >= targets.water).length;
-  const avgProtein = logged.length ? Math.round(logged.reduce((a, x) => a + x.protein, 0) / logged.length) : 0;
+  const past = logged.filter((x) => x.date < today);
+  const avgProtein = past.length ? Math.round(past.reduce((a, x) => a + x.protein, 0) / past.length) : 0;
   return { days: list, logged: logged.length, proteinHit, waterHit, avgProtein };
 }

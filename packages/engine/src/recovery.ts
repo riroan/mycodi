@@ -78,7 +78,12 @@ export function recoveryAdvice(r: MuscleRecovery[]): string {
   if (!trained.length) return "세트를 기록하면 부위별로 언제 다시 해도 되는지 알려 드려요.";
   const sore = r.filter((x) => x.status === "sore" && x.muscle !== "core").map((x) => MUSCLE_LABEL[x.muscle]);
   const ready = r.filter((x) => x.status === "ready" && x.muscle !== "core").map((x) => MUSCLE_LABEL[x.muscle]);
-  if (!sore.length) return `모든 부위가 회복됐어요. ${ready.length ? ready.slice(0, 3).join("·") + " 무엇이든 좋아요." : ""}`.trim();
+  const almost = r.filter((x) => x.status === "almost" && x.muscle !== "core").map((x) => MUSCLE_LABEL[x.muscle]);
+  if (!sore.length && !almost.length) return `모든 부위가 회복됐어요. ${ready.length ? ready.slice(0, 3).join("·") + " 무엇이든 좋아요." : ""}`.trim();
+  if (!sore.length) {
+    const a = almost.join("·");
+    return ready.length ? `${a}${eunNeun(a)} 거의 회복됐으니 가볍게, ${ready.slice(0, 3).join("·")} 위주가 좋아요.` : `${a}${eunNeun(a)} 거의 회복됐어요. 오늘은 가볍게 해 주세요.`;
+  }
   const s = sore.join("·");
   if (!ready.length) return `${s}${eunNeun(s)} 쉬는 중이에요. 오늘은 가벼운 유산소나 스트레칭을 권해요.`;
   return `${s}${eunNeun(s)} 쉬게 두고, 오늘은 ${ready.join("·")} 위주가 좋아요.`;

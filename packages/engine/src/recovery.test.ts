@@ -36,6 +36,12 @@ describe("recovery", () => {
     expect(eunNeun("가슴·어깨")).toBe("는");
   });
 
+  it("almost-recovered muscles are not called fully recovered", () => {
+    const r = recovery({ "2026-12-13": { 스쿼트: [{ w: 80, r: 5 }] } }, "2026-12-15");
+    expect(recoveryAdvice(r)).toBe("하체는 거의 회복됐으니 가볍게, 가슴·등·어깨 위주가 좋아요.");
+    expect(recoveryAdvice(recovery({ "2026-12-10": { 스쿼트: [{ w: 80, r: 5 }] } }, "2026-12-15"))).toContain("모든 부위가 회복됐어요");
+  });
+
   it("empty log", () => {
     expect(recoveryAdvice(recovery({}, "2026-12-10"))).toContain("세트를 기록하면");
   });

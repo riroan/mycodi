@@ -83,11 +83,13 @@ export type CaffeineVerdict = "good" | "meh" | "bad";
 
 export function caffeineReport(entries: CaffeineEntry[], bed: string, halfLife = HALF_LIFE) {
   const total = entries.reduce((s, e) => s + e.mg, 0);
-  const atBed = Math.round(caffeineAt(entries, bedMin(bed), halfLife));
-  const verdict: CaffeineVerdict = atBed < SLEEP_SAFE_MG ? "good" : atBed < 100 ? "meh" : "bad";
+  // 판정은 반올림 전 값으로 (49.6mg이 50으로 보여 '얕아질 수 있어요'가 되지 않게)
+  const raw = caffeineAt(entries, bedMin(bed), halfLife);
+  const verdict: CaffeineVerdict = raw < SLEEP_SAFE_MG ? "good" : raw < 100 ? "meh" : "bad";
+  const atBed = verdict === "good" ? Math.min(Math.round(raw), SLEEP_SAFE_MG - 1) : Math.round(raw);
   // 잠자리에 남은 양이 50mg 이하로 떨어지는 시각
   let clearAt: number | null = null;
-  if (atBed >= SLEEP_SAFE_MG) {
+  if (raw >= SLEEP_SAFE_MG) {
     for (let at = bedMin(bed); at < bedMin(bed) + 1440; at += 10) {
       if (caffeineAt(entries, at, halfLife) < SLEEP_SAFE_MG) {
         clearAt = at;

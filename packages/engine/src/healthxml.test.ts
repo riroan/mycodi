@@ -92,3 +92,16 @@ describe("applyHealthDay", () => {
     expect(r.steps ?? r.sleep ?? r.body).toBeUndefined();
   });
 });
+
+describe("sleep nights split before midnight", () => {
+  it("keeps the part of the night that ended before midnight", () => {
+    const seg = (a: string, b: string) => ` <Record type="HKCategoryTypeIdentifierSleepAnalysis" sourceName="Watch" startDate="${a} +0900" endDate="${b} +0900" value="HKCategoryValueSleepAnalysisAsleepCore"/>\n`;
+    const xml =
+      seg("2026-12-13 22:40:00", "2026-12-13 23:30:00") +
+      seg("2026-12-13 23:30:00", "2026-12-13 23:55:00") +
+      seg("2026-12-13 23:55:00", "2026-12-14 03:00:00") +
+      seg("2026-12-14 03:00:00", "2026-12-14 06:50:00") +
+      seg("2026-12-14 15:00:00", "2026-12-14 15:40:00");
+    expect(read(xml).sleep).toEqual({ "2026-12-14": { bed: "22:40", wake: "06:50" } });
+  });
+});

@@ -19,6 +19,16 @@ export default function TabsLayout({ children }: { children: React.ReactNode }) 
     // 내 데이터는 서버에서 가져온다. 늦으면(2초) 기기 사본으로 먼저 열고, 도착하면 바뀐다
     const sync = Promise.race([syncStore(), new Promise((r) => setTimeout(r, 2000))]);
     void Promise.all([loadClientData(), sync]).finally(() => setMounted(true));
+    // 홈 화면 앱은 백그라운드에서 돌아올 때 다시 켜지지 않는다. 그사이 서버에 들어온 값(단축어 건강 기록,
+    // 다른 기기에서 고친 것)을 받아야 이 기기의 옛 사본으로 덮어쓰지 않는다
+    let last = Date.now();
+    const onShow = () => {
+      if (document.visibilityState !== "visible" || Date.now() - last < 30_000) return;
+      last = Date.now();
+      void syncStore();
+    };
+    document.addEventListener("visibilitychange", onShow);
+    return () => document.removeEventListener("visibilitychange", onShow);
   }, []);
   return (
     <ToastProvider>

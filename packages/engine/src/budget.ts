@@ -1,6 +1,17 @@
 import type { Item } from "./types";
 import type { Order } from "./orders";
 
+/**
+ * 저장된 시각(ISO, UTC)을 기기 시간대의 날짜로. 이미 날짜(YYYY-MM-DD)면 그대로.
+ * toISOString().slice(0,10)은 UTC 날짜라 한국 오전 9시 전에 등록한 옷이 전날로 잡힌다.
+ */
+export function localDay(iso: string): string {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso;
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso.slice(0, 10);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
 export interface MonthSpend {
   /** YYYY-MM */
   month: string;
@@ -18,7 +29,8 @@ export function monthSpend(closet: Item[], orders: Order[], today: string): Mont
   const lines: MonthSpend["lines"] = [];
   for (const i of closet) {
     const price = i.source?.price;
-    if (price && price > 0 && i.createdAt.slice(0, 7) === month) lines.push({ name: i.name, price, date: i.createdAt.slice(0, 10), kind: "closet" });
+    const day = localDay(i.createdAt);
+    if (price && price > 0 && day.slice(0, 7) === month) lines.push({ name: i.name, price, date: day, kind: "closet" });
   }
   for (const o of orders) {
     if (o.returnedOn || o.closetOn || !o.price || o.orderedOn.slice(0, 7) !== month) continue;

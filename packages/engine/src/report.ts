@@ -1,3 +1,4 @@
+import { localDay } from "./budget";
 import type { BodyLog } from "./body";
 import { DEFAULT_CYCLES, type CycleLog } from "./cycles";
 import { sleepMinutes, type SleepLog } from "./sleep";
@@ -141,7 +142,10 @@ export function weeklyReport(input: ReportInput, start: string, today: string): 
   const body = { avg: a, prevAvg: pa, change: a !== undefined && pa !== undefined ? Math.round((a - pa) * 10) / 10 : undefined, entries: wk.length };
 
   // 소비 (이번 주에 옷장에 넣은 옷 중 가격을 아는 것)
-  const bought = input.closet.filter((i) => i.createdAt.slice(0, 10) >= start && i.createdAt.slice(0, 10) <= end && (i.source?.price ?? 0) > 0);
+  const bought = input.closet.filter((i) => {
+    const day = localDay(i.createdAt);
+    return day >= start && day <= end && (i.source?.price ?? 0) > 0;
+  });
   const spend = { total: bought.reduce((s, i) => s + i.source!.price!, 0), items: bought };
 
   // 관리 주기
