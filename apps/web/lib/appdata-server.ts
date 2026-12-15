@@ -10,9 +10,9 @@ const FILES = { looks: "looks.json", beauty: "beauty.json", catalog: "catalog.js
 let cache: { key: string; data: AppData } | undefined;
 
 async function readJson(file: string): Promise<{ mtime: number; value: unknown }> {
-  const p = path.join(DIR, file);
+  const p = path.join(/*turbopackIgnore: true*/ DIR, file);
   try {
-    const [s, text] = await Promise.all([stat(p), readFile(p, "utf8")]);
+    const [s, text] = await Promise.all([stat(/*turbopackIgnore: true*/ p), readFile(/*turbopackIgnore: true*/ p, "utf8")]);
     return { mtime: s.mtimeMs, value: JSON.parse(text) };
   } catch (e) {
     if ((e as NodeJS.ErrnoException).code !== "ENOENT") console.error(`[appdata] ${p} 읽기 실패`, e);
