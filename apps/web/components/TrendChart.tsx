@@ -58,7 +58,7 @@ export function TrendChart({ points, unit, label, height = 200 }: { points: Body
 
   return (
     <figure>
-      <figcaption className="mb-2 flex items-center gap-4 text-[12px] text-mute">
+      <figcaption className="mb-2 flex items-center gap-4 text-[0.75rem] text-mute">
         <span className="flex items-center gap-1.5">
           <span className="inline-block h-0.5 w-4 rounded-full bg-[var(--chart)]" aria-hidden />
           7일 평균
@@ -83,16 +83,16 @@ export function TrendChart({ points, unit, label, height = 200 }: { points: Body
             {geo.ticks.map((tk) => (
               <g key={tk}>
                 <line x1={pad.l} x2={w - pad.r} y1={geo.y(tk)} y2={geo.y(tk)} stroke="currentColor" strokeOpacity=".08" />
-                <text x={pad.l - 8} y={geo.y(tk)} dy="0.32em" textAnchor="end" className="fill-mute text-[11px] tabular-nums">
+                <text x={pad.l - 8} y={geo.y(tk)} dy="0.32em" textAnchor="end" className="fill-mute text-[0.6875rem] tabular-nums">
                   {tk}
                 </text>
               </g>
             ))}
-            <text x={pad.l} y={height - 6} className="fill-mute text-[11px]">
+            <text x={pad.l} y={height - 6} className="fill-mute text-[0.6875rem]">
               {md(points[0]!.date)}
             </text>
             {points.length > 1 && (
-              <text x={w - pad.r} y={height - 6} textAnchor="end" className="fill-mute text-[11px]">
+              <text x={w - pad.r} y={height - 6} textAnchor="end" className="fill-mute text-[0.6875rem]">
                 {md(points.at(-1)!.date)}
               </text>
             )}
@@ -119,7 +119,7 @@ export function TrendChart({ points, unit, label, height = 200 }: { points: Body
         )}
         {h && geo && (
           <div
-            className="pointer-events-none absolute top-0 z-10 rounded-xl bg-ink px-2.5 py-1.5 text-[12px] text-bg shadow-lg"
+            className="pointer-events-none absolute top-0 z-10 rounded-xl bg-ink px-2.5 py-1.5 text-[0.75rem] text-bg shadow-lg"
             style={{ left: Math.min(Math.max(geo.x(h.date) - 60, 0), w - 120), width: 120 }}
           >
             <p className="font-semibold">{md(h.date)}</p>

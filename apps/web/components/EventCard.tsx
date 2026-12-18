@@ -97,10 +97,10 @@ export function EventCard({ className = "" }: { className?: string }) {
   return (
     <Card className={className}>
       <div className="mb-3 flex items-baseline justify-between gap-2">
-        <h2 className="text-[17px] font-bold">중요한 날 준비</h2>
+        <h2 className="text-[1.0625rem] font-bold">중요한 날 준비</h2>
         <button
           onClick={() => setAdding(true)}
-          className="text-[13px] font-semibold text-ac"
+          className="text-[0.8125rem] font-semibold text-ac"
         >
           + 일정
         </button>
@@ -110,7 +110,7 @@ export function EventCard({ className = "" }: { className?: string }) {
           onClick={() => setAdding(true)}
           className="block w-full rounded-2xl bg-panel px-3.5 py-3 text-left"
         >
-          <span className="block text-[15px] font-semibold">
+          <span className="block text-[0.9375rem] font-semibold">
             면접·소개팅이 잡혔나요?
           </span>
         </button>
@@ -127,20 +127,20 @@ export function EventCard({ className = "" }: { className?: string }) {
                   aria-expanded={open}
                   className="flex w-full items-center gap-3 px-3.5 py-3 text-left"
                 >
-                  <span className="text-[22px]" aria-hidden>
+                  <span className="text-[1.375rem]" aria-hidden>
                     {info.icon}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[15px] font-semibold">
+                    <span className="block truncate text-[0.9375rem] font-semibold">
                       {eventName(p.event)}
                     </span>
-                    <span className="block text-[12px] text-mute">
+                    <span className="block text-[0.75rem] text-mute">
                       {md(p.event.date)} · {TPO_LABEL[info.tpo]} 코디 · 준비{" "}
                       {p.pct}%
                     </span>
                   </span>
                   <span
-                    className={`rounded-full px-2.5 py-1 text-[13px] font-bold tabular-nums ${p.dLeft <= 1 ? "bg-ac text-onac" : "bg-card"}`}
+                    className={`rounded-full px-2.5 py-1 text-[0.8125rem] font-bold tabular-nums ${p.dLeft <= 1 ? "bg-ac text-onac" : "bg-card"}`}
                   >
                     {dLabel(p.dLeft)}
                   </span>
@@ -169,23 +169,23 @@ export function EventCard({ className = "" }: { className?: string }) {
                             className="flex w-full items-start gap-3 rounded-xl px-1 py-2 text-left"
                           >
                             <span
-                              className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border-2 text-[11px] ${t.state === "done" ? "border-ac bg-ac text-onac" : t.state === "later" ? "border-mute/40" : "border-ac"}`}
+                              className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border-2 text-[0.6875rem] ${t.state === "done" ? "border-ac bg-ac text-onac" : t.state === "later" ? "border-mute/40" : "border-ac"}`}
                               aria-hidden
                             >
                               {t.state === "done" && "✓"}
                             </span>
                             <span className="min-w-0 flex-1">
                               <span
-                                className={`block text-[14px] ${t.state === "done" ? "text-mute line-through" : t.state === "later" ? "" : "font-semibold"}`}
+                                className={`block text-[0.875rem] ${t.state === "done" ? "text-mute line-through" : t.state === "later" ? "" : "font-semibold"}`}
                               >
                                 {t.label}
                               </span>
-                              <span className="block text-[12px] text-mute">
+                              <span className="block text-[0.75rem] text-mute">
                                 {t.why}
                               </span>
                             </span>
                             <span
-                              className={`shrink-0 text-[12px] tabular-nums ${t.state === "today" || t.state === "late" ? "font-semibold text-ac" : "text-mute"}`}
+                              className={`shrink-0 text-[0.75rem] tabular-nums ${t.state === "today" || t.state === "late" ? "font-semibold text-ac" : "text-mute"}`}
                             >
                               {t.state === "late"
                                 ? "놓쳤어요"
@@ -202,13 +202,13 @@ export function EventCard({ className = "" }: { className?: string }) {
                     <div className="mt-2 flex items-center justify-between gap-2">
                       <button
                         onClick={() => toCalendar(p)}
-                        className="min-h-9 rounded-full bg-card px-3.5 text-[13px] font-semibold"
+                        className="min-h-9 rounded-full bg-card px-3.5 text-[0.8125rem] font-semibold"
                       >
                         캘린더 알림 넣기
                       </button>
                       <button
                         onClick={() => remove(p)}
-                        className="min-h-9 text-[13px] text-mute"
+                        className="min-h-9 text-[0.8125rem] text-mute"
                       >
                         일정 지우기
                       </button>
@@ -237,7 +237,7 @@ export function EventCard({ className = "" }: { className?: string }) {
                 key={k}
                 onClick={() => setKind(k)}
                 aria-pressed={kind === k}
-                className={`flex min-h-12 items-center gap-2 rounded-2xl px-3 text-[15px] ${kind === k ? "bg-ink text-bg font-semibold" : "bg-panel"}`}
+                className={`flex min-h-12 items-center gap-2 rounded-2xl px-3 text-[0.9375rem] ${kind === k ? "bg-ink text-bg font-semibold" : "bg-panel"}`}
               >
                 <span aria-hidden>{EVENT_INFO[k].icon}</span>
                 {EVENT_INFO[k].label}
@@ -245,7 +245,7 @@ export function EventCard({ className = "" }: { className?: string }) {
             ))}
           </div>
           <label className="block">
-            <span className="mb-1 block text-[13px] text-mute">날짜</span>
+            <span className="mb-1 block text-[0.8125rem] text-mute">날짜</span>
             <input
               type="date"
               className={inputCls}
@@ -263,7 +263,7 @@ export function EventCard({ className = "" }: { className?: string }) {
               onChange={(e) => setTitle(e.target.value)}
             />
           </label>
-          <p className="text-[13px] text-mute">
+          <p className="text-[0.8125rem] text-mute">
             그날 코디는 이번 주 코디에서 {TPO_LABEL[EVENT_INFO[kind].tpo]}{" "}
             코디로 맞춰 둘게요.
           </p>

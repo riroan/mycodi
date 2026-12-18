@@ -91,7 +91,7 @@ export function RestTimer({
     return (
       <div className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+140px)] z-30 flex justify-center px-4 lg:bottom-24 lg:left-64">
         <div className="pointer-events-auto flex items-center gap-1 overflow-hidden rounded-full bg-ink py-1 pl-1 pr-1 text-bg shadow-lg">
-          <button onClick={onOpen} className="relative flex min-h-10 items-center gap-2 rounded-full px-3 text-[14px]">
+          <button onClick={onOpen} className="relative flex min-h-10 items-center gap-2 rounded-full px-3 text-[0.875rem]">
             <span className="font-semibold tabular-nums">{over ? "다음 세트!" : `휴식 ${fmt(left)}`}</span>
             {/* 스크린리더엔 매초 숫자 대신 끝났을 때만 알린다 */}
             <span className="sr-only" aria-live="polite">
@@ -100,11 +100,11 @@ export function RestTimer({
             {rest.name && !over && <span className="max-w-[120px] truncate opacity-60">{rest.name}</span>}
           </button>
           {!over && (
-            <button onClick={() => shift(15)} className="min-h-10 rounded-full px-2.5 text-[13px] opacity-80" aria-label="15초 늘리기">
+            <button onClick={() => shift(15)} className="min-h-10 rounded-full px-2.5 text-[0.8125rem] opacity-80" aria-label="15초 늘리기">
               +15
             </button>
           )}
-          <button onClick={() => onChange(null)} className="min-h-10 rounded-full px-2.5 text-[13px] opacity-80" aria-label="휴식 끝내기">
+          <button onClick={() => onChange(null)} className="min-h-10 rounded-full px-2.5 text-[0.8125rem] opacity-80" aria-label="휴식 끝내기">
             ✕
           </button>
         </div>
@@ -116,23 +116,23 @@ export function RestTimer({
     <div className={`rounded-2xl p-3 ${over ? "bg-ac text-onac" : "bg-panel"}`}>
       <div className="flex items-center gap-2">
         <div className="min-w-0 flex-1">
-          <p className={`text-[12px] ${over ? "opacity-80" : "text-mute"}`}>{over ? "휴식 끝" : "세트 사이 휴식"}</p>
-          <p className="text-[26px] font-bold leading-tight tabular-nums">{over ? "다음 세트!" : fmt(left)}</p>
+          <p className={`text-[0.75rem] ${over ? "opacity-80" : "text-mute"}`}>{over ? "휴식 끝" : "세트 사이 휴식"}</p>
+          <p className="text-[1.625rem] font-bold leading-tight tabular-nums">{over ? "다음 세트!" : fmt(left)}</p>
           <span className="sr-only" aria-live="polite">
             {over ? "휴식 끝, 다음 세트" : ""}
           </span>
         </div>
         {!over && (
           <>
-            <button onClick={() => shift(-15)} className="min-h-11 rounded-xl bg-card px-3 text-[14px]" aria-label="15초 줄이기">
+            <button onClick={() => shift(-15)} className="min-h-11 rounded-xl bg-card px-3 text-[0.875rem]" aria-label="15초 줄이기">
               −15
             </button>
-            <button onClick={() => shift(15)} className="min-h-11 rounded-xl bg-card px-3 text-[14px]" aria-label="15초 늘리기">
+            <button onClick={() => shift(15)} className="min-h-11 rounded-xl bg-card px-3 text-[0.875rem]" aria-label="15초 늘리기">
               +15
             </button>
           </>
         )}
-        <button onClick={() => onChange(null)} className={`min-h-11 rounded-xl px-3 text-[14px] ${over ? "bg-white/20" : "bg-card"}`}>
+        <button onClick={() => onChange(null)} className={`min-h-11 rounded-xl px-3 text-[0.875rem] ${over ? "bg-white/20" : "bg-card"}`}>
           {over ? "닫기" : "건너뛰기"}
         </button>
       </div>

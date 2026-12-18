@@ -31,8 +31,8 @@ function SwapList({ swap, storedCount, onApply }: { swap: { toStore: Item[]; toB
     const ids = items.map((i) => i.id).filter((id) => !off.has(id));
     return (
       <section className="mb-5">
-        <h3 className="text-[16px] font-bold">{title}</h3>
-        <p className="mb-2 text-[13px] text-mute">{sub}</p>
+        <h3 className="text-[1rem] font-bold">{title}</h3>
+        <p className="mb-2 text-[0.8125rem] text-mute">{sub}</p>
         <ul className="grid grid-cols-4 gap-2 sm:grid-cols-5">
           {items.map((i) => {
             const on = !off.has(i.id);
@@ -41,9 +41,9 @@ function SwapList({ swap, storedCount, onApply }: { swap: { toStore: Item[]; toB
                 <button onClick={() => toggle(i.id)} aria-pressed={on} className="block w-full text-left">
                   <div className={`relative rounded-2xl transition ${on ? "ring-2 ring-ac" : "opacity-50"}`}>
                     <ItemThumb item={i} className="aspect-[4/5]" />
-                    {on && <span className="absolute right-1 top-1 grid size-5 place-items-center rounded-full bg-ac text-[11px] font-bold text-onac">✓</span>}
+                    {on && <span className="absolute right-1 top-1 grid size-5 place-items-center rounded-full bg-ac text-[0.6875rem] font-bold text-onac">✓</span>}
                   </div>
-                  <p className="mt-1 truncate text-[12px]">{i.name}</p>
+                  <p className="mt-1 truncate text-[0.75rem]">{i.name}</p>
                 </button>
               </li>
             );
@@ -60,7 +60,7 @@ function SwapList({ swap, storedCount, onApply }: { swap: { toStore: Item[]; toB
       {section("넣어 둘 옷", "이번 달과 다음 달 기온엔 입을 일이 거의 없어요. 보관하면 추천에서 빠져요.", swap.toStore, true, "보관하기")}
       {section("꺼낼 옷", "보관해 둔 옷 중 다시 입을 때가 됐어요.", swap.toBring, false, "꺼내기")}
       {!swap.toStore.length && !swap.toBring.length && <p className="py-8 text-center text-mute">지금은 정리할 옷이 없어요.</p>}
-      <p className="text-[12px] text-mute">
+      <p className="text-[0.75rem] text-mute">
         서울 평년 기온 기준이에요{storedCount ? ` · 지금 보관 중 ${storedCount}벌` : ""}. 여행 짐 싸기에서는 보관 중인 옷도 후보로 써요.
       </p>
     </div>
@@ -224,44 +224,44 @@ export default function ClosetPage() {
       {(swap.toStore.length > 0 || swap.toBring.length > 0) && (
         <button onClick={() => setSwapOpen(true)} className="lift mb-3 flex w-full items-center gap-3 rounded-2xl bg-acbg px-4 py-3 text-left lg:max-w-xl">
           <span className="min-w-0 flex-1">
-            <span className="block text-[15px] font-semibold">{new Date().getMonth() + 1}월 계절 정리</span>
-            <span className="block text-[13px] text-mute">
+            <span className="block text-[0.9375rem] font-semibold">{new Date().getMonth() + 1}월 계절 정리</span>
+            <span className="block text-[0.8125rem] text-mute">
               {[swap.toStore.length && `넣어 둘 옷 ${swap.toStore.length}벌`, swap.toBring.length && `꺼낼 옷 ${swap.toBring.length}벌`].filter(Boolean).join(" · ")}
             </span>
           </span>
-          <span className="text-[13px] font-semibold text-ac">보기 →</span>
+          <span className="text-[0.8125rem] font-semibold text-ac">보기 →</span>
         </button>
       )}
       {(laundry.due.length > 0 || laundry.basket.length > 0) && (
         <button onClick={() => setWashOpen(true)} className="lift mb-3 flex w-full items-center gap-3 rounded-2xl bg-panel px-4 py-3 text-left lg:max-w-xl">
           <span className="min-w-0 flex-1">
-            <span className="block text-[15px] font-semibold">빨래</span>
-            <span className="block text-[13px] text-mute">
+            <span className="block text-[0.9375rem] font-semibold">빨래</span>
+            <span className="block text-[0.8125rem] text-mute">
               {[laundry.due.length && `빨 때 된 옷 ${laundry.due.length}벌`, laundry.basket.length && `바구니에 ${laundry.basket.length}벌`].filter(Boolean).join(" · ")}
             </span>
           </span>
-          <span className="text-[13px] font-semibold text-ac">보기 →</span>
+          <span className="text-[0.8125rem] font-semibold text-ac">보기 →</span>
         </button>
       )}
       {resale.length > 0 && (
         <button onClick={() => setSellOpen(true)} className="lift mb-3 flex w-full items-center gap-3 rounded-2xl bg-panel px-4 py-3 text-left lg:max-w-xl">
           <span className="min-w-0 flex-1">
-            <span className="block text-[15px] font-semibold">정리 후보 {resale.length}벌</span>
-            <span className="block text-[13px] text-mute tabular-nums">오래 안 입은 옷</span>
+            <span className="block text-[0.9375rem] font-semibold">정리 후보 {resale.length}벌</span>
+            <span className="block text-[0.8125rem] text-mute tabular-nums">오래 안 입은 옷</span>
           </span>
-          <span className="text-[13px] font-semibold text-ac">보기 →</span>
+          <span className="text-[0.8125rem] font-semibold text-ac">보기 →</span>
         </button>
       )}
       {worn.length > 0 && (
         <button onClick={() => setLifeOpen(true)} className="lift mb-3 flex w-full items-center gap-3 rounded-2xl bg-panel px-4 py-3 text-left lg:max-w-xl">
           <span className="min-w-0 flex-1">
-            <span className="block text-[15px] font-semibold">곧 바꿀 옷 {worn.length}벌</span>
-            <span className="block truncate text-[13px] text-mute">많이 입어 수명이 다 돼 가요 · {worn[0]!.item.name}</span>
+            <span className="block text-[0.9375rem] font-semibold">곧 바꿀 옷 {worn.length}벌</span>
+            <span className="block truncate text-[0.8125rem] text-mute">많이 입어 수명이 다 돼 가요 · {worn[0]!.item.name}</span>
           </span>
-          <span className="text-[13px] font-semibold text-ac">보기 →</span>
+          <span className="text-[0.8125rem] font-semibold text-ac">보기 →</span>
         </button>
       )}
-      <div className="mb-3 flex gap-3 text-[13px]">
+      <div className="mb-3 flex gap-3 text-[0.8125rem]">
         {(
           [
             ["recent", "최근 등록"],
@@ -300,19 +300,19 @@ export default function ClosetPage() {
                 <button onClick={() => setViewing(i)} className="lift block w-full text-left">
                   <div className="relative">
                     <ItemThumb item={i} className="aspect-[4/5]" />
-                    {wornToday && <span className="absolute left-1.5 top-1.5 rounded-full bg-ac px-2 py-0.5 text-[11px] font-semibold text-onac">오늘</span>}
+                    {wornToday && <span className="absolute left-1.5 top-1.5 rounded-full bg-ac px-2 py-0.5 text-[0.6875rem] font-semibold text-onac">오늘</span>}
                     {i.inLaundry && !i.stored && (
-                      <span className="absolute bottom-1.5 left-1.5 rounded-full bg-card/90 px-2 py-0.5 text-[11px] font-semibold">빨래 중</span>
+                      <span className="absolute bottom-1.5 left-1.5 rounded-full bg-card/90 px-2 py-0.5 text-[0.6875rem] font-semibold">빨래 중</span>
                     )}
                     {i.stored && (
                       <>
                         <span className="absolute inset-0 rounded-[inherit] bg-bg/50" aria-hidden />
-                        <span className="absolute left-1.5 top-1.5 rounded-full bg-ink/80 px-2 py-0.5 text-[11px] font-semibold text-bg">보관 중</span>
+                        <span className="absolute left-1.5 top-1.5 rounded-full bg-ink/80 px-2 py-0.5 text-[0.6875rem] font-semibold text-bg">보관 중</span>
                       </>
                     )}
                   </div>
-                  <p className="mt-1 truncate text-[13px] font-medium">{i.name}</p>
-                  <p className="truncate text-[12px] text-mute tabular-nums">
+                  <p className="mt-1 truncate text-[0.8125rem] font-medium">{i.name}</p>
+                  <p className="truncate text-[0.75rem] text-mute tabular-nums">
                     {n > 0 ? `${n}번 입음` : "아직 안 입음"}
                     {cpw ? ` · 회당 ${cpw.toLocaleString()}원` : ""}
                   </p>
@@ -361,13 +361,13 @@ export default function ClosetPage() {
                 className="w-full rounded-2xl bg-panel p-3 text-left hover:bg-line/60"
               >
                 <span className="flex items-baseline justify-between gap-2">
-                  <span className="truncate text-[14px] font-semibold">{item.name}</span>
-                  <span className={`shrink-0 text-[12px] font-semibold ${life.stage === "replace" ? "text-warn" : "text-mute"}`}>{LIFE_STAGE[life.stage]}</span>
+                  <span className="truncate text-[0.875rem] font-semibold">{item.name}</span>
+                  <span className={`shrink-0 text-[0.75rem] font-semibold ${life.stage === "replace" ? "text-warn" : "text-mute"}`}>{LIFE_STAGE[life.stage]}</span>
                 </span>
                 <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-line" aria-hidden>
                   <span className={`block h-full rounded-full ${life.stage === "replace" ? "bg-warn" : "bg-ac"}`} style={{ width: `${Math.min(100, life.used * 100)}%` }} />
                 </span>
-                <span className="mt-1 block text-[12px] text-mute tabular-nums">
+                <span className="mt-1 block text-[0.75rem] text-mute tabular-nums">
                   {life.wears}번 입음 / 평균 {life.expected}번{life.endMonth ? ` · 지금 속도면 ${Number(life.endMonth.slice(0, 4))}년 ${Number(life.endMonth.slice(5))}월쯤` : ""}
                 </span>
               </button>

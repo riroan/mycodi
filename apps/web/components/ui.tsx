@@ -21,7 +21,7 @@ export function Page({
     <main className="pt-safe page-in mx-auto max-w-xl px-4 pb-32 lg:max-w-6xl lg:px-10 lg:pb-16 lg:pt-10">
       <header className="pb-4 pt-2 lg:pb-6">
         <div className="flex items-end justify-between gap-3">
-          <h1 className="text-[30px] font-bold leading-tight tracking-[-0.02em] lg:text-[40px]">
+          <h1 className="text-[1.875rem] font-bold leading-tight tracking-[-0.02em] lg:text-[2.5rem]">
             {title}
           </h1>
           {right && (
@@ -60,7 +60,7 @@ export function SectionTitle({
 }) {
   return (
     <div className="mb-2.5 mt-7 flex items-baseline justify-between gap-3 first:mt-0">
-      <h2 className="text-[19px] font-bold tracking-tight">{children}</h2>
+      <h2 className="text-[1.1875rem] font-bold tracking-tight">{children}</h2>
       {right}
     </div>
   );
@@ -77,9 +77,9 @@ export function Empty({
 }) {
   return (
     <div className="rounded-[24px] border border-dashed border-line px-6 py-10 text-center">
-      <p className="text-[17px] font-semibold">{title}</p>
+      <p className="text-[1.0625rem] font-semibold">{title}</p>
       {body && (
-        <p className="mx-auto mt-1 max-w-sm text-[14px] text-mute">{body}</p>
+        <p className="mx-auto mt-1 max-w-sm text-[0.875rem] text-mute">{body}</p>
       )}
       {action && <div className="mt-4 flex justify-center gap-2">{action}</div>}
     </div>
@@ -124,7 +124,7 @@ export function Button({
   return (
     <button
       {...rest}
-      className={`min-h-11 rounded-2xl px-4 text-[15px] font-semibold disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-ac ${v} ${className}`}
+      className={`min-h-11 rounded-2xl px-4 text-[0.9375rem] font-semibold disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-ac ${v} ${className}`}
     >
       {children}
     </button>
@@ -140,7 +140,7 @@ export function Field({
 }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-[13px] text-mute">{label}</span>
+      <span className="mb-1 block text-[0.8125rem] text-mute">{label}</span>
       {children}
     </label>
   );

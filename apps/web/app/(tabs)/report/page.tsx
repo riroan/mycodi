@@ -3,7 +3,6 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import {
   WEEKDAY,
-  fmtKg,
   fuelTargets,
   latestWeight,
   liftKind,
@@ -103,11 +102,11 @@ function Stat({
 }) {
   return (
     <div className="min-w-0">
-      <p className="text-[12px] text-mute">{label}</p>
-      <p className="mt-0.5 text-[24px] font-semibold leading-tight tabular-nums">
+      <p className="text-[0.75rem] text-mute">{label}</p>
+      <p className="mt-0.5 text-[1.5rem] font-semibold leading-tight tabular-nums">
         {value}
       </p>
-      {sub && <p className="text-[12px] text-mute">{sub}</p>}
+      {sub && <p className="text-[0.75rem] text-mute">{sub}</p>}
     </div>
   );
 }
@@ -123,9 +122,9 @@ function SectionHead({
 }) {
   return (
     <div className="mb-3 flex items-baseline justify-between gap-2">
-      <h2 className="text-[17px] font-bold">{title}</h2>
+      <h2 className="text-[1.0625rem] font-bold">{title}</h2>
       {href && (
-        <Link href={href} className="text-[13px] text-mute hover:text-ink">
+        <Link href={href} className="text-[0.8125rem] text-mute hover:text-ink">
           {more ?? "자세히"} ›
         </Link>
       )}
@@ -256,16 +255,16 @@ export default function ReportPage() {
         <div className="flex items-center gap-2">
           <button
             onClick={() => setStart(addDays(start, -7))}
-            className="flex h-11 w-11 items-center justify-center rounded-full bg-panel text-[18px]"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-panel text-[1.125rem]"
             aria-label="지난주"
           >
             ‹
           </button>
           <div className="min-w-0 flex-1 text-center lg:flex-none lg:px-4">
-            <p className="text-[16px] font-semibold tabular-nums">
+            <p className="text-[1rem] font-semibold tabular-nums">
               {rangeLabel(r)}
             </p>
-            <p className="text-[12px] text-mute">
+            <p className="text-[0.75rem] text-mute">
               {isThis
                 ? `이번 주 · ${r.elapsed}일째`
                 : start === addDays(thisWeek, -7)
@@ -276,7 +275,7 @@ export default function ReportPage() {
           <button
             onClick={() => setStart(addDays(start, 7))}
             disabled={isThis}
-            className="flex h-11 w-11 items-center justify-center rounded-full bg-panel text-[18px] disabled:opacity-30"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-panel text-[1.125rem] disabled:opacity-30"
             aria-label="다음 주"
           >
             ›
@@ -284,7 +283,7 @@ export default function ReportPage() {
           {!isThis && (
             <button
               onClick={() => setStart(thisWeek)}
-              className="ml-1 min-h-11 rounded-full px-3 text-[13px] text-mute hover:text-ink"
+              className="ml-1 min-h-11 rounded-full px-3 text-[0.8125rem] text-mute hover:text-ink"
             >
               이번 주로
             </button>
@@ -294,15 +293,15 @@ export default function ReportPage() {
     >
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:gap-5">
         <Card>
-          <p className="text-[13px] text-mute">자기관리 점수</p>
+          <p className="text-[0.8125rem] text-mute">자기관리 점수</p>
           <div className="mt-1 flex items-end gap-3">
-            <p className="text-[56px] font-bold leading-none tracking-[-0.03em] tabular-nums">
+            <p className="text-[3.5rem] font-bold leading-none tracking-[-0.03em] tabular-nums">
               {r.score}
             </p>
-            <p className="pb-1.5 text-[15px] text-mute">/ 100</p>
+            <p className="pb-1.5 text-[0.9375rem] text-mute">/ 100</p>
             {delta !== undefined && prev.score > 0 && delta !== 0 && (
               <p
-                className={`mb-1.5 ml-auto rounded-full px-2.5 py-1 text-[13px] font-semibold tabular-nums ${delta > 0 ? "bg-acbg text-ac" : "bg-panel text-mute"}`}
+                className={`mb-1.5 ml-auto rounded-full px-2.5 py-1 text-[0.8125rem] font-semibold tabular-nums ${delta > 0 ? "bg-acbg text-ac" : "bg-panel text-mute"}`}
               >
                 지난주보다 {delta > 0 ? "+" : ""}
                 {delta}
@@ -312,7 +311,7 @@ export default function ReportPage() {
           <ul className="mt-4 space-y-2.5">
             {r.parts.map((p) => (
               <li key={p.key}>
-                <div className="flex items-baseline justify-between text-[13px]">
+                <div className="flex items-baseline justify-between text-[0.8125rem]">
                   <span>{p.label}</span>
                   <span className="text-mute tabular-nums">
                     {p.got}/{p.max}
@@ -327,7 +326,7 @@ export default function ReportPage() {
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-[11px] text-mute">
+          <p className="mt-3 text-[0.6875rem] text-mute">
             {isThis
               ? "지난 날만큼만 목표를 나눠 계산해요. 주 초반이라도 공정하게."
               : "운동·피부·코디·몸 기록을 얼마나 꾸준히 했는지로 매겨요."}
@@ -337,7 +336,7 @@ export default function ReportPage() {
               {r.highlights.map((h) => (
                 <li
                   key={h}
-                  className="rounded-full bg-acbg px-3 py-1.5 text-[13px] font-medium text-ac"
+                  className="rounded-full bg-acbg px-3 py-1.5 text-[0.8125rem] font-medium text-ac"
                 >
                   {h}
                 </li>
@@ -348,13 +347,13 @@ export default function ReportPage() {
 
         <Card>
           <SectionHead title="한 주 한눈에" />
-          {/* 360px 폰에서도 일요일 칸까지 보이게 최소 너비를 줄였다. 그래도 넘치면 키보드로도 스크롤 */}
+          {/* 표 너비를 글자 크기(rem)에 맞춰 잡는다: 큰 글씨면 칸이 겹치는 대신 표가 넓어지고 옆으로 밀어 본다 */}
           <div className="-mx-1 overflow-x-auto px-1" tabIndex={0} role="region" aria-label="한 주 한눈에 표">
-            <table className="w-full min-w-[272px] table-fixed border-separate border-spacing-0 text-[13px]">
+            <table className="w-full min-w-[19rem] table-fixed border-separate border-spacing-0 text-[0.8125rem]">
               <thead>
                 <tr>
                   <th
-                    className="w-[60px] pb-1 text-left font-normal text-mute"
+                    className="w-[4.5rem] pb-1 text-left font-normal text-mute"
                     scope="col"
                   >
                     <span className="sr-only">항목</span>
@@ -366,7 +365,7 @@ export default function ReportPage() {
                       className={`pb-1 text-center font-normal ${d.date === today ? "font-semibold text-ac" : "text-mute"}`}
                     >
                       {WEEKDAY[i]}
-                      <span className="block text-[11px] tabular-nums">
+                      <span className="block text-[0.6875rem] tabular-nums">
                         {Number(d.date.slice(8))}
                       </span>
                     </th>
@@ -385,11 +384,11 @@ export default function ReportPage() {
                     {r.days.map((d, i) => (
                       <td key={d.date} className="border-t border-line">
                         {row.label === "몸무게" && d.weight !== undefined ? (
-                          <span className="flex h-9 items-center justify-center text-[12px] font-semibold tabular-nums">
-                            {fmtKg(d.weight)}
+                          <span className="flex h-9 items-center justify-center text-[0.75rem] font-semibold tabular-nums">
+                            {(Math.round(d.weight * 10) / 10).toFixed(1)}
                           </span>
                         ) : row.label === "수면" && d.slept !== undefined ? (
-                          <span className="flex h-9 items-center justify-center text-[12px] font-semibold tabular-nums">
+                          <span className="flex h-9 items-center justify-center text-[0.75rem] font-semibold tabular-nums">
                             {Math.floor(d.slept / 60)}:
                             {String(d.slept % 60).padStart(2, "0")}
                           </span>
@@ -408,7 +407,7 @@ export default function ReportPage() {
             </table>
           </div>
           {empty && (
-            <p className="mt-3 rounded-2xl bg-panel p-3 text-[14px] text-mute">
+            <p className="mt-3 rounded-2xl bg-panel p-3 text-[0.875rem] text-mute">
               {r.elapsed === 0
                 ? "아직 시작하지 않은 주예요."
                 : "이번 주 기록이 아직 없어요. 오늘 입은 옷이나 스킨케어부터 체크해 보세요."}
@@ -428,7 +427,7 @@ export default function ReportPage() {
               value={
                 <>
                   {r.workout.done}
-                  <span className="text-[15px] text-mute">
+                  <span className="text-[0.9375rem] text-mute">
                     /{r.workout.target}
                   </span>
                 </>
@@ -454,15 +453,15 @@ export default function ReportPage() {
               {r.workout.prs.map((p) => (
                 <li
                   key={p.name}
-                  className="flex items-baseline justify-between gap-2 py-2 text-[14px]"
+                  className="flex items-baseline justify-between gap-2 py-2 text-[0.875rem]"
                 >
                   <span className="flex min-w-0 items-center gap-1.5">
-                    <span className="rounded-full bg-acbg px-1.5 text-[11px] font-semibold text-ac">
+                    <span className="rounded-full bg-acbg px-1.5 text-[0.6875rem] font-semibold text-ac">
                       PR
                     </span>
                     <span className="truncate">{p.name}</span>
                   </span>
-                  <span className="shrink-0 text-[13px] text-mute tabular-nums">
+                  <span className="shrink-0 text-[0.8125rem] text-mute tabular-nums">
                     {liftKind(p.name) === "weight"
                       ? `1RM ${Math.round(p.prev)} → ${Math.round(p.value)}kg`
                       : `${p.prev} → ${p.value}${liftKind(p.name) === "time" ? "초" : "회"}`}
@@ -473,10 +472,10 @@ export default function ReportPage() {
           )}
           {r.runs.n > 0 && (
             <div className="mt-3 flex items-baseline justify-between gap-2 border-t border-line pt-3">
-              <span className="text-[13px] text-mute">달리기 · {r.runs.n}번</span>
-              <span className="text-[15px] font-semibold tabular-nums">
+              <span className="text-[0.8125rem] text-mute">달리기 · {r.runs.n}번</span>
+              <span className="text-[0.9375rem] font-semibold tabular-nums">
                 {r.runs.km}km
-                <span className="ml-1 text-[12px] font-normal text-mute">{r.runs.min}분</span>
+                <span className="ml-1 text-[0.75rem] font-normal text-mute">{r.runs.min}분</span>
               </span>
             </div>
           )}
@@ -490,7 +489,7 @@ export default function ReportPage() {
               value={
                 <>
                   {r.skin.am}
-                  <span className="text-[15px] text-mute">/{r.elapsed}</span>
+                  <span className="text-[0.9375rem] text-mute">/{r.elapsed}</span>
                 </>
               }
             />
@@ -499,13 +498,13 @@ export default function ReportPage() {
               value={
                 <>
                   {r.skin.pm}
-                  <span className="text-[15px] text-mute">/{r.elapsed}</span>
+                  <span className="text-[0.9375rem] text-mute">/{r.elapsed}</span>
                 </>
               }
             />
             <Stat label="지킨 비율" value={`${r.skin.pct}%`} />
           </div>
-          <p className="mt-3 text-[13px] text-mute">
+          <p className="mt-3 text-[0.8125rem] text-mute">
             {r.elapsed === 0
               ? ""
               : r.skin.pct >= 85
@@ -518,8 +517,8 @@ export default function ReportPage() {
           </p>
           {r.cycles.length > 0 && (
             <div className="mt-3 border-t border-line pt-3">
-              <p className="text-[13px] text-mute">이번 주 챙긴 관리</p>
-              <p className="mt-0.5 text-[15px]">{r.cycles.join(" · ")}</p>
+              <p className="text-[0.8125rem] text-mute">이번 주 챙긴 관리</p>
+              <p className="mt-0.5 text-[0.9375rem]">{r.cycles.join(" · ")}</p>
             </div>
           )}
         </Card>
@@ -532,7 +531,7 @@ export default function ReportPage() {
               value={
                 <>
                   {r.outfit.days}
-                  <span className="text-[15px] text-mute">/{r.elapsed}</span>
+                  <span className="text-[0.9375rem] text-mute">/{r.elapsed}</span>
                 </>
               }
             />
@@ -550,7 +549,7 @@ export default function ReportPage() {
                     item={r.outfit.most.item}
                     className="aspect-square w-full"
                   />
-                  <p className="mt-1 truncate text-[11px] text-mute">
+                  <p className="mt-1 truncate text-[0.6875rem] text-mute">
                     최다 {r.outfit.most.n}번
                   </p>
                 </li>
@@ -558,15 +557,15 @@ export default function ReportPage() {
               {r.outfit.firstWorn.slice(0, r.outfit.most ? 3 : 4).map((i) => (
                 <li key={i.id} className="min-w-0">
                   <ItemThumb item={i} className="aspect-square w-full" />
-                  <p className="mt-1 truncate text-[11px] text-mute">첫 착용</p>
+                  <p className="mt-1 truncate text-[0.6875rem] text-mute">첫 착용</p>
                 </li>
               ))}
             </ul>
           )}
           {r.spend.total > 0 && (
             <div className="mt-4 border-t border-line pt-3">
-              <p className="text-[13px] text-mute">이번 주 옷 구매</p>
-              <p className="mt-0.5 text-[15px]">
+              <p className="text-[0.8125rem] text-mute">이번 주 옷 구매</p>
+              <p className="mt-0.5 text-[0.9375rem]">
                 <span className="font-semibold tabular-nums">
                   {won(r.spend.total)}
                 </span>
@@ -588,7 +587,7 @@ export default function ReportPage() {
                 r.body.avg !== undefined ? (
                   <>
                     {r.body.avg.toFixed(1)}
-                    <span className="text-[13px] text-mute">kg</span>
+                    <span className="text-[0.8125rem] text-mute">kg</span>
                   </>
                 ) : (
                   "—"
@@ -607,12 +606,12 @@ export default function ReportPage() {
           </div>
           {r.sleep.count > 0 && (
             <div className="mt-4 flex items-baseline justify-between gap-2 border-t border-line pt-3">
-              <span className="text-[13px] text-mute">
+              <span className="text-[0.8125rem] text-mute">
                 평균 수면 · {r.sleep.count}일 기록
               </span>
               <Link
                 href="/care/sleep"
-                className="text-[15px] font-semibold tabular-nums"
+                className="text-[0.9375rem] font-semibold tabular-nums"
               >
                 {Math.floor(r.sleep.avg! / 60)}시간 {r.sleep.avg! % 60}분 ›
               </Link>
@@ -620,34 +619,34 @@ export default function ReportPage() {
           )}
           {r.protein.logged > 0 && (
             <div className="mt-3 flex items-baseline justify-between gap-2 border-t border-line pt-3">
-              <span className="text-[13px] text-mute">
+              <span className="text-[0.8125rem] text-mute">
                 단백질 목표 {input.proteinTarget}g · {r.protein.logged}일 기록
               </span>
-              <span className="text-[15px] font-semibold tabular-nums">
+              <span className="text-[0.9375rem] font-semibold tabular-nums">
                 {r.protein.hit}일 채움
               </span>
             </div>
           )}
           {r.steps.count > 0 && (
             <div className="mt-3 flex items-baseline justify-between gap-2 border-t border-line pt-3">
-              <span className="text-[13px] text-mute">
+              <span className="text-[0.8125rem] text-mute">
                 평균 걸음 · {r.steps.count}일 기록
               </span>
-              <span className="text-[15px] font-semibold tabular-nums">
+              <span className="text-[0.9375rem] font-semibold tabular-nums">
                 {r.steps.avg!.toLocaleString("ko-KR")}걸음
-                <span className="ml-1 text-[12px] font-normal text-mute">목표 {r.steps.hit}일</span>
+                <span className="ml-1 text-[0.75rem] font-normal text-mute">목표 {r.steps.hit}일</span>
               </span>
             </div>
           )}
           {r.goals.map((g) => (
             <div key={g.goal.id} className="mt-3 border-t border-line pt-3">
               <div className="flex items-baseline justify-between gap-2">
-                <span className="text-[13px] text-mute">목표 · {g.label}</span>
-                <span className="text-[15px] font-semibold tabular-nums">
+                <span className="text-[0.8125rem] text-mute">목표 · {g.label}</span>
+                <span className="text-[0.9375rem] font-semibold tabular-nums">
                   {g.pct}%
                   {g.delta !== 0 && (
                     <span
-                      className={`ml-1 text-[12px] ${g.delta > 0 ? "text-ac" : "text-mute"}`}
+                      className={`ml-1 text-[0.75rem] ${g.delta > 0 ? "text-ac" : "text-mute"}`}
                     >
                       {g.delta > 0 ? `+${g.delta}` : g.delta}%p
                     </span>

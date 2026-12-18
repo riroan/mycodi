@@ -33,22 +33,22 @@ export function StepsCard({ className = "" }: { className?: string }) {
   return (
     <Card className={className}>
       <div className="mb-3 flex items-baseline justify-between gap-2">
-        <h2 className="text-[17px] font-bold">걸음</h2>
-        <span className="text-[12px] text-mute tabular-nums">하루 목표 {fmt(STEP_GOAL)}걸음</span>
+        <h2 className="text-[1.0625rem] font-bold">걸음</h2>
+        <span className="text-[0.75rem] text-mute tabular-nums">하루 목표 {fmt(STEP_GOAL)}걸음</span>
       </div>
       <div className="flex items-end justify-between gap-3">
         <div>
-          <p className="text-[28px] font-bold leading-none tabular-nums">
+          <p className="text-[1.75rem] font-bold leading-none tabular-nums">
             {now !== undefined ? fmt(now) : "—"}
-            <span className="ml-1 text-[14px] font-semibold text-mute">걸음</span>
+            <span className="ml-1 text-[0.875rem] font-semibold text-mute">걸음</span>
           </p>
           {now !== undefined && (
-            <p className="mt-1 text-[12px] text-mute tabular-nums">
+            <p className="mt-1 text-[0.75rem] text-mute tabular-nums">
               약 {stepKm(now, profile.height)}km · {fmt(stepKcal(now, weight))}kcal
             </p>
           )}
         </div>
-        {week.streak > 1 && <span className="rounded-full bg-acbg px-2.5 py-1 text-[12px] font-semibold text-ac">{week.streak}일 연속 달성</span>}
+        {week.streak > 1 && <span className="rounded-full bg-acbg px-2.5 py-1 text-[0.75rem] font-semibold text-ac">{week.streak}일 연속 달성</span>}
       </div>
 
       <div className="relative mt-4 h-24" role="img" aria-label={`최근 7일 걸음 수. 평균 ${fmt(week.avg)}걸음, 목표 달성 ${week.hit}일`}>
@@ -68,17 +68,17 @@ export function StepsCard({ className = "" }: { className?: string }) {
           })}
         </div>
       </div>
-      <div className="mt-1 flex gap-2 text-center text-[11px] text-mute" aria-hidden>
+      <div className="mt-1 flex gap-2 text-center text-[0.6875rem] text-mute" aria-hidden>
         {week.days.map((d) => (
           <span key={d.date} className={`flex-1 ${d.date === today ? "font-semibold text-ink" : ""}`}>
             {d.date === today ? "오늘" : WEEKDAY[(new Date(d.date + "T00:00:00").getDay() + 6) % 7]}
           </span>
         ))}
       </div>
-      <p className="mt-2 text-[12px] text-mute tabular-nums">
+      <p className="mt-2 text-[0.75rem] text-mute tabular-nums">
         평균 {fmt(week.avg)}걸음 · 점선은 목표 · 달성 {week.hit}일
       </p>
-      <p className="mt-2 text-[13px]">{week.note}</p>
+      <p className="mt-2 text-[0.8125rem]">{week.note}</p>
 
       <form
         className="mt-3 flex gap-2"
@@ -94,9 +94,9 @@ export function StepsCard({ className = "" }: { className?: string }) {
           placeholder="오늘 걸음 수"
           value={draft}
           onChange={(e) => setDraft(e.target.value.replace(/[^0-9.,-]/g, ""))}
-          className="min-h-11 min-w-0 flex-1 rounded-xl border border-line bg-card px-3 text-[15px] tabular-nums"
+          className="min-h-11 min-w-0 flex-1 rounded-xl border border-line bg-card px-3 text-[0.9375rem] tabular-nums"
         />
-        <button disabled={!draft} className="min-h-11 rounded-xl bg-ink px-4 text-[14px] font-semibold text-bg disabled:opacity-40">
+        <button disabled={!draft} className="min-h-11 rounded-xl bg-ink px-4 text-[0.875rem] font-semibold text-bg disabled:opacity-40">
           저장
         </button>
         {now !== undefined && (
@@ -110,7 +110,7 @@ export function StepsCard({ className = "" }: { className?: string }) {
               });
               toast("오늘 걸음 기록을 지웠어요", { label: "되돌리기", run: () => setLog((l) => ({ ...l, [today]: prev })) });
             }}
-            className="min-h-11 rounded-xl px-3 text-[13px] text-mute hover:bg-panel"
+            className="min-h-11 rounded-xl px-3 text-[0.8125rem] text-mute hover:bg-panel"
           >
             지우기
           </button>

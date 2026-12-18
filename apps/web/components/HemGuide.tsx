@@ -54,19 +54,19 @@ export function HemGuide({ item, className = "" }: { item: Item; className?: str
         {BREAKS.map((b) => (
           <li key={b} className={`rounded-2xl p-1.5 text-center ${b === a.pick ? "bg-acbg" : ""}`}>
             <HemArt b={b} on={b === a.pick} className="mx-auto h-14 w-12" />
-            <span className={`block text-[11px] leading-tight ${b === a.pick ? "font-semibold text-ac" : b === a.alt ? "" : "text-mute"}`}>
+            <span className={`block text-[0.6875rem] leading-tight ${b === a.pick ? "font-semibold text-ac" : b === a.alt ? "" : "text-mute"}`}>
               {HEM_INFO[b].label}
               {b === a.pick ? " 추천" : b === a.alt ? " 차선" : ""}
             </span>
           </li>
         ))}
       </ul>
-      <p className="mt-2 text-[13px]">
+      <p className="mt-2 text-[0.8125rem]">
         <b className="font-semibold">{info.label}</b> · {info.where}
       </p>
-      <p className="mt-1 text-[13px] text-mute">{a.why}</p>
-      {a.roll && <p className="mt-1 text-[13px] text-mute">{a.roll}</p>}
-      <p className="mt-2 rounded-2xl bg-panel p-3 text-[13px]">
+      <p className="mt-1 text-[0.8125rem] text-mute">{a.why}</p>
+      {a.roll && <p className="mt-1 text-[0.8125rem] text-mute">{a.roll}</p>}
+      <p className="mt-2 rounded-2xl bg-panel p-3 text-[0.8125rem]">
         <span className="text-mute">수선집에서: </span>“{SHOE_LABEL[shoe]} 신고 {info.tell}”
       </p>
     </section>

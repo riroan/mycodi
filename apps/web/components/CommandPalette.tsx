@@ -172,18 +172,18 @@ export function CommandPalette() {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="화면, 할 일, 옷 이름 (초성도 돼요)"
-            className="h-14 min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-mute"
+            className="h-14 min-w-0 flex-1 bg-transparent text-[1rem] outline-none placeholder:text-mute"
             role="combobox"
             aria-expanded="true"
             aria-controls="cmdk-list"
             aria-activedescendant={flat[sel] ? `cmdk-${sel}` : undefined}
           />
-          <kbd className="hidden rounded-md border border-line px-1.5 py-0.5 text-[11px] text-mute sm:block">esc</kbd>
+          <kbd className="hidden rounded-md border border-line px-1.5 py-0.5 text-[0.6875rem] text-mute sm:block">esc</kbd>
         </div>
         <ul ref={listRef} id="cmdk-list" role="listbox" className="max-h-[56vh] overflow-y-auto p-2">
           {groups.map((g) => (
             <li key={g.title} role="presentation">
-              <p className="px-3 pb-1 pt-2 text-[12px] font-semibold text-mute">{g.title}</p>
+              <p className="px-3 pb-1 pt-2 text-[0.75rem] font-semibold text-mute">{g.title}</p>
               <ul role="presentation">
                 {g.list.map((e) => {
                   idx++;
@@ -204,15 +204,15 @@ export function CommandPalette() {
                       ) : (
                         <Icon d={e.icon ?? ICONS.today} className="h-5 w-5 shrink-0 text-mute" />
                       )}
-                      <span className="min-w-0 flex-1 truncate text-[15px]">{e.label}</span>
-                      {e.sub && <span className="shrink-0 text-[12px] text-mute">{e.sub}</span>}
+                      <span className="min-w-0 flex-1 truncate text-[0.9375rem]">{e.label}</span>
+                      {e.sub && <span className="shrink-0 text-[0.75rem] text-mute">{e.sub}</span>}
                     </li>
                   );
                 })}
               </ul>
             </li>
           ))}
-          {!flat.length && <li className="px-3 py-8 text-center text-[14px] text-mute">“{q}”에 맞는 게 없어요</li>}
+          {!flat.length && <li className="px-3 py-8 text-center text-[0.875rem] text-mute">“{q}”에 맞는 게 없어요</li>}
         </ul>
       </div>
     </div>

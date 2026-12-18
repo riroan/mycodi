@@ -8,7 +8,7 @@ import { loadForecastOnce } from "@/lib/weather";
 import { insightFor, priceDrop } from "@/lib/price";
 
 
-const pill = "flex min-h-10 shrink-0 items-center gap-2 rounded-full border border-line bg-card px-3.5 text-[13px] transition hover:bg-panel";
+const pill = "flex min-h-10 shrink-0 items-center gap-2 rounded-full border border-line bg-card px-3.5 text-[0.8125rem] transition hover:bg-panel";
 
 /** 오늘 화면 위쪽: 운동하는 날, 때가 된 관리, 수면 기록 같은 자기관리 알림 줄 */
 export function TodayCare({ onWorkout }: { onWorkout?: () => void }) {

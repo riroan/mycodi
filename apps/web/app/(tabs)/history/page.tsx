@@ -144,10 +144,10 @@ export default function HistoryPage() {
               ‹
             </button>
             <div className="text-center">
-              <p className="text-[17px] font-bold tabular-nums">
+              <p className="text-[1.0625rem] font-bold tabular-nums">
                 {ym.y}년 {ym.m + 1}월
               </p>
-              <p className="text-[12px] text-mute">{monthDays.length}일 기록</p>
+              <p className="text-[0.75rem] text-mute">{monthDays.length}일 기록</p>
             </div>
             <button
               className="grid size-10 place-items-center rounded-full text-xl hover:bg-panel"
@@ -157,7 +157,7 @@ export default function HistoryPage() {
               ›
             </button>
           </div>
-          <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-mute">
+          <div className="grid grid-cols-7 gap-1 text-center text-[0.6875rem] font-medium text-mute">
             {DOW.map((d, i) => (
               <span key={d} className={i === 6 ? "text-red-500/80" : ""}>
                 {d}
@@ -178,7 +178,7 @@ export default function HistoryPage() {
                   aria-pressed={on}
                 >
                   <span
-                    className={`absolute left-1.5 top-1 z-10 text-[11px] font-semibold tabular-nums ${ootd[d] && d !== today ? "rounded-full bg-black/45 px-1.5 text-white" : ""} ${d === today ? "rounded-full bg-ac px-1.5 text-onac" : ""}`}
+                    className={`absolute left-1.5 top-1 z-10 text-[0.6875rem] font-semibold tabular-nums ${ootd[d] && d !== today ? "rounded-full bg-black/45 px-1.5 text-white" : ""} ${d === today ? "rounded-full bg-ac px-1.5 text-onac" : ""}`}
                   >
                     {Number(d.slice(8))}
                   </span>
@@ -208,7 +208,7 @@ export default function HistoryPage() {
           </div>
           <div className="mt-3 flex justify-end px-1">
             <button
-              className="min-h-9 text-[13px] text-mute underline-offset-2 hover:underline"
+              className="min-h-9 text-[0.8125rem] text-mute underline-offset-2 hover:underline"
               onClick={() => (
                 setYm({ y: now.getFullYear(), m: now.getMonth() }),
                 setSel(today)
@@ -223,9 +223,9 @@ export default function HistoryPage() {
         <div className="lg:sticky lg:top-8">
           <Card>
             <div className="mb-3 flex items-baseline justify-between">
-              <h2 className="text-[19px] font-bold">{selLabel}</h2>
+              <h2 className="text-[1.1875rem] font-bold">{selLabel}</h2>
               {selEntry?.temp !== undefined && (
-                <span className="text-[13px] text-mute">
+                <span className="text-[0.8125rem] text-mute">
                   기준 {Math.round(selEntry.temp)}°
                 </span>
               )}
@@ -241,7 +241,7 @@ export default function HistoryPage() {
                 {selEntry?.title && (
                   <p className="mt-3 font-semibold">{selEntry.title}</p>
                 )}
-                <p className="mt-1 text-[13px] text-mute">
+                <p className="mt-1 text-[0.8125rem] text-mute">
                   {selItems.map((i) => i.name).join(" · ")}
                 </p>
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
@@ -267,12 +267,12 @@ export default function HistoryPage() {
                 </div>
               </>
             ) : isFuture ? (
-              <p className="py-8 text-center text-[14px] text-mute">
+              <p className="py-8 text-center text-[0.875rem] text-mute">
                 아직 오지 않은 날이에요.
               </p>
             ) : (
               <div className="py-6 text-center">
-                <p className="text-[15px] font-semibold">기록이 없어요</p>
+                <p className="text-[0.9375rem] font-semibold">기록이 없어요</p>
                 <Button className="mt-4" onClick={() => setPicking(true)}>
                   코디로 기록하기
                 </Button>
@@ -284,7 +284,7 @@ export default function HistoryPage() {
 
       {/* 통계 */}
       <SectionTitle
-        right={<span className="text-[13px] text-mute">최근 30일</span>}
+        right={<span className="text-[0.8125rem] text-mute">최근 30일</span>}
       >
         한눈에 보기
       </SectionTitle>
@@ -295,10 +295,10 @@ export default function HistoryPage() {
           { n: stats.idle.length, label: "안 입은 옷" },
         ].map((s) => (
           <Card key={s.label} className="text-center">
-            <p className="text-[28px] font-bold tabular-nums leading-none lg:text-[34px]">
+            <p className="text-[1.75rem] font-bold tabular-nums leading-none lg:text-[2.125rem]">
               {s.n}
             </p>
-            <p className="mt-1.5 text-[12px] text-mute lg:text-[13px]">
+            <p className="mt-1.5 text-[0.75rem] text-mute lg:text-[0.8125rem]">
               {s.label}
             </p>
           </Card>
@@ -312,12 +312,12 @@ export default function HistoryPage() {
             <ul className="space-y-2.5">
               {stats.top.map(({ item, n }, i) => (
                 <li key={item.id} className="flex items-center gap-3">
-                  <span className="w-4 text-center text-[13px] font-bold text-mute">
+                  <span className="w-4 text-center text-[0.8125rem] font-bold text-mute">
                     {i + 1}
                   </span>
                   <ItemThumb item={item} className="size-12 shrink-0" />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[15px] font-medium">
+                    <p className="truncate text-[0.9375rem] font-medium">
                       {item.name}
                     </p>
                     <div className="mt-1 h-1.5 rounded-full bg-panel">
@@ -329,14 +329,14 @@ export default function HistoryPage() {
                       />
                     </div>
                   </div>
-                  <span className="text-[13px] tabular-nums text-mute">
+                  <span className="text-[0.8125rem] tabular-nums text-mute">
                     {n}회
                   </span>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="text-[14px] text-mute">기록이 쌓이면 보여드릴게요.</p>
+            <p className="text-[0.875rem] text-mute">기록이 쌓이면 보여드릴게요.</p>
           )}
         </Card>
 
@@ -356,7 +356,7 @@ export default function HistoryPage() {
                   />
                 ))}
               </div>
-              <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[13px]">
+              <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[0.8125rem]">
                 {stats.colorList.map(([c, n]) => (
                   <li key={c} className="flex items-center gap-1.5">
                     <span
@@ -374,7 +374,7 @@ export default function HistoryPage() {
               </ul>
             </>
           ) : (
-            <p className="text-[14px] text-mute">기록이 쌓이면 보여드릴게요.</p>
+            <p className="text-[0.875rem] text-mute">기록이 쌓이면 보여드릴게요.</p>
           )}
         </Card>
       </div>
@@ -385,19 +385,19 @@ export default function HistoryPage() {
           <Card>
             <dl className="grid grid-cols-2 gap-3">
               <div>
-                <dt className="text-[12px] text-mute">가격 넣은 옷 {spend.count}벌</dt>
-                <dd className="text-[22px] font-bold tabular-nums">{spend.total.toLocaleString()}원</dd>
+                <dt className="text-[0.75rem] text-mute">가격 넣은 옷 {spend.count}벌</dt>
+                <dd className="text-[1.375rem] font-bold tabular-nums">{spend.total.toLocaleString()}원</dd>
               </div>
               <div>
-                <dt className="text-[12px] text-mute">평균 회당 가격</dt>
-                <dd className="text-[22px] font-bold tabular-nums">{spend.avgPerWear ? `${spend.avgPerWear.toLocaleString()}원` : "—"}</dd>
+                <dt className="text-[0.75rem] text-mute">평균 회당 가격</dt>
+                <dd className="text-[1.375rem] font-bold tabular-nums">{spend.avgPerWear ? `${spend.avgPerWear.toLocaleString()}원` : "—"}</dd>
               </div>
             </dl>
             {spend.best && (
               <div className="mt-4 flex items-center gap-3 rounded-2xl bg-acbg p-3">
                 <ItemThumb item={spend.best.item} className="size-12 shrink-0" />
-                <p className="min-w-0 text-[14px]">
-                  <span className="block text-[12px] text-mute">본전 뽑은 옷</span>
+                <p className="min-w-0 text-[0.875rem]">
+                  <span className="block text-[0.75rem] text-mute">본전 뽑은 옷</span>
                   <b className="truncate">{spend.best.item.name}</b> · 한 번에 <b className="tabular-nums text-ac">{spend.best.perWear.toLocaleString()}원</b>
                 </p>
               </div>
@@ -410,13 +410,13 @@ export default function HistoryPage() {
                 {spend.unworn.slice(0, 4).map((i) => (
                   <li key={i.id} className="flex items-center gap-3 py-2">
                     <ItemThumb item={i} className="size-10 shrink-0" />
-                    <span className="min-w-0 flex-1 truncate text-[14px]">{i.name}</span>
-                    <span className="text-[13px] text-mute tabular-nums">{i.source!.price!.toLocaleString()}원</span>
+                    <span className="min-w-0 flex-1 truncate text-[0.875rem]">{i.name}</span>
+                    <span className="text-[0.8125rem] text-mute tabular-nums">{i.source!.price!.toLocaleString()}원</span>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="text-[14px] text-mute">산 옷을 모두 한 번 이상 입었어요.</p>
+              <p className="text-[0.875rem] text-mute">산 옷을 모두 한 번 이상 입었어요.</p>
             )}
           </Card>
         </div>
@@ -424,7 +424,7 @@ export default function HistoryPage() {
 
       <SectionTitle
         right={
-          <Link href="/closet" className="text-[13px] text-mute">
+          <Link href="/closet" className="text-[0.8125rem] text-mute">
             옷장
           </Link>
         }
@@ -437,7 +437,7 @@ export default function HistoryPage() {
             {stats.idle.map((i) => (
               <li key={i.id}>
                 <ItemThumb item={i} className="aspect-square" />
-                <p className="mt-1 truncate text-[12px]">{i.name}</p>
+                <p className="mt-1 truncate text-[0.75rem]">{i.name}</p>
               </li>
             ))}
           </ul>
@@ -473,7 +473,7 @@ export default function HistoryPage() {
                       pieces={items.map(itemToPiece)}
                       className="aspect-square"
                     />
-                    <p className="mt-1.5 truncate text-[14px] font-medium">
+                    <p className="mt-1.5 truncate text-[0.875rem] font-medium">
                       {o.title}
                     </p>
                   </button>

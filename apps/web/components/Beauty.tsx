@@ -57,7 +57,7 @@ export function BeautyArt({ p, className = "" }: { p: BeautyProduct; className?:
 function PriceLine({ p }: { p: BeautyProduct }) {
   const off = p.salePrice ? Math.round((1 - p.salePrice / p.price) * 100) : 0;
   return (
-    <p className="flex items-baseline gap-1.5 text-[14px] tabular-nums">
+    <p className="flex items-baseline gap-1.5 text-[0.875rem] tabular-nums">
       {off > 0 && <span className="font-bold text-sale">{off}%</span>}
       <span className="font-bold">{won(p.salePrice ?? p.price)}</span>
     </p>
@@ -76,31 +76,31 @@ export function BeautyList({ products, onAdd, owned = [], grid }: { products: Be
               <RemoteImg src={p.image} className="size-20 rounded-xl object-cover" fallback={<BeautyArt p={p} className="size-16" />} />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-[12px] font-semibold">
+              <p className="text-[0.75rem] font-semibold">
                 {p.brand}
               </p>
-              <p className="truncate text-[15px] font-semibold">{p.name}</p>
+              <p className="truncate text-[0.9375rem] font-semibold">{p.name}</p>
               <PriceLine p={p} />
-              <p className="truncate text-[12px] text-mute">{p.detail}</p>
+              <p className="truncate text-[0.75rem] text-mute">{p.detail}</p>
               {p.use && (
-                <p className="mt-1 rounded-lg bg-panel px-2 py-1 text-[12px]">
+                <p className="mt-1 rounded-lg bg-panel px-2 py-1 text-[0.75rem]">
                   <b>언제</b> · {p.use}
                 </p>
               )}
-              <p className="text-[11px] text-mute tabular-nums">
+              <p className="text-[0.6875rem] text-mute tabular-nums">
                 ★ {p.rating.toFixed(1)} · 후기 {p.reviews.toLocaleString()}
               </p>
-              <div className="mt-2 flex gap-2">
+              <div className="mt-2 flex flex-wrap gap-2">
                 <a
                   href={p.shop ? `https://www.oliveyoung.co.kr/store/search/getSearchMain.do?query=${encodeURIComponent(`${p.brand} ${p.name}`)}` : musinsaSearchUrl(`남성 ${p.name}`)}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex min-h-9 items-center rounded-xl bg-panel px-3 text-[13px] font-semibold"
+                  className="flex min-h-9 items-center whitespace-nowrap rounded-xl bg-panel px-3 text-[0.8125rem] font-semibold"
                 >
                   {p.shop ? "올리브영" : "무신사"}
                 </a>
                 {onAdd && (
-                  <button onClick={() => onAdd(p)} disabled={has} className="flex min-h-9 items-center rounded-xl bg-ink px-3 text-[13px] font-semibold text-bg disabled:bg-panel disabled:text-mute">
+                  <button onClick={() => onAdd(p)} disabled={has} className="flex min-h-9 items-center whitespace-nowrap rounded-xl bg-ink px-3 text-[0.8125rem] font-semibold text-bg disabled:bg-panel disabled:text-mute">
                     {has ? "쓰는 중" : "내 제품에 추가"}
                   </button>
                 )}

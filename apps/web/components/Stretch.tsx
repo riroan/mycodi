@@ -75,11 +75,11 @@ function Player({ routine, onDone }: { routine: StretchRoutine; onDone: () => vo
   if (finished)
     return (
       <div className="py-6 text-center">
-        <p className="text-[40px]" aria-hidden>
+        <p className="text-[2.5rem]" aria-hidden>
           ✓
         </p>
-        <p className="text-[20px] font-bold">끝! 수고했어요</p>
-        <p className="mt-1 text-[14px] text-mute">
+        <p className="text-[1.25rem] font-bold">끝! 수고했어요</p>
+        <p className="mt-1 text-[0.875rem] text-mute">
           {routine.title} · {Math.round(routineSeconds(routine) / 60)}분
         </p>
       </div>
@@ -113,21 +113,21 @@ function Player({ routine, onDone }: { routine: StretchRoutine; onDone: () => vo
             />
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <span className="text-[44px] font-semibold tabular-nums leading-none" role="timer" aria-live="off">
+            <span className="text-[2.75rem] font-semibold tabular-nums leading-none" role="timer" aria-live="off">
               {Math.ceil(left)}
             </span>
-            <span className="mt-1 text-[13px] text-mute">초</span>
+            <span className="mt-1 text-[0.8125rem] text-mute">초</span>
           </div>
         </div>
-        <p className="mt-4 text-[13px] text-mute tabular-nums">
+        <p className="mt-4 text-[0.8125rem] text-mute tabular-nums">
           {idx + 1} / {steps.length}
         </p>
-        <h3 className="text-[22px] font-bold" aria-live="polite">
+        <h3 className="text-[1.375rem] font-bold" aria-live="polite">
           {s.name}
           {s.side && <span className="ml-1.5 text-ac">{s.side}</span>}
         </h3>
-        <p className="mt-1 max-w-sm text-[15px] leading-snug">{s.cue}</p>
-        <p className="mt-3 h-5 text-[13px] text-mute">{next ? `다음: ${next.name}${next.side ? ` ${next.side}` : ""}` : "마지막 동작"}</p>
+        <p className="mt-1 max-w-sm text-[0.9375rem] leading-snug">{s.cue}</p>
+        <p className="mt-3 h-5 text-[0.8125rem] text-mute">{next ? `다음: ${next.name}${next.side ? ` ${next.side}` : ""}` : "마지막 동작"}</p>
       </div>
       <div className="mt-5 grid grid-cols-[1fr_1.4fr_1fr] gap-2">
         <Button variant="ghost" onClick={() => go(idx - 1)} disabled={idx === 0}>
@@ -154,10 +154,10 @@ export function StretchCard({ className = "", hint }: { className?: string; hint
   return (
     <Card className={className}>
       <div className="mb-1 flex items-baseline justify-between gap-2">
-        <h2 className="text-[17px] font-bold">스트레칭</h2>
-        {weekCount > 0 && <span className="text-[12px] text-mute tabular-nums">최근 7일 {weekCount}번</span>}
+        <h2 className="text-[1.0625rem] font-bold">스트레칭</h2>
+        {weekCount > 0 && <span className="text-[0.75rem] text-mute tabular-nums">최근 7일 {weekCount}번</span>}
       </div>
-      <p className="mb-3 text-[13px] text-mute">{hint ?? "시간 맞춰 한 동작씩 안내해요. 소리와 진동으로 넘어가요."}</p>
+      <p className="mb-3 text-[0.8125rem] text-mute">{hint ?? "시간 맞춰 한 동작씩 안내해요. 소리와 진동으로 넘어가요."}</p>
       <ul className="space-y-2">
         {STRETCH_ROUTINES.map((r) => {
           const done = log[today]?.includes(r.key);
@@ -174,8 +174,8 @@ export function StretchCard({ className = "", hint }: { className?: string; hint
                   )}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[15px] font-semibold">{r.title}</span>
-                  <span className="block text-[12px] text-mute">
+                  <span className="block text-[0.9375rem] font-semibold">{r.title}</span>
+                  <span className="block text-[0.75rem] text-mute">
                     {r.when} · {Math.round(routineSeconds(r) / 60)}분 · {r.steps.length}동작{r.steps.some((s) => s.sides) ? " (양쪽)" : ""}
                   </span>
                 </span>

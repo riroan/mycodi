@@ -9,10 +9,10 @@ import { centerColor, resizeImage } from "@/lib/image";
 function Swatches({ colors, label }: { colors: ColorKey[]; label: string }) {
   return (
     <div>
-      <p className="mb-1.5 text-[12px] text-mute">{label}</p>
+      <p className="mb-1.5 text-[0.75rem] text-mute">{label}</p>
       <ul className="flex flex-wrap gap-1.5">
         {colors.map((c) => (
-          <li key={c} className="flex items-center gap-1.5 rounded-full border border-line py-1 pl-1 pr-2.5 text-[12px]">
+          <li key={c} className="flex items-center gap-1.5 rounded-full border border-line py-1 pl-1 pr-2.5 text-[0.75rem]">
             <span className="size-4 rounded-full ring-1 ring-black/10" style={{ background: COLORS[c].hex }} aria-hidden />
             {COLORS[c].label}
           </li>
@@ -34,10 +34,10 @@ function Quiz({ onDone }: { onDone: (t: Tone) => void }) {
           <span key={k} className={`h-1 flex-1 rounded-full ${k <= i ? "bg-ink" : "bg-line"}`} />
         ))}
       </div>
-      <p className="text-[12px] text-mute tabular-nums">
+      <p className="text-[0.75rem] text-mute tabular-nums">
         {i + 1} / {TONE_QUIZ.length}
       </p>
-      <p className="mb-3 mt-0.5 text-[17px] font-semibold">{q.q}</p>
+      <p className="mb-3 mt-0.5 text-[1.0625rem] font-semibold">{q.q}</p>
       <div className="space-y-2">
         {q.options.map((o, k) => (
           <button
@@ -47,14 +47,14 @@ function Quiz({ onDone }: { onDone: (t: Tone) => void }) {
               if (next.length === TONE_QUIZ.length) onDone(toneFrom(next).tone);
               else setAns(next);
             }}
-            className="flex min-h-12 w-full items-center rounded-2xl border border-line px-4 text-left text-[15px] hover:bg-panel"
+            className="flex min-h-12 w-full items-center rounded-2xl border border-line px-4 text-left text-[0.9375rem] hover:bg-panel"
           >
             {o.label}
           </button>
         ))}
       </div>
       {i > 0 && (
-        <button onClick={() => setAns(ans.slice(0, -1))} className="mt-3 min-h-9 text-[13px] text-mute">
+        <button onClick={() => setAns(ans.slice(0, -1))} className="mt-3 min-h-9 text-[0.8125rem] text-mute">
           ← 이전 문항
         </button>
       )}
@@ -89,22 +89,22 @@ function PhotoTone({ onDone }: { onDone: (t: Tone) => void }) {
     <div className="mb-5 rounded-2xl border border-line p-3.5">
       {!res ? (
         <>
-          <p className="text-[14px] font-semibold">셀카로 보기</p>
-          <p className="mt-0.5 text-[12px] text-mute">사진은 저장하지 않아요.</p>
-          <label className={`mt-2.5 flex min-h-11 cursor-pointer items-center justify-center rounded-xl bg-panel text-[14px] font-semibold focus-within:ring-2 focus-within:ring-ac ${busy ? "opacity-60" : ""}`}>
+          <p className="text-[0.875rem] font-semibold">셀카로 보기</p>
+          <p className="mt-0.5 text-[0.75rem] text-mute">사진은 저장하지 않아요.</p>
+          <label className={`mt-2.5 flex min-h-11 cursor-pointer items-center justify-center rounded-xl bg-panel text-[0.875rem] font-semibold focus-within:ring-2 focus-within:ring-ac ${busy ? "opacity-60" : ""}`}>
             {busy ? "보는 중…" : "사진 고르기"}
             <input type="file" accept="image/*" capture="user" className="sr-only" disabled={busy} onChange={(e) => pick(e.target.files?.[0])} />
           </label>
-          {err && <p className="mt-2 text-[13px] text-warn">{err}</p>}
+          {err && <p className="mt-2 text-[0.8125rem] text-warn">{err}</p>}
         </>
       ) : (
         <>
-          <p className="text-[12px] text-mute">{res.mock ? "예시 분석 (얼굴 가운데 평균색으로 어림)" : "사진 분석 결과"}</p>
+          <p className="text-[0.75rem] text-mute">{res.mock ? "예시 분석 (얼굴 가운데 평균색으로 어림)" : "사진 분석 결과"}</p>
           <p className="mt-0.5 flex items-center gap-2">
             {res.skin && <span className="size-5 shrink-0 rounded-full ring-1 ring-black/10" style={{ background: `rgb(${res.skin.join(",")})` }} aria-hidden />}
-            <span className="text-[20px] font-bold">{TONE_INFO[res.tone].label}</span>
+            <span className="text-[1.25rem] font-bold">{TONE_INFO[res.tone].label}</span>
           </p>
-          <p className="mt-1 text-[13px]">{res.why}</p>
+          <p className="mt-1 text-[0.8125rem]">{res.why}</p>
           <div className="mt-3 flex gap-2">
             <Button className="flex-1" onClick={() => onDone(res.tone)}>
               이 톤으로 저장
@@ -131,7 +131,7 @@ export function ToneCard({ className = "" }: { className?: string }) {
       <div className="mb-2 flex items-baseline justify-between gap-2">
         <h2 className="font-bold">퍼스널 컬러</h2>
         {info && (
-          <button onClick={() => setQuiz(true)} className="min-h-9 text-[13px] font-semibold text-ac">
+          <button onClick={() => setQuiz(true)} className="min-h-9 text-[0.8125rem] font-semibold text-ac">
             다시 하기
           </button>
         )}
@@ -145,15 +145,15 @@ export function ToneCard({ className = "" }: { className?: string }) {
       ) : (
         <div className="space-y-3">
           <p>
-            <span className="text-[22px] font-bold">{info.label}</span>
-            <span className="ml-2 text-[14px] text-mute">{info.desc}</span>
+            <span className="text-[1.375rem] font-bold">{info.label}</span>
+            <span className="ml-2 text-[0.875rem] text-mute">{info.desc}</span>
           </p>
           <Swatches colors={info.best} label="얼굴 가까이 두면 좋은 색" />
           <Swatches colors={info.avoid} label="상의로는 피하고 하의·신발로" />
-          <p className="rounded-2xl bg-panel p-3 text-[13px]">{info.tip}</p>
+          <p className="rounded-2xl bg-panel p-3 text-[0.8125rem]">{info.tip}</p>
           {ct && ct.avoid.length > 0 && (
             <div>
-              <p className="mb-1.5 text-[12px] text-mute">내 옷장에서 얼굴 가까이엔 아쉬운 옷 {ct.avoid.length}벌 · 안에 잘 맞는 색 이너를 받쳐 입으면 괜찮아요</p>
+              <p className="mb-1.5 text-[0.75rem] text-mute">내 옷장에서 얼굴 가까이엔 아쉬운 옷 {ct.avoid.length}벌 · 안에 잘 맞는 색 이너를 받쳐 입으면 괜찮아요</p>
               <ul className="flex gap-1.5 overflow-x-auto no-scrollbar">
                 {ct.avoid.slice(0, 6).map((i) => (
                   <li key={i.id} className="w-14 shrink-0">
@@ -174,7 +174,7 @@ export function ToneCard({ className = "" }: { className?: string }) {
             }}
           />
         )}
-        {quiz && <p className="mb-3 text-[13px] font-semibold text-mute">또는 질문으로 체크</p>}
+        {quiz && <p className="mb-3 text-[0.8125rem] font-semibold text-mute">또는 질문으로 체크</p>}
         {quiz && (
           <Quiz
             onDone={(tone) => {

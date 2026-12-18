@@ -25,10 +25,10 @@ export function RecoveryCard({ lifts, today, className = "" }: { lifts: LiftLog;
   return (
     <Card className={className}>
       <div className="mb-1 flex items-baseline justify-between gap-2">
-        <h2 className="text-[17px] font-bold">부위별 회복</h2>
+        <h2 className="text-[1.0625rem] font-bold">부위별 회복</h2>
         
       </div>
-      <p className="mb-3 text-[13px] text-mute">{recoveryAdvice(r)}</p>
+      <p className="mb-3 text-[0.8125rem] text-mute">{recoveryAdvice(r)}</p>
       <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {r.map((m) => {
           const s = STATUS[m.status];
@@ -36,10 +36,10 @@ export function RecoveryCard({ lifts, today, className = "" }: { lifts: LiftLog;
           return (
             <li key={m.muscle} className="rounded-2xl bg-panel px-3 py-2.5">
               <div className="flex items-center justify-between gap-1">
-                <span className="text-[14px] font-semibold">{MUSCLE_LABEL[m.muscle]}</span>
-                <span className="text-[12px] tabular-nums text-mute">{m.weekSets}세트</span>
+                <span className="text-[0.875rem] font-semibold">{MUSCLE_LABEL[m.muscle]}</span>
+                <span className="text-[0.75rem] tabular-nums text-mute">{m.weekSets}세트</span>
               </div>
-              <p className="mt-0.5 flex items-center gap-1 text-[11px] text-mute">
+              <p className="mt-0.5 flex items-center gap-1 text-[0.6875rem] text-mute">
                 <span className={`size-1.5 shrink-0 rounded-full ${s.dot}`} aria-hidden />
                 <span className="truncate">
                   {m.last ? `${s.label} · ${ago(m.daysAgo)}` : ago(m.daysAgo)}

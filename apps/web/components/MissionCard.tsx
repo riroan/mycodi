@@ -35,26 +35,26 @@ export function MissionCard({ className = "" }: { className?: string }) {
     <Card className={className}>
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
-          <p className="text-[12px] text-mute">
+          <p className="text-[0.75rem] text-mute">
             오늘의 한 끗 · <span className="font-semibold text-ac">{MISSION_KIND[m.kind]}</span>
           </p>
-          <p className={`mt-0.5 text-[16px] font-bold ${doneKey ? "text-mute line-through decoration-2" : ""}`}>{m.title}</p>
-          <p className="mt-1 text-[13px] text-mute">{m.how}</p>
+          <p className={`mt-0.5 text-[1rem] font-bold ${doneKey ? "text-mute line-through decoration-2" : ""}`}>{m.title}</p>
+          <p className="mt-1 text-[0.8125rem] text-mute">{m.how}</p>
         </div>
         <div className="shrink-0 text-right" aria-label={`연속 ${streak}일`}>
-          <p className="text-[22px] font-bold tabular-nums leading-none">{streak}</p>
-          <p className="text-[11px] text-mute">일 연속</p>
+          <p className="text-[1.375rem] font-bold tabular-nums leading-none">{streak}</p>
+          <p className="text-[0.6875rem] text-mute">일 연속</p>
         </div>
       </div>
-      <div className="mt-3 flex items-center gap-2">
+      <div className="mt-3 flex flex-wrap items-center gap-2">
         {doneKey ? (
-          <p className="text-[14px] font-semibold text-ac">했어요 ✓ 내일 또 만나요</p>
+          <p className="text-[0.875rem] font-semibold text-ac">했어요 ✓ 내일 또 만나요</p>
         ) : (
           <>
-            <button onClick={done} className="min-h-10 rounded-full bg-ac px-4 text-[14px] font-semibold text-onac">
+            <button onClick={done} className="min-h-10 whitespace-nowrap rounded-full bg-ac px-4 text-[0.875rem] font-semibold text-onac">
               했어요
             </button>
-            <button onClick={() => setSkip({ date: today, n: n + 1 })} className="min-h-10 rounded-full px-3 text-[13px] text-mute hover:bg-panel">
+            <button onClick={() => setSkip({ date: today, n: n + 1 })} className="min-h-10 whitespace-nowrap rounded-full px-3 text-[0.8125rem] text-mute hover:bg-panel">
               다른 미션
             </button>
           </>

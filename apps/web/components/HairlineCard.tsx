@@ -59,7 +59,7 @@ export function HairlineCard({ className = "" }: { className?: string }) {
   const seg = (v: number, set: (n: 0 | 1 | 2) => void, labels: string[], name: string) => (
     <div className="flex gap-1" role="group" aria-label={name}>
       {labels.map((l, i) => (
-        <button key={l} onClick={() => set(i as 0 | 1 | 2)} aria-pressed={v === i} className={`min-h-9 flex-1 rounded-full px-2 text-[13px] ${v === i ? "bg-ink font-semibold text-bg" : "bg-panel"}`}>
+        <button key={l} onClick={() => set(i as 0 | 1 | 2)} aria-pressed={v === i} className={`min-h-9 flex-1 rounded-full px-2 text-[0.8125rem] ${v === i ? "bg-ink font-semibold text-bg" : "bg-panel"}`}>
           {l}
         </button>
       ))}
@@ -69,10 +69,10 @@ export function HairlineCard({ className = "" }: { className?: string }) {
   return (
     <Card className={className}>
       <div className="flex items-baseline justify-between gap-2">
-        <h2 className="text-[17px] font-bold">헤어라인 체크</h2>
-        {r.nextCheck && <span className="text-[12px] text-mute tabular-nums">다음 체크 {r.nextCheck.slice(5).replace("-", "/")}</span>}
+        <h2 className="text-[1.0625rem] font-bold">헤어라인 체크</h2>
+        {r.nextCheck && <span className="text-[0.75rem] text-mute tabular-nums">다음 체크 {r.nextCheck.slice(5).replace("-", "/")}</span>}
       </div>
-      <p className={`mt-1 text-[14px] ${r.latest ? LEVEL[r.level] : ""}`}>
+      <p className={`mt-1 text-[0.875rem] ${r.latest ? LEVEL[r.level] : ""}`}>
         {r.latest && (
           <b className="font-semibold">
             {HAIRLINE_STAGE[r.latest.stage].label}
@@ -86,28 +86,28 @@ export function HairlineCard({ className = "" }: { className?: string }) {
         {STAGES.map((s) => (
           <button key={s} onClick={() => setStage(s)} aria-pressed={stage === s} className={`flex w-16 shrink-0 flex-col items-center rounded-2xl border p-1.5 ${stage === s ? "border-ac bg-acbg" : "border-line hover:bg-panel"}`}>
             <HairlineArt stage={s} className="h-12 w-10" />
-            <span className={`text-[12px] ${stage === s ? "font-semibold text-ac" : ""}`}>{s}단계</span>
+            <span className={`text-[0.75rem] ${stage === s ? "font-semibold text-ac" : ""}`}>{s}단계</span>
           </button>
         ))}
       </div>
-      <p className="mt-1.5 text-[13px]">{HAIRLINE_STAGE[stage].desc}</p>
+      <p className="mt-1.5 text-[0.8125rem]">{HAIRLINE_STAGE[stage].desc}</p>
 
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
         <div>
-          <p className="mb-1 text-[12px] text-mute">정수리</p>
+          <p className="mb-1 text-[0.75rem] text-mute">정수리</p>
           {seg(crown, setCrown, ["괜찮아요", "조금 비어요", "많이 비어요"], "정수리")}
         </div>
         <div>
-          <p className="mb-1 text-[12px] text-mute">빠지는 양</p>
+          <p className="mb-1 text-[0.75rem] text-mute">빠지는 양</p>
           {seg(shed, setShed, ["평소", "늘었어요", "많이 늘었어요"], "빠지는 양")}
         </div>
       </div>
-      <button onClick={save} className="mt-3 min-h-10 rounded-full bg-ac px-4 text-[14px] font-semibold text-onac">
+      <button onClick={save} className="mt-3 min-h-10 rounded-full bg-ac px-4 text-[0.875rem] font-semibold text-onac">
         {checks.some((c) => c.date === today) ? "오늘 기록 고치기" : "오늘 기록하기"}
       </button>
 
       {checks.length > 1 && (
-        <ol className="mt-3 flex gap-2 overflow-x-auto text-center text-[11px] text-mute tabular-nums" aria-label="지난 기록">
+        <ol className="mt-3 flex gap-2 overflow-x-auto text-center text-[0.6875rem] text-mute tabular-nums" aria-label="지난 기록">
           {[...checks]
             .sort((a, b) => a.date.localeCompare(b.date))
             .slice(-6)
@@ -120,7 +120,7 @@ export function HairlineCard({ className = "" }: { className?: string }) {
         </ol>
       )}
 
-      <details className="mt-3 rounded-2xl bg-panel p-3 text-[13px]">
+      <details className="mt-3 rounded-2xl bg-panel p-3 text-[0.8125rem]">
         <summary className="cursor-pointer font-semibold">두피 지키는 습관 5가지</summary>
         <ul className="mt-2 space-y-1.5">
           {SCALP_TIPS.map(([t, b]) => (

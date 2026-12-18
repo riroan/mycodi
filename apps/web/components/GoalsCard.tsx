@@ -14,14 +14,14 @@ function Stepper({ value, step, unit, min, max, onChange }: { value: number; ste
   const [text, setText] = useState<string | null>(null);
   return (
     <div className="flex items-center gap-2">
-      <button onClick={() => onChange(r(value - step))} disabled={value - step < min} className="grid size-12 disabled:opacity-40 place-items-center rounded-2xl bg-panel text-[22px]" aria-label="줄이기">
+      <button onClick={() => onChange(r(value - step))} disabled={value - step < min} className="grid size-12 disabled:opacity-40 place-items-center rounded-2xl bg-panel text-[1.375rem]" aria-label="줄이기">
         −
       </button>
       <label className="flex flex-1 items-baseline justify-center gap-1">
         <input
           inputMode="decimal"
           aria-label={`목표 (${unit})`}
-          className="w-28 bg-transparent text-center text-[28px] font-semibold tabular-nums outline-none focus:underline"
+          className="w-28 bg-transparent text-center text-[1.75rem] font-semibold tabular-nums outline-none focus:underline"
           value={text ?? fmtKg(value)}
           onChange={(e) => {
             const t = e.target.value.replace(",", ".").replace(/[^\d.]/g, "");
@@ -31,9 +31,9 @@ function Stepper({ value, step, unit, min, max, onChange }: { value: number; ste
           }}
           onBlur={() => setText(null)}
         />
-        <span className="text-[15px] text-mute">{unit}</span>
+        <span className="text-[0.9375rem] text-mute">{unit}</span>
       </label>
-      <button onClick={() => onChange(r(value + step))} disabled={value + step > max} className="grid size-12 disabled:opacity-40 place-items-center rounded-2xl bg-panel text-[22px]" aria-label="늘리기">
+      <button onClick={() => onChange(r(value + step))} disabled={value + step > max} className="grid size-12 disabled:opacity-40 place-items-center rounded-2xl bg-panel text-[1.375rem]" aria-label="늘리기">
         +
       </button>
     </div>
@@ -80,14 +80,14 @@ export function GoalsCard({ className = "" }: { className?: string }) {
   return (
     <Card className={className}>
       <div className="mb-2 flex items-baseline justify-between gap-2">
-        <h2 className="text-[17px] font-bold">목표</h2>
-        <button onClick={open} className="min-h-9 text-[14px] font-semibold text-ac">
+        <h2 className="text-[1.0625rem] font-bold">목표</h2>
+        <button onClick={open} className="min-h-9 text-[0.875rem] font-semibold text-ac">
           + 목표
         </button>
       </div>
       {goals.length === 0 ? (
         <button onClick={open} className="block w-full rounded-2xl bg-panel px-3.5 py-3 text-left">
-          <p className="text-[15px] font-semibold">목표 하나 세워 보기</p>
+          <p className="text-[0.9375rem] font-semibold">목표 하나 세워 보기</p>
         </button>
       ) : (
         <ul className="divide-y divide-line">
@@ -96,15 +96,15 @@ export function GoalsCard({ className = "" }: { className?: string }) {
             return (
               <li key={g.id} className="py-3 first:pt-1 last:pb-0">
                 <div className="flex items-baseline justify-between gap-2">
-                  <p className="text-[15px] font-semibold">
+                  <p className="text-[0.9375rem] font-semibold">
                     {g.kind === "lift" ? g.lift : KIND_LABEL[g.kind]} {fmtKg(g.target)}
                     {s.unit}
                   </p>
                   <div className="flex items-baseline gap-2">
-                    <span className="text-[13px] tabular-nums text-mute">
+                    <span className="text-[0.8125rem] tabular-nums text-mute">
                       {s.current !== undefined ? `지금 ${fmtKg(Math.round(s.current * 10) / 10)}${s.unit}` : ""}
                     </span>
-                    <button onClick={() => remove(g)} className="text-[13px] text-mute" aria-label={`${g.lift ?? KIND_LABEL[g.kind]} 목표 지우기`}>
+                    <button onClick={() => remove(g)} className="text-[0.8125rem] text-mute" aria-label={`${g.lift ?? KIND_LABEL[g.kind]} 목표 지우기`}>
                       ×
                     </button>
                   </div>
@@ -112,7 +112,7 @@ export function GoalsCard({ className = "" }: { className?: string }) {
                 <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-panel" role="progressbar" aria-label={`${g.kind === "lift" ? g.lift : KIND_LABEL[g.kind]} 목표 진행률`} aria-valuenow={s.pct} aria-valuemin={0} aria-valuemax={100}>
                   <div className={`h-full rounded-full ${s.done ? "bg-ac" : "bg-ink/70"}`} style={{ width: `${Math.max(3, s.pct)}%` }} />
                 </div>
-                <p className={`mt-1.5 text-[12px] ${s.done ? "font-semibold text-ac" : "text-mute"}`}>{s.text}</p>
+                <p className={`mt-1.5 text-[0.75rem] ${s.done ? "font-semibold text-ac" : "text-mute"}`}>{s.text}</p>
               </li>
             );
           })}
@@ -134,14 +134,14 @@ export function GoalsCard({ className = "" }: { className?: string }) {
                       setTarget(c ? Math.ceil((c + 10) / 5) * 5 : 60);
                     }}
                     aria-pressed={(lift || liftNames[0]) === n}
-                    className={`min-h-9 rounded-full px-3 text-[13px] ${(lift || liftNames[0]) === n ? "bg-ink text-bg" : "bg-panel"}`}
+                    className={`min-h-9 rounded-full px-3 text-[0.8125rem] ${(lift || liftNames[0]) === n ? "bg-ink text-bg" : "bg-panel"}`}
                   >
                     {n}
                   </button>
                 ))}
               </div>
             ) : (
-              <p className="rounded-2xl bg-panel p-3 text-[13px] text-mute">운동을 한 번 기록하면 고를 수 있어요.</p>
+              <p className="rounded-2xl bg-panel p-3 text-[0.8125rem] text-mute">운동을 한 번 기록하면 고를 수 있어요.</p>
             ))}
           {!(kind === "lift" && !liftNames.length) && (
             <>
@@ -153,7 +153,7 @@ export function GoalsCard({ className = "" }: { className?: string }) {
                 unit={kind === "waist" ? "cm" : "kg"}
                 onChange={setTarget}
               />
-              <p className="text-center text-[13px] text-mute">
+              <p className="text-center text-[0.8125rem] text-mute">
                 {cur !== undefined ? `지금 ${fmtKg(Math.round(cur * 10) / 10)}${kind === "waist" ? "cm" : "kg"}` : "아직 기록이 없어요. 기록이 생기면 거기서부터 재요"}
               </p>
               <Button className="w-full" onClick={save}>

@@ -15,8 +15,8 @@ export function ConsistencyGrid({ done, today, perWeek }: { done: Record<string,
   return (
     <div className="mt-4">
       <div className="mb-2 flex items-baseline justify-between gap-2">
-        <p className="text-[13px] font-semibold">최근 12주</p>
-        <p className="text-[12px] text-mute tabular-nums">
+        <p className="text-[0.8125rem] font-semibold">최근 12주</p>
+        <p className="text-[0.75rem] text-mute tabular-nums">
           {c.streak > 0 ? (
             <>
               <span className="font-semibold text-ac">{c.streak}주 연속</span> 목표 달성
@@ -27,7 +27,7 @@ export function ConsistencyGrid({ done, today, perWeek }: { done: Record<string,
         </p>
       </div>
       <div className="flex gap-1.5">
-        <div className="grid shrink-0 grid-rows-[14px_repeat(7,auto)] gap-[3px] pr-0.5 text-[10px] leading-none text-mute">
+        <div className="grid shrink-0 grid-rows-[14px_repeat(7,auto)] gap-[3px] pr-0.5 text-[0.625rem] leading-none text-mute">
           <span />
           {DAY.map((d, i) => (
             <span key={d} className="flex h-3.5 items-center sm:h-4">
@@ -38,7 +38,7 @@ export function ConsistencyGrid({ done, today, perWeek }: { done: Record<string,
         <div className="grid min-w-0 flex-1 grid-cols-12 gap-[3px]" role="img" aria-label={`최근 12주 동안 ${c.total}회 운동, ${c.streak}주 연속 목표 달성`}>
           {c.weeks.map((w, i) => (
             <div key={w.start} className="grid grid-rows-[14px_repeat(7,auto)] gap-[3px]">
-              <span className="whitespace-nowrap text-[10px] leading-none text-mute">{months[i]}</span>
+              <span className="whitespace-nowrap text-[0.625rem] leading-none text-mute">{months[i]}</span>
               {w.days.map((d) => (
                 <span
                   key={d.date}
@@ -64,7 +64,7 @@ export function ConsistencyGrid({ done, today, perWeek }: { done: Record<string,
           ))}
         </div>
       </div>
-      <p className="mt-2 text-[11px] text-mute">아래 막대는 주 {perWeek}회 목표를 채운 주</p>
+      <p className="mt-2 text-[0.6875rem] text-mute">아래 막대는 주 {perWeek}회 목표를 채운 주</p>
     </div>
   );
 }

@@ -54,7 +54,7 @@ function UnsentNotice() {
   if (!n) return null;
   return (
     <div role="status" className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+4.5rem)] z-30 flex justify-center lg:bottom-4 lg:left-64">
-      <p className="rounded-full bg-ink/90 px-3.5 py-1.5 text-[12px] text-bg shadow">서버에 저장 대기 중 · 연결되면 올려요 (기기엔 저장됨)</p>
+      <p className="rounded-full bg-ink/90 px-3.5 py-1.5 text-[0.75rem] text-bg shadow">서버에 저장 대기 중 · 연결되면 올려요 (기기엔 저장됨)</p>
     </div>
   );
 }

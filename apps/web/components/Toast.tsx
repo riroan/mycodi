@@ -26,7 +26,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       {children}
       <div className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+84px)] z-50 flex justify-center px-4 lg:bottom-8 lg:left-64" aria-live="polite">
         {msg && (
-          <div key={msg.id} className="toast-in pointer-events-auto flex max-w-md items-center gap-3 rounded-2xl bg-ink py-3 pl-4 pr-2 text-[14px] text-bg shadow-lg">
+          <div key={msg.id} className="toast-in pointer-events-auto flex max-w-md items-center gap-3 rounded-2xl bg-ink py-3 pl-4 pr-2 text-[0.875rem] text-bg shadow-lg">
             <span className="min-w-0 flex-1">{msg.text}</span>
             {msg.action && (
               <button

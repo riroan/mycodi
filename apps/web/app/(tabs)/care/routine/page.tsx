@@ -54,11 +54,11 @@ export default function RoutinePage() {
           <EventCard />
           <Card>
             <div className="mb-1 flex items-baseline justify-between gap-2">
-              <h2 className="text-[17px] font-bold">챙길 때가 된 것</h2>
-              <span className="text-[13px] text-mute tabular-nums">{urgent.length}개</span>
+              <h2 className="text-[1.0625rem] font-bold">챙길 때가 된 것</h2>
+              <span className="text-[0.8125rem] text-mute tabular-nums">{urgent.length}개</span>
             </div>
             {urgent.length === 0 ? (
-              <p className="py-3 text-[14px] text-mute">
+              <p className="py-3 text-[0.875rem] text-mute">
                 {list.some((s) => s.last) ? "지금은 다 괜찮아요. 가까워지면 여기에 올라와요." : "아래에서 마지막으로 한 날을 알려 주면 주기를 계산해요."}
               </p>
             ) : (
@@ -74,7 +74,7 @@ export default function RoutinePage() {
                   downloadIcs(cyclesIcs(log, today), "mycodi-care.ics");
                   toast("캘린더 파일을 만들었어요. 열면 다음 예정일이 들어가요");
                 }}
-                className="mt-2 min-h-9 text-[13px] font-semibold text-ac"
+                className="mt-2 min-h-9 text-[0.8125rem] font-semibold text-ac"
               >
                 다음 예정일 캘린더에 넣기
               </button>
@@ -83,20 +83,23 @@ export default function RoutinePage() {
 
           {never.length > 0 && (
             <Card>
-              <h2 className="text-[17px] font-bold">처음 기록하기</h2>
+              <h2 className="text-[1.0625rem] font-bold">처음 기록하기</h2>
               <ul className="mt-2 divide-y divide-line">
                 {never.map((s) => (
-                  <li key={s.def.key} className="flex items-center gap-2 py-2">
-                    <button onClick={() => setEdit(s.def.key)} className="min-w-0 flex-1 text-left">
-                      <span className="block truncate text-[15px]">{s.def.label}</span>
-                      <span className="text-[12px] text-mute">{s.every}일마다</span>
+                  // 큰 글씨면 이름을 자르지 않고 버튼을 다음 줄로 넘긴다
+                  <li key={s.def.key} className="flex flex-wrap items-center gap-x-2 gap-y-1 py-2">
+                    <button onClick={() => setEdit(s.def.key)} className="min-w-[7.5rem] flex-1 text-left">
+                      <span className="block text-[0.9375rem]">{s.def.label}</span>
+                      <span className="text-[0.75rem] text-mute">{s.every}일마다</span>
                     </button>
-                    <button onClick={() => setEdit(s.def.key)} className="min-h-11 rounded-2xl px-2.5 text-[13px] text-mute hover:text-ink">
+                    <span className="ml-auto flex gap-1">
+                    <button onClick={() => setEdit(s.def.key)} className="min-h-11 whitespace-nowrap rounded-2xl px-2.5 text-[0.8125rem] text-mute hover:text-ink">
                       날짜 넣기
                     </button>
-                    <button onClick={() => done(s.def.key, s.def.label)} className="min-h-11 rounded-2xl bg-panel px-3 text-[13px] font-semibold transition hover:bg-line/60">
+                    <button onClick={() => done(s.def.key, s.def.label)} className="min-h-11 whitespace-nowrap rounded-2xl bg-panel px-3 text-[0.8125rem] font-semibold transition hover:bg-line/60">
                       오늘 했어요
                     </button>
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -107,7 +110,7 @@ export default function RoutinePage() {
         <div className="space-y-3 lg:space-y-5">
           {groups.map(({ g, items }) => (
             <Card key={g}>
-              <h2 className="text-[17px] font-bold">{CYCLE_GROUP_LABEL[g]}</h2>
+              <h2 className="text-[1.0625rem] font-bold">{CYCLE_GROUP_LABEL[g]}</h2>
               <ul className="mt-1 divide-y divide-line">
                 {items.map((s) => (
                   <CycleRow key={s.def.key} s={s} onDone={() => done(s.def.key, s.def.label)} onOpen={() => setEdit(s.def.key)} />
@@ -117,14 +120,14 @@ export default function RoutinePage() {
           ))}
           {offDefs.length > 0 && (
             <div>
-              <button onClick={() => setShowOff(!showOff)} className="min-h-11 text-[13px] text-mute" aria-expanded={showOff}>
+              <button onClick={() => setShowOff(!showOff)} className="min-h-11 text-[0.8125rem] text-mute" aria-expanded={showOff}>
                 꺼 둔 항목 {offDefs.length}개 {showOff ? "숨기기" : "보기"}
               </button>
               {showOff && (
                 <ul className="flex flex-wrap gap-1.5">
                   {offDefs.map((d) => (
                     <li key={d.key}>
-                      <button onClick={() => patch(d.key, { off: false })} className="min-h-9 rounded-full bg-panel px-3 text-[13px]">
+                      <button onClick={() => patch(d.key, { off: false })} className="min-h-9 rounded-full bg-panel px-3 text-[0.8125rem]">
                         {d.label} 다시 켜기
                       </button>
                     </li>
@@ -139,37 +142,37 @@ export default function RoutinePage() {
       <Sheet open={!!editDef} onClose={() => setEdit(null)} title={editDef?.label ?? ""}>
         {editDef && editStatus && (
           <div className="space-y-4">
-            <p className="rounded-2xl bg-panel p-3 text-[14px] leading-relaxed">{editDef.tip}</p>
+            <p className="rounded-2xl bg-panel p-3 text-[0.875rem] leading-relaxed">{editDef.tip}</p>
             <div>
-              <p className="mb-1.5 text-[13px] text-mute">며칠마다</p>
+              <p className="mb-1.5 text-[0.8125rem] text-mute">며칠마다</p>
               <div className="flex items-center gap-2">
                 <button
-                  className="h-11 w-11 rounded-2xl bg-panel text-[20px]"
+                  className="h-11 w-11 rounded-2xl bg-panel text-[1.25rem]"
                   onClick={() => patch(editDef.key, { every: Math.max(1, editStatus.every - (editStatus.every > 14 ? 7 : 1)) })}
                   aria-label="주기 줄이기"
                 >
                   −
                 </button>
-                <span className="min-w-20 text-center text-[20px] font-semibold tabular-nums">{editStatus.every}일</span>
+                <span className="min-w-20 text-center text-[1.25rem] font-semibold tabular-nums">{editStatus.every}일</span>
                 <button
-                  className="h-11 w-11 rounded-2xl bg-panel text-[20px]"
+                  className="h-11 w-11 rounded-2xl bg-panel text-[1.25rem]"
                   onClick={() => patch(editDef.key, { every: Math.min(365, editStatus.every + (editStatus.every >= 14 ? 7 : 1)) })}
                   aria-label="주기 늘리기"
                 >
                   +
                 </button>
                 {raw[editDef.key]?.every !== undefined && (
-                  <button className="ml-auto min-h-11 px-2 text-[13px] text-mute" onClick={() => patch(editDef.key, { every: undefined })}>
+                  <button className="ml-auto min-h-11 px-2 text-[0.8125rem] text-mute" onClick={() => patch(editDef.key, { every: undefined })}>
                     기본값으로
                   </button>
                 )}
               </div>
               {editStatus.actual !== undefined && (
-                <p className="mt-1.5 text-[12px] text-mute">실제로는 평균 {editStatus.actual}일마다 하고 있어요.</p>
+                <p className="mt-1.5 text-[0.75rem] text-mute">실제로는 평균 {editStatus.actual}일마다 하고 있어요.</p>
               )}
             </div>
             <label className="block">
-              <span className="mb-1.5 block text-[13px] text-mute">한 날 추가</span>
+              <span className="mb-1.5 block text-[0.8125rem] text-mute">한 날 추가</span>
               <input
                 type="date"
                 max={today}
@@ -183,13 +186,13 @@ export default function RoutinePage() {
             </label>
             {(editEntry?.done.length ?? 0) > 0 && (
               <div>
-                <p className="mb-1 text-[13px] text-mute">기록</p>
+                <p className="mb-1 text-[0.8125rem] text-mute">기록</p>
                 <ul className="flex flex-wrap gap-1.5">
                   {[...editEntry!.done].reverse().map((d) => (
                     <li key={d}>
                       <button
                         onClick={() => unmark(editDef.key, d)}
-                        className="min-h-9 rounded-full bg-panel px-3 text-[13px] tabular-nums"
+                        className="min-h-9 rounded-full bg-panel px-3 text-[0.8125rem] tabular-nums"
                         aria-label={`${d} 기록 지우기`}
                       >
                         {d.slice(2).replaceAll("-", ".")} ✕

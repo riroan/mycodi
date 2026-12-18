@@ -115,7 +115,11 @@ export function formatSets(sets: SetEntry[], kind: LiftKind): string {
 }
 
 export function fmtKg(w: number): string {
-  // 원판 1.25kg 같은 값이 1.3으로 보이지 않게 소수 둘째 자리까지 (뒤 0은 지운다)
+  return Number.isInteger(w) ? String(w) : w.toFixed(1).replace(/\.0$/, "");
+}
+
+/** 원판 무게: 1.25kg 원판이 1.3으로 보이지 않게 소수 둘째 자리까지 (뒤 0은 지운다) */
+export function fmtPlate(w: number): string {
   return Number.isInteger(w) ? String(w) : String(Number(w.toFixed(2)));
 }
 

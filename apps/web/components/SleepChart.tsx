@@ -84,7 +84,7 @@ export function SleepChart({ log, today, days = 14, height = 180 }: { log: Sleep
       </svg>
       {h && (
         <div
-          className="pointer-events-none absolute top-0 z-10 rounded-xl bg-ink px-3 py-2 text-[12px] leading-snug text-bg shadow-lg"
+          className="pointer-events-none absolute top-0 z-10 rounded-xl bg-ink px-3 py-2 text-[0.75rem] leading-snug text-bg shadow-lg"
           style={{ left: Math.min(Math.max(0, pad.l + step * hover! + step / 2 - 70), w - 140), width: 140 }}
         >
           <p className="font-semibold">{`${Number(h.slice(5, 7))}/${Number(h.slice(8))}`} 아침</p>
@@ -100,7 +100,7 @@ export function SleepChart({ log, today, days = 14, height = 180 }: { log: Sleep
           )}
         </div>
       )}
-      <p className="mt-1 flex items-center gap-3 text-[11px] text-mute">
+      <p className="mt-1 flex items-center gap-3 text-[0.6875rem] text-mute">
         <span className="flex items-center gap-1.5">
           <span className="inline-block h-2.5 w-2 rounded-[2px]" style={{ background: "var(--chart)" }} />
           잔 시간

@@ -44,7 +44,7 @@ export function OrdersPanel() {
     toast("반품으로 기록했어요", { label: "되돌리기", run: () => setOrders(restoreById([o])) });
   }
 
-  if (!orders.length) return <p className="rounded-2xl bg-panel p-3 text-[13px] text-mute">아직 주문이 없어요.</p>;
+  if (!orders.length) return <p className="rounded-2xl bg-panel p-3 text-[0.8125rem] text-mute">아직 주문이 없어요.</p>;
 
   return (
     <div className="space-y-5">
@@ -56,31 +56,31 @@ export function OrdersPanel() {
             return (
               <li key={o.id} className="rounded-2xl border border-line p-4">
                 <div className="flex items-baseline justify-between gap-2">
-                  <p className="min-w-0 truncate text-[15px] font-semibold">{o.name}</p>
-                  <p className="shrink-0 text-[13px] font-semibold text-ac">{STAGE_LABEL[s.stage]}</p>
+                  <p className="min-w-0 truncate text-[0.9375rem] font-semibold">{o.name}</p>
+                  <p className="shrink-0 text-[0.8125rem] font-semibold text-ac">{STAGE_LABEL[s.stage]}</p>
                 </div>
-                <p className="mt-0.5 text-[12px] text-mute tabular-nums">
+                <p className="mt-0.5 text-[0.75rem] text-mute tabular-nums">
                   {o.size ? `${o.size} · ` : ""}
                   {md(o.orderedOn)} 주문{arrived ? ` · ${md(o.arrivedOn!)} 받음` : ""}
                 </p>
                 {!arrived && (
-                  <button onClick={() => update(o.id, { arrivedOn: today })} className="mt-2.5 min-h-10 w-full rounded-full bg-ink text-[13px] font-semibold text-bg">
+                  <button onClick={() => update(o.id, { arrivedOn: today })} className="mt-2.5 min-h-10 w-full rounded-full bg-ink text-[0.8125rem] font-semibold text-bg">
                     받았어요
                   </button>
                 )}
                 {arrived && (
                   <>
-                    <p className={`mt-3 text-[13px] ${(s.returnLeft ?? 0) <= 2 ? "font-semibold" : ""}`}>
+                    <p className={`mt-3 text-[0.8125rem] ${(s.returnLeft ?? 0) <= 2 ? "font-semibold" : ""}`}>
                       {s.returnLeft! >= 0
                         ? `반품은 ${md(s.returnBy!)}까지 (${s.returnLeft === 0 ? "오늘 마감" : `${s.returnLeft}일 남음`}). 입어 보고 정하세요.`
                         : "반품 기간이 지났어요."}
                     </p>
                     <div className="mt-2.5 flex gap-2">
-                      <button onClick={() => toCloset(o)} className="min-h-10 flex-1 rounded-full bg-ink text-[13px] font-semibold text-bg">
+                      <button onClick={() => toCloset(o)} className="min-h-10 flex-1 rounded-full bg-ink text-[0.8125rem] font-semibold text-bg">
                         옷장에 넣기
                       </button>
                       {s.returnLeft! >= 0 && (
-                        <button onClick={() => returned(o)} className="min-h-10 flex-1 rounded-full border border-line text-[13px] font-semibold">
+                        <button onClick={() => returned(o)} className="min-h-10 flex-1 rounded-full border border-line text-[0.8125rem] font-semibold">
                           반품했어요
                         </button>
                       )}
@@ -94,8 +94,8 @@ export function OrdersPanel() {
       )}
       {done.length > 0 && (
         <section>
-          <h3 className="mb-1.5 text-[14px] font-bold">지난 주문</h3>
-          <ul className="divide-y divide-line text-[13px]">
+          <h3 className="mb-1.5 text-[0.875rem] font-bold">지난 주문</h3>
+          <ul className="divide-y divide-line text-[0.8125rem]">
             {done.map((o) => (
               <li key={o.id} className="flex justify-between gap-2 py-2">
                 <span className="min-w-0 truncate">{o.name}</span>

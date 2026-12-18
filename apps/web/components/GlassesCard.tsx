@@ -55,8 +55,8 @@ export function GlassesCard({ className = "" }: { className?: string }) {
 
   return (
     <Card className={className}>
-      <h2 className="text-[17px] font-bold">안경테 고르기</h2>
-      <p className="mt-1 text-[14px]">
+      <h2 className="text-[1.0625rem] font-bold">안경테 고르기</h2>
+      <p className="mt-1 text-[0.875rem]">
         <b className="font-semibold">{FACE_LABEL[hair.face]}</b> 얼굴 · {why}
       </p>
 
@@ -69,16 +69,16 @@ export function GlassesCard({ className = "" }: { className?: string }) {
             className={`rounded-2xl border p-2 text-center ${cur === p.shape ? "border-ac bg-acbg" : "border-line hover:bg-panel"}`}
           >
             <FrameArt shape={p.shape} className={`mx-auto h-8 w-full ${cur === p.shape ? "text-ac" : "text-ink"}`} />
-            <span className="mt-1 block text-[13px] font-semibold">
+            <span className="mt-1 block text-[0.8125rem] font-semibold">
               {p.label}
-              {i === 0 && <span className="ml-1 text-[11px] font-normal text-mute">1순위</span>}
+              {i === 0 && <span className="ml-1 text-[0.6875rem] font-normal text-mute">1순위</span>}
             </span>
           </button>
         ))}
       </div>
-      <p className="mt-2 text-[13px] text-mute">{FRAME_INFO[cur].what}</p>
+      <p className="mt-2 text-[0.8125rem] text-mute">{FRAME_INFO[cur].what}</p>
 
-      <dl className="mt-3 space-y-1.5 text-[13px]">
+      <dl className="mt-3 space-y-1.5 text-[0.8125rem]">
         {avoid.length > 0 && (
           <div className="flex gap-2">
             <dt className="w-14 shrink-0 text-mute">피할 모양</dt>
@@ -104,7 +104,7 @@ export function GlassesCard({ className = "" }: { className?: string }) {
         </div>
       </dl>
 
-      <a href={musinsaSearchUrl(q)} target="_blank" rel="noreferrer" className="mt-3 inline-flex min-h-9 items-center text-[13px] font-semibold text-ac">
+      <a href={musinsaSearchUrl(q)} target="_blank" rel="noreferrer" className="mt-3 inline-flex min-h-9 items-center text-[0.8125rem] font-semibold text-ac">
         무신사에서 “{q}” 찾아보기 ›
       </a>
     </Card>

@@ -26,12 +26,12 @@ function Shot({ p, label, weight }: { p?: BodyPhoto; label: string; weight?: num
           // eslint-disable-next-line @next/next/no-img-element
           <img src={p.src} alt={`${label} ${p.date}`} className="h-full w-full object-cover" />
         ) : (
-          <div className="grid h-full place-items-center text-[13px] text-mute">사진 없음</div>
+          <div className="grid h-full place-items-center text-[0.8125rem] text-mute">사진 없음</div>
         )}
-        <span className="absolute left-2 top-2 rounded-full bg-black/55 px-2 py-0.5 text-[12px] font-semibold text-white">{label}</span>
+        <span className="absolute left-2 top-2 rounded-full bg-black/55 px-2 py-0.5 text-[0.75rem] font-semibold text-white">{label}</span>
       </div>
       {p && (
-        <figcaption className="mt-1.5 flex items-baseline justify-between text-[13px] tabular-nums">
+        <figcaption className="mt-1.5 flex items-baseline justify-between text-[0.8125rem] tabular-nums">
           <span>{short(p.date)}</span>
           {weight !== undefined && <span className="text-mute">{weight}kg</span>}
         </figcaption>
@@ -91,21 +91,21 @@ export function ProgressPhotos({ body }: { body: BodyLog }) {
     <Card className="lg:col-span-2">
       <div className="mb-3 flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <h2 className="text-[17px] font-bold">변화 사진</h2>
-          <p className="text-[12px] text-mute">
+          <h2 className="text-[1.0625rem] font-bold">변화 사진</h2>
+          <p className="text-[0.75rem] text-mute">
             {sinceLast === undefined ? "첫 사진을 남겨 두면 변화가 보여요" : sinceLast >= 14 ? `마지막 사진이 ${sinceLast}일 전이에요. 한 장 남겨 볼까요?` : `마지막 사진 ${sinceLast === 0 ? "오늘" : `${sinceLast}일 전`}`}
           </p>
         </div>
-        <button onClick={() => input.current?.click()} className="min-h-11 shrink-0 rounded-full bg-ink px-4 text-[14px] font-semibold text-bg">
+        <button onClick={() => input.current?.click()} className="min-h-11 shrink-0 rounded-full bg-ink px-4 text-[0.875rem] font-semibold text-bg">
           사진 추가
         </button>
         <input ref={input} type="file" accept="image/*" capture="user" className="hidden" onChange={(e) => { void add(e.target.files); e.target.value = ""; }} />
       </div>
 
       {sorted.length === 0 ? (
-        <div className="rounded-2xl bg-panel p-4 text-[14px] leading-relaxed">
+        <div className="rounded-2xl bg-panel p-4 text-[0.875rem] leading-relaxed">
           <p className="font-semibold">숫자보다 눈으로 보는 게 동기부여가 돼요</p>
-          <ul className="mt-1.5 list-disc space-y-0.5 pl-5 text-[13px] text-mute">
+          <ul className="mt-1.5 list-disc space-y-0.5 pl-5 text-[0.8125rem] text-mute">
             <li>아침, 같은 장소·조명에서</li>
             <li>정면·옆모습, 팔은 자연스럽게</li>
             <li>2~4주에 한 번이면 충분해요</li>
@@ -119,7 +119,7 @@ export function ProgressPhotos({ body }: { body: BodyLog }) {
               <Shot p={after} label="지금" weight={wb} />
             </div>
             {before && after && (
-              <p className="mt-2 text-center text-[13px] text-mute tabular-nums">
+              <p className="mt-2 text-center text-[0.8125rem] text-mute tabular-nums">
                 {days}일 동안{wa !== undefined && wb !== undefined ? ` · ${wb - wa > 0 ? "+" : ""}${(Math.round((wb - wa) * 10) / 10).toFixed(1)}kg` : ""}
               </p>
             )}
@@ -134,7 +134,7 @@ export function ProgressPhotos({ body }: { body: BodyLog }) {
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={p.src} alt={short(p.date)} className="aspect-[3/4] w-full object-cover" />
                     </button>
-                    <div className="mt-1 flex items-center justify-between text-[11px] text-mute tabular-nums">
+                    <div className="mt-1 flex items-center justify-between text-[0.6875rem] text-mute tabular-nums">
                       <span>{short(p.date)}</span>
                       <button onClick={() => remove(p)} className="px-1" aria-label={`${p.date} 사진 지우기`}>
                         ✕

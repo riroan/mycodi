@@ -142,14 +142,14 @@ export function ItemEditor({
       <div className="flex gap-3">
         <button type="button" onClick={() => fileRef.current?.click()} className="relative h-28 w-28 shrink-0" aria-label="사진 선택">
           <ItemThumb item={preview} className="h-28 w-28" />
-          <span className="absolute inset-x-1 bottom-1 rounded-lg bg-black/55 py-0.5 text-center text-[11px] text-white">{d.image ? "사진 바꾸기" : "사진 찍기"}</span>
+          <span className="absolute inset-x-1 bottom-1 rounded-lg bg-black/55 py-0.5 text-center text-[0.6875rem] text-white">{d.image ? "사진 바꾸기" : "사진 찍기"}</span>
         </button>
         <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} />
         <div className="min-w-0 flex-1 space-y-2">
           <Field label="이름">
             <input className={inputCls} value={d.name} placeholder="예: 싱글 코트" onChange={(e) => set({ name: e.target.value })} />
           </Field>
-          <p className="text-[13px] text-mute">
+          <p className="text-[0.8125rem] text-mute">
             {tagging === "loading"
               ? "사진을 보고 분류하는 중…"
               : tagging === "done"
@@ -158,7 +158,7 @@ export function ItemEditor({
                   ? "사진을 찍으면 종류·색을 자동으로 채워요."
                   : ""}
           </p>
-          {msg && <p className="text-[13px] text-warn">{msg}</p>}
+          {msg && <p className="text-[0.8125rem] text-warn">{msg}</p>}
         </div>
       </div>
 
@@ -196,20 +196,20 @@ export function ItemEditor({
                 className={`relative aspect-square rounded-full border ${idx >= 0 ? "border-ac ring-2 ring-ac" : "border-line"}`}
                 style={{ background: COLORS[c].hex }}
               >
-                {idx >= 0 && <span className="absolute -right-1 -top-1 grid h-4 w-4 place-items-center rounded-full bg-ac text-[10px] font-bold text-onac">{idx + 1}</span>}
+                {idx >= 0 && <span className="absolute -right-1 -top-1 grid h-4 w-4 place-items-center rounded-full bg-ac text-[0.625rem] font-bold text-onac">{idx + 1}</span>}
               </button>
             );
           })}
         </div>
-        <p className="mt-1 text-[13px]">{d.colors.map((c) => COLORS[c].label).join(" / ")}</p>
+        <p className="mt-1 text-[0.8125rem]">{d.colors.map((c) => COLORS[c].label).join(" / ")}</p>
       </div>
 
       <div>
-        <p className="mb-1.5 text-[13px] text-mute">두께: {WARMTH_HINT[d.warmth]}</p>
+        <p className="mb-1.5 text-[0.8125rem] text-mute">두께: {WARMTH_HINT[d.warmth]}</p>
         <Seg value={d.warmth} options={[1, 2, 3, 4, 5].map((v) => ({ v: v as Warmth, label: String(v) }))} onChange={(v) => set({ warmth: v })} />
       </div>
       <div>
-        <p className="mb-1.5 text-[13px] text-mute">격식: {FORMAL_HINT[d.formality]}</p>
+        <p className="mb-1.5 text-[0.8125rem] text-mute">격식: {FORMAL_HINT[d.formality]}</p>
         <Seg value={d.formality} options={[1, 2, 3, 4, 5].map((v) => ({ v: v as Formality, label: String(v) }))} onChange={(v) => set({ formality: v })} />
       </div>
 
@@ -248,7 +248,7 @@ export function ItemEditor({
       </div>
 
       {isNew && dupes.length > 0 && (
-        <p className="rounded-2xl border border-warn/40 bg-warn/5 px-3 py-2 text-[13px]">
+        <p className="rounded-2xl border border-warn/40 bg-warn/5 px-3 py-2 text-[0.8125rem]">
           <b>비슷한 옷이 이미 있어요:</b> {dupes.slice(0, 3).map((x) => x.name).join(", ")}
         </p>
       )}

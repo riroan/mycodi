@@ -63,7 +63,7 @@ export function ItemDetail({
   if (label)
     return (
       <div className="space-y-3">
-        <button onClick={() => setLabel(false)} className="min-h-9 text-[14px] font-semibold text-ac">
+        <button onClick={() => setLabel(false)} className="min-h-9 text-[0.875rem] font-semibold text-ac">
           ‹ {item.name}
         </button>
         <CareLabel />
@@ -77,25 +77,25 @@ export function ItemDetail({
       <div className="flex gap-4">
         <ItemThumb item={item} className="aspect-[4/5] w-32 shrink-0 lg:w-40" />
         <div className="min-w-0 flex-1 py-1">
-          <p className="text-[13px] text-mute">{CAT_LABEL[item.category]}</p>
-          <h3 className="text-[22px] font-bold leading-tight">{item.name}</h3>
+          <p className="text-[0.8125rem] text-mute">{CAT_LABEL[item.category]}</p>
+          <h3 className="text-[1.375rem] font-bold leading-tight">{item.name}</h3>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {item.colors.map((c) => (
-              <span key={c} className="flex items-center gap-1.5 rounded-full bg-panel px-2.5 py-1 text-[12px]">
+              <span key={c} className="flex items-center gap-1.5 rounded-full bg-panel px-2.5 py-1 text-[0.75rem]">
                 <span className="size-2.5 rounded-full border border-line" style={{ background: COLORS[c].hex }} />
                 {COLORS[c].label}
               </span>
             ))}
-            <span className="rounded-full bg-panel px-2.5 py-1 text-[12px]">{WARMTH[item.warmth]}</span>
-            <span className="rounded-full bg-panel px-2.5 py-1 text-[12px]">{FORMALITY[item.formality]}</span>
+            <span className="rounded-full bg-panel px-2.5 py-1 text-[0.75rem]">{WARMTH[item.warmth]}</span>
+            <span className="rounded-full bg-panel px-2.5 py-1 text-[0.75rem]">{FORMALITY[item.formality]}</span>
           </div>
           {fit !== 0 && (
-            <p className={`mt-2 text-[12px] ${fit > 0 ? "text-ac" : "text-mute"}`}>
+            <p className={`mt-2 text-[0.75rem] ${fit > 0 ? "text-ac" : "text-mute"}`}>
               {fit > 0 ? `${TONE_INFO[profile.tone!].label}에 잘 맞는 색이에요` : `${TONE_INFO[profile.tone!].label}엔 얼굴 가까이 아쉬운 색 · 이너로 받쳐 입기`}
             </p>
           )}
           {item.source?.url && (
-            <a href={item.source.url} target="_blank" rel="noreferrer" className="mt-2 inline-block text-[13px] font-semibold text-ac">
+            <a href={item.source.url} target="_blank" rel="noreferrer" className="mt-2 inline-block text-[0.8125rem] font-semibold text-ac">
               구매한 상품 보기 →
             </a>
           )}
@@ -104,22 +104,22 @@ export function ItemDetail({
 
       <dl className="grid grid-cols-3 divide-x divide-line rounded-2xl bg-panel py-3 text-center">
         <div>
-          <dt className="text-[12px] text-mute">입은 횟수</dt>
-          <dd className="mt-0.5 text-[18px] font-bold tabular-nums">{n}번</dd>
+          <dt className="text-[0.75rem] text-mute">입은 횟수</dt>
+          <dd className="mt-0.5 text-[1.125rem] font-bold tabular-nums">{n}번</dd>
         </div>
         <div>
-          <dt className="text-[12px] text-mute">마지막 착용</dt>
-          <dd className="mt-0.5 text-[18px] font-bold">{lastLabel}</dd>
+          <dt className="text-[0.75rem] text-mute">마지막 착용</dt>
+          <dd className="mt-0.5 text-[1.125rem] font-bold">{lastLabel}</dd>
         </div>
         <div>
-          <dt className="text-[12px] text-mute">회당 가격</dt>
-          <dd className="mt-0.5 text-[18px] font-bold tabular-nums">{cpw ? `${cpw.toLocaleString()}원` : "—"}</dd>
+          <dt className="text-[0.75rem] text-mute">회당 가격</dt>
+          <dd className="mt-0.5 text-[1.125rem] font-bold tabular-nums">{cpw ? `${cpw.toLocaleString()}원` : "—"}</dd>
         </div>
       </dl>
 
       {onLaundry && wash.limit !== undefined && (
         <div className="flex items-center gap-3 rounded-2xl border border-line px-3.5 py-2.5">
-          <p className="min-w-0 flex-1 text-[13px]">
+          <p className="min-w-0 flex-1 text-[0.8125rem]">
             {item.inLaundry ? (
               <span className="font-semibold">빨래 바구니에 있어요</span>
             ) : (
@@ -128,35 +128,35 @@ export function ItemDetail({
                 <span className="text-mute"> · {wash.limit === 1 ? "한 번 입으면 빨기" : `${wash.limit}번마다 빨기`}</span>
               </>
             )}
-                      {wg && <span className="mt-0.5 block text-[12px] text-mute">{WASH_GROUP[wg].label} · {WASH_GROUP[wg].how}</span>}
+                      {wg && <span className="mt-0.5 block text-[0.75rem] text-mute">{WASH_GROUP[wg].label} · {WASH_GROUP[wg].how}</span>}
           </p>
-          <button onClick={() => onLaundry(item, !!item.inLaundry)} className="min-h-9 shrink-0 text-[13px] font-semibold text-ac">
+          <button onClick={() => onLaundry(item, !!item.inLaundry)} className="min-h-9 shrink-0 text-[0.8125rem] font-semibold text-ac">
             {item.inLaundry ? "빨래 끝" : "바구니에 넣기"}
           </button>
         </div>
       )}
 
-      <div className="rounded-2xl border border-line px-3.5 py-2.5 text-[13px]">
+      <div className="rounded-2xl border border-line px-3.5 py-2.5 text-[0.8125rem]">
         <p className="flex items-baseline justify-between gap-2">
           <span>
             <b className="font-semibold">수명</b> <span className={life.stage === "replace" ? "font-semibold text-warn" : "text-mute"}>{LIFE_STAGE[life.stage]}</span>
           </span>
-          <span className="text-[12px] text-mute tabular-nums">
+          <span className="text-[0.75rem] text-mute tabular-nums">
             {life.wears}/{life.expected}번{life.endMonth ? ` · ${Number(life.endMonth.slice(0, 4))}년 ${Number(life.endMonth.slice(5))}월쯤 교체` : ""}
           </span>
         </p>
         <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-panel" role="img" aria-label={`수명 ${Math.round(Math.min(1, life.used) * 100)}% 사용`}>
           <span className={`block h-full rounded-full ${life.stage === "replace" ? "bg-warn" : "bg-ac"}`} style={{ width: `${Math.max(3, Math.min(100, life.used * 100))}%` }} />
         </span>
-        <p className="mt-1.5 text-[12px] text-mute">오래 입으려면: {life.extend}</p>
+        <p className="mt-1.5 text-[0.75rem] text-mute">오래 입으려면: {life.extend}</p>
       </div>
 
       <div className="grid grid-cols-2 gap-2">
-        <button onClick={() => setStain(true)} className="flex min-h-11 items-center justify-between rounded-2xl border border-line px-3.5 text-[13px] hover:bg-panel">
+        <button onClick={() => setStain(true)} className="flex min-h-11 items-center justify-between rounded-2xl border border-line px-3.5 text-[0.8125rem] hover:bg-panel">
           <span className="font-semibold">얼룩 응급처치</span>
           <span aria-hidden className="text-mute">›</span>
         </button>
-        <button onClick={() => setLabel(true)} className="flex min-h-11 items-center justify-between rounded-2xl border border-line px-3.5 text-[13px] hover:bg-panel">
+        <button onClick={() => setLabel(true)} className="flex min-h-11 items-center justify-between rounded-2xl border border-line px-3.5 text-[0.8125rem] hover:bg-panel">
           <span className="font-semibold">세탁 기호 읽기</span>
           <span aria-hidden className="text-mute">›</span>
         </button>
@@ -171,7 +171,7 @@ export function ItemDetail({
             {saved.slice(0, 4).map((o) => (
               <li key={o.id}>
                 <OutfitBoard pieces={o.itemIds.map((id) => byId.get(id)).filter((i): i is Item => !!i).map(itemToPiece)} className="aspect-square" />
-                <p className="mt-1 truncate text-[13px] font-medium">{o.title}</p>
+                <p className="mt-1 truncate text-[0.8125rem] font-medium">{o.title}</p>
               </li>
             ))}
           </ul>
@@ -189,22 +189,22 @@ export function ItemDetail({
                     p.item ? (
                       <ItemThumb key={i} item={p.item} className="size-10 ring-2 ring-card" />
                     ) : (
-                      <span key={i} className="grid size-10 place-items-center rounded-2xl border border-dashed border-line bg-card text-[11px] text-mute ring-2 ring-card">
+                      <span key={i} className="grid size-10 place-items-center rounded-2xl border border-dashed border-line bg-card text-[0.6875rem] text-mute ring-2 ring-card">
                         ?
                       </span>
                     ),
                   )}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[14px] font-semibold">{m.look.title}</p>
-                  <p className="text-[12px] text-mute">
+                  <p className="truncate text-[0.875rem] font-semibold">{m.look.title}</p>
+                  <p className="text-[0.75rem] text-mute">
                     {MOOD_LABEL[m.look.mood]} · {m.owned === m.total ? "옷장으로 완성" : `${m.total - m.owned}개 더 있으면 완성`}
                   </p>
                 </div>
               </li>
             ))}
           </ul>
-          <Link href="/looks" className="mt-2 inline-flex min-h-11 items-center text-[14px] font-semibold text-ac">
+          <Link href="/looks" className="mt-2 inline-flex min-h-11 items-center text-[0.875rem] font-semibold text-ac">
             룩북 전체 보기 →
           </Link>
         </section>

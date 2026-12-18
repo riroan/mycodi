@@ -4,6 +4,7 @@ import { FormGuideBox } from "./FormGuide";
 import {
   alternativesFor,
   fmtKg,
+  fmtPlate,
   formatSets,
   liftHistory,
   liftKind,
@@ -41,16 +42,16 @@ function Plates({ total }: { total: number }) {
         ))}
         <span className="h-2 w-4 rounded-r-full bg-mute/60" />
       </div>
-      <p className="min-w-0 text-[13px] leading-snug tabular-nums">
+      <p className="min-w-0 text-[0.8125rem] leading-snug tabular-nums">
         {side.length ? (
           <>
             <span className="text-mute">한쪽 </span>
-            <b>{side.map(fmtKg).join(" + ")}kg</b>
+            <b>{side.map(fmtPlate).join(" + ")}kg</b>
           </>
         ) : (
           <span className="text-mute">빈 바 20kg</span>
         )}
-        {rest > 0 && <span className="block text-[12px] text-mute">{fmtKg(rest)}kg는 원판으로 못 맞춰요</span>}
+        {rest > 0 && <span className="block text-[0.75rem] text-mute">{fmtKg(rest)}kg는 원판으로 못 맞춰요</span>}
       </p>
     </div>
   );
@@ -74,10 +75,10 @@ function Stepper({
   // 입력 중엔 글자 그대로 둔다 ("22." 처럼 소수점까지만 친 상태를 지우지 않게)
   const [text, setText] = useState<string | null>(null);
   const btn =
-    "flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-panel text-[22px] font-medium active:scale-95 transition";
+    "flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-panel text-[1.375rem] font-medium active:scale-95 transition";
   return (
     <div className="min-w-0 flex-1">
-      <p className="mb-1.5 text-[13px] text-mute">{label}</p>
+      <p className="mb-1.5 text-[0.8125rem] text-mute">{label}</p>
       <div className="flex items-center gap-1.5">
         <button type="button" className={btn} onClick={() => onChange(Math.max(0, +(value - step).toFixed(2)))} aria-label={`${label} ${step} 줄이기`}>
           −
@@ -96,9 +97,9 @@ function Stepper({
             }}
             onBlur={() => setText(null)}
             aria-label={label}
-            className="h-12 w-full rounded-2xl border border-line bg-card pr-7 text-center text-[20px] font-semibold tabular-nums outline-none focus:border-ac"
+            className="h-12 w-full rounded-2xl border border-line bg-card pr-7 text-center text-[1.25rem] font-semibold tabular-nums outline-none focus:border-ac"
           />
-          <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[12px] text-mute">{unit}</span>
+          <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[0.75rem] text-mute">{unit}</span>
         </div>
         <button type="button" className={btn} onClick={() => onChange(+(value + step).toFixed(2))} aria-label={`${label} ${step} 늘리기`}>
           +
@@ -187,9 +188,9 @@ export function LiftSheet({
           <path d={tone.icon} />
         </svg>
         <div className="min-w-0">
-          <p className="text-[15px] font-semibold leading-snug">{target.text}</p>
+          <p className="text-[0.9375rem] font-semibold leading-snug">{target.text}</p>
           {target.last && (
-            <p className="mt-0.5 text-[13px] text-mute">
+            <p className="mt-0.5 text-[0.8125rem] text-mute">
               지난번 {target.lastDate?.slice(5).replace("-", "/")} · {target.last}
             </p>
           )}
@@ -211,7 +212,7 @@ export function LiftSheet({
       {kind === "weight" && usesBarbell(name) && <Plates total={w} />}
       {kind === "weight" && sets.length === 0 && warmupSets(w, usesBarbell(name)).length > 0 && (
         <div className="mt-3 rounded-2xl border border-dashed border-line px-3.5 py-2.5">
-          <p className="mt-0.5 text-[14px] tabular-nums">
+          <p className="mt-0.5 text-[0.875rem] tabular-nums">
             {warmupSets(w, usesBarbell(name))
               .map((x) => `${fmtKg(x.w)}kg×${x.r}`)
               .join("  →  ")}
@@ -224,22 +225,22 @@ export function LiftSheet({
 
       <div className="mt-5">
         <div className="mb-1.5 flex items-baseline justify-between">
-          <h3 className="text-[15px] font-bold">이번 기록</h3>
-          <span className={`text-[13px] tabular-nums ${sets.length >= plan.sets ? "font-semibold text-ac" : "text-mute"}`}>
+          <h3 className="text-[0.9375rem] font-bold">이번 기록</h3>
+          <span className={`text-[0.8125rem] tabular-nums ${sets.length >= plan.sets ? "font-semibold text-ac" : "text-mute"}`}>
             {sets.length}/{plan.sets}세트
           </span>
         </div>
         {sets.length === 0 ? (
-          <p className="rounded-2xl bg-panel p-3 text-[14px] text-mute">세트를 마칠 때마다 눌러 기록하세요. 목표는 {plan.sets}세트 × {plan.reps}.</p>
+          <p className="rounded-2xl bg-panel p-3 text-[0.875rem] text-mute">세트를 마칠 때마다 눌러 기록하세요. 목표는 {plan.sets}세트 × {plan.reps}.</p>
         ) : (
           <ol className="divide-y divide-line">
             {sets.map((s, i) => (
               <li key={i} className="flex items-center gap-3 py-1.5">
-                <span className="w-12 text-[13px] text-mute">{i + 1}세트</span>
-                <span className="flex-1 text-[16px] font-semibold tabular-nums">
+                <span className="w-12 text-[0.8125rem] text-mute">{i + 1}세트</span>
+                <span className="flex-1 text-[1rem] font-semibold tabular-nums">
                   {kind === "weight" ? `${fmtKg(s.w)}kg × ${s.r}` : `${s.r}${unit}`}
                 </span>
-                <button onClick={() => remove(i)} className="min-h-10 px-2 text-[13px] text-mute" aria-label={`${i + 1}세트 지우기`}>
+                <button onClick={() => remove(i)} className="min-h-10 px-2 text-[0.8125rem] text-mute" aria-label={`${i + 1}세트 지우기`}>
                   지우기
                 </button>
               </li>
@@ -250,16 +251,16 @@ export function LiftSheet({
 
       {history.length > 0 && (
         <div className="mt-5">
-          <h3 className="mb-1.5 text-[15px] font-bold">지난 기록</h3>
+          <h3 className="mb-1.5 text-[0.9375rem] font-bold">지난 기록</h3>
           <ul className="space-y-2">
             {history.map((h) => {
               const v = scoreOf(h);
               return (
-                <li key={h.date} className="text-[14px]">
+                <li key={h.date} className="text-[0.875rem]">
                   <div className="flex items-baseline justify-between gap-3">
-                    <span className="w-12 shrink-0 text-[13px] text-mute tabular-nums">{h.date.slice(5).replace("-", "/")}</span>
+                    <span className="w-12 shrink-0 text-[0.8125rem] text-mute tabular-nums">{h.date.slice(5).replace("-", "/")}</span>
                     <span className="min-w-0 flex-1 truncate tabular-nums">{formatSets(h.sets, kind)}</span>
-                    <span className="shrink-0 text-[13px] text-mute tabular-nums">
+                    <span className="shrink-0 text-[0.8125rem] text-mute tabular-nums">
                       {kind === "weight" ? `1RM ${fmtKg(Math.round(h.best))}kg` : `최고 ${v}${unit}`}
                     </span>
                   </div>
@@ -274,11 +275,11 @@ export function LiftSheet({
       )}
       {onSwap && alternativesFor(orig ?? name).length > 0 && (
         <div className="mt-5 border-t border-line pt-4">
-          <h3 className="text-[15px] font-bold">다른 운동으로 바꾸기</h3>
+          <h3 className="text-[0.9375rem] font-bold">다른 운동으로 바꾸기</h3>
           <ul className="mt-2 flex flex-wrap gap-1.5">
             {orig && (
               <li>
-                <button onClick={() => onSwap(null)} className="min-h-10 rounded-full border border-line px-3.5 text-[14px]">
+                <button onClick={() => onSwap(null)} className="min-h-10 rounded-full border border-line px-3.5 text-[0.875rem]">
                   원래대로 · {orig}
                 </button>
               </li>
@@ -287,7 +288,7 @@ export function LiftSheet({
               .filter((a) => a !== name)
               .map((a) => (
                 <li key={a}>
-                  <button onClick={() => onSwap(a)} className="min-h-10 rounded-full bg-panel px-3.5 text-[14px] transition hover:bg-line/60">
+                  <button onClick={() => onSwap(a)} className="min-h-10 rounded-full bg-panel px-3.5 text-[0.875rem] transition hover:bg-line/60">
                     {a}
                   </button>
                 </li>

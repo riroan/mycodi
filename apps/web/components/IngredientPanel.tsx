@@ -8,9 +8,9 @@ export function IngredientPanel({ ingredients, skin }: { ingredients: string[]; 
   const [all, setAll] = useState(false);
   return (
     <div className="rounded-2xl bg-panel p-3">
-      <p className={`text-[14px] font-semibold ${r.cautions.length ? "text-warn" : "text-ac"}`}>{r.verdict}</p>
+      <p className={`text-[0.875rem] font-semibold ${r.cautions.length ? "text-warn" : "text-ac"}`}>{r.verdict}</p>
       {r.cautions.length > 0 && (
-        <ul className="mt-1.5 space-y-1 text-[13px]">
+        <ul className="mt-1.5 space-y-1 text-[0.8125rem]">
           {r.cautions.map((c) => (
             <li key={c.name}>
               <b>{c.name}</b> <span className="text-mute">{c.why}</span>
@@ -19,13 +19,13 @@ export function IngredientPanel({ ingredients, skin }: { ingredients: string[]; 
         </ul>
       )}
       {r.actives.length > 0 && (
-        <p className="mt-2 text-[13px]">
+        <p className="mt-2 text-[0.8125rem]">
           <span className="text-mute">기능 성분 </span>
           {r.actives.map((a) => ACTIVE_LABEL[a]).join(" · ")}
         </p>
       )}
       {r.goods.filter((g) => INGREDIENTS[g.name]?.kind !== "active").length > 0 && (
-        <p className="mt-1 text-[13px]">
+        <p className="mt-1 text-[0.8125rem]">
           <span className="text-mute">보습·진정 </span>
           {r.goods
             .filter((g) => INGREDIENTS[g.name]?.kind !== "active")
@@ -33,10 +33,10 @@ export function IngredientPanel({ ingredients, skin }: { ingredients: string[]; 
             .join(" · ")}
         </p>
       )}
-      <button type="button" className="mt-1 min-h-10 text-[13px] font-semibold text-ac" aria-expanded={all} onClick={() => setAll((x) => !x)}>
+      <button type="button" className="mt-1 min-h-10 text-[0.8125rem] font-semibold text-ac" aria-expanded={all} onClick={() => setAll((x) => !x)}>
         {all ? "전성분 접기" : `전성분 ${ingredients.length}개 보기`}
       </button>
-      {all && <p className="text-[12px] leading-relaxed text-mute">{ingredients.join(", ")}</p>}
+      {all && <p className="text-[0.75rem] leading-relaxed text-mute">{ingredients.join(", ")}</p>}
     </div>
   );
 }

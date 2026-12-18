@@ -205,21 +205,22 @@ export default function TodayPage() {
         <div className="grid grid-cols-1 gap-0 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
           <div className="relative p-5 lg:p-7">
             <div className="flex items-start justify-between gap-3">
-              <p className="text-[14px] opacity-70">
+              <p className="text-[0.875rem] opacity-70">
                 {dateLabel}
                 <br />
                 {manual.enabled ? "직접 입력한 날씨" : fx ? `${fx.place} · ${fx.sky}` : fxError ? "날씨를 못 불러옴" : "날씨 불러오는 중"}
               </p>
-              <button onClick={() => setEditWeather(true)} className="min-h-10 shrink-0 rounded-full bg-white/15 px-3.5 text-[13px] font-medium">
+              <button onClick={() => setEditWeather(true)} className="min-h-10 shrink-0 rounded-full bg-white/15 px-3.5 text-[0.8125rem] font-medium">
                 {manual.enabled ? "수정" : "직접 입력"}
               </button>
             </div>
             <div className="mt-4 flex items-end gap-4">
-              <p className="text-[56px] font-semibold leading-none tracking-[-0.04em] tabular-nums lg:text-[72px]">{weather ? `${weather.tMin}°` : "—"}</p>
+              <p className="text-[3.5rem] font-semibold leading-none tracking-[-0.04em] tabular-nums lg:text-[4.5rem]">{weather ? `${weather.tMin}°` : "—"}</p>
               {weather && (
-                <p className="pb-1.5 text-[22px] font-medium leading-none opacity-80 tabular-nums lg:text-[28px]">
-                  → {weather.tMax}°
-                  <span className="ml-2 text-[14px] font-normal opacity-80">강수 {weather.rainProb}%</span>
+                // 큰 글씨에서도 '→ 최고'와 '강수'가 각각 한 덩어리로 줄바꿈되게 (글자 단위로 세로로 흩어지지 않게)
+                <p className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1 pb-1.5 text-[1.375rem] font-medium leading-none opacity-80 tabular-nums lg:text-[1.75rem]">
+                  <span className="whitespace-nowrap">→ {weather.tMax}°</span>
+                  <span className="whitespace-nowrap text-[0.875rem] font-normal opacity-80">강수 {weather.rainProb}%</span>
                 </p>
               )}
               <WeatherArt sky={sky} className="pointer-events-none ml-auto h-20 w-20 shrink-0 md:hidden" />
@@ -235,16 +236,16 @@ export default function TodayPage() {
                     ] as const
                   ).map(([label, h]) => (
                     <div key={label} className="rounded-2xl bg-white/10 px-2 py-2">
-                      <dt className="text-[12px] opacity-70 tabular-nums">
+                      <dt className="text-[0.75rem] opacity-70 tabular-nums">
                         {label} {h.hour}시
                       </dt>
-                      <dd className="text-[17px] font-semibold tabular-nums">
-                        {h.temp}°{h.rain >= 50 && <span className="ml-1 text-[12px] font-normal opacity-80">☂︎{h.rain}%</span>}
+                      <dd className="text-[1.0625rem] font-semibold tabular-nums">
+                        {h.temp}°{h.rain >= 50 && <span className="ml-1 text-[0.75rem] font-normal opacity-80">☂︎{h.rain}%</span>}
                       </dd>
                     </div>
                   ))}
                 </dl>
-                {commute.notes.length > 0 && <p className="mt-2 text-[13px] opacity-80">{commute.notes.join(" · ")}</p>}
+                {commute.notes.length > 0 && <p className="mt-2 text-[0.8125rem] opacity-80">{commute.notes.join(" · ")}</p>}
               </div>
             )}
           </div>
@@ -252,13 +253,13 @@ export default function TodayPage() {
             <WeatherArt sky={sky} className="pointer-events-none absolute right-4 top-4 hidden h-24 w-24 md:block" />
             {plan ? (
               <>
-                <p className="text-[13px] opacity-60">기준 기온</p>
-                <p className="text-[22px] font-semibold tabular-nums">
-                  {plan.temp}° <span className="text-[15px] font-normal opacity-80">{plan.band.label}</span>
+                <p className="text-[0.8125rem] opacity-60">기준 기온</p>
+                <p className="text-[1.375rem] font-semibold tabular-nums">
+                  {plan.temp}° <span className="text-[0.9375rem] font-normal opacity-80">{plan.band.label}</span>
                 </p>
-                <p className="mt-1 max-w-[18rem] text-[15px] opacity-90">{plan.band.examples}</p>
+                <p className="mt-1 max-w-[18rem] text-[0.9375rem] opacity-90">{plan.band.examples}</p>
                 {plan.notes.length > 0 && (
-                  <ul className="mt-2 space-y-0.5 text-[13px] opacity-70">
+                  <ul className="mt-2 space-y-0.5 text-[0.8125rem] opacity-70">
                     {plan.notes.map((n) => (
                       <li key={n}>{n}</li>
                     ))}
@@ -266,12 +267,12 @@ export default function TodayPage() {
                 )}
               </>
             ) : fxError && !manual.enabled ? (
-              <p className="text-[14px] opacity-80 md:pr-28">날씨 서버에 연결하지 못했습니다. 기온을 직접 넣으면 바로 추천합니다.</p>
+              <p className="text-[0.875rem] opacity-80 md:pr-28">날씨 서버에 연결하지 못했습니다. 기온을 직접 넣으면 바로 추천합니다.</p>
             ) : (
               <div className="h-20 animate-pulse rounded-2xl bg-white/10" />
             )}
             {fx && tomorrowBand && (
-              <p className="mt-3 border-t border-white/10 pt-3 text-[13px] opacity-70">
+              <p className="mt-3 border-t border-white/10 pt-3 text-[0.8125rem] opacity-70">
                 내일 {fx.tomorrow.tMin}°→{fx.tomorrow.tMax}° · {tomorrowBand.examples}
                 {fx.tomorrow.rainProb >= 60 ? ` · 비 ${fx.tomorrow.rainProb}%` : ""}
               </p>
@@ -296,8 +297,8 @@ export default function TodayPage() {
         <Card className="mb-5 flex items-center gap-4">
           <OutfitBoard pieces={yItems.map(itemToPiece)} className="w-20 shrink-0 sm:w-24" />
           <div className="min-w-0 flex-1">
-            <p className="text-[13px] text-mute">어제 입은 코디</p>
-            <p className="truncate text-[15px] font-semibold">{log[yesterday]?.title || yItems.map((i) => i.name).join(" · ")}</p>
+            <p className="text-[0.8125rem] text-mute">어제 입은 코디</p>
+            <p className="truncate text-[0.9375rem] font-semibold">{log[yesterday]?.title || yItems.map((i) => i.name).join(" · ")}</p>
             <RateOutfit date={yesterday} className="mt-2" onRate={() => setKeepY(true)} />
           </div>
         </Card>
@@ -310,16 +311,16 @@ export default function TodayPage() {
               <OutfitBoard pieces={todayItems.map(itemToPiece)} />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-[13px] font-semibold text-ac">오늘 입은 코디</p>
-              <p className="truncate text-[17px] font-bold">{todayEntry?.title ?? "기록됨"}</p>
-              <p className="line-clamp-2 text-[13px] text-mute">{todayItems.map((i) => i.name).join(" · ")}</p>
+              <p className="text-[0.8125rem] font-semibold text-ac">오늘 입은 코디</p>
+              <p className="truncate text-[1.0625rem] font-bold">{todayEntry?.title ?? "기록됨"}</p>
+              <p className="line-clamp-2 text-[0.8125rem] text-mute">{todayItems.map((i) => i.name).join(" · ")}</p>
             </div>
           </div>
           <RateOutfit date={today} className="mt-3" />
           <div className="mt-1 flex flex-wrap items-center gap-x-4">
             <OotdButton date={today} />
             <ShareOutfitButton boardRef={todayBoard} title={todayEntry?.title || "오늘의 코디"} sub={todayItems.map((i) => i.name).join(" · ")} />
-            <button onClick={() => wearPick(todayEntry!.itemIds, todayEntry!.title ?? "")} className="ml-auto min-h-9 text-[13px] text-mute">
+            <button onClick={() => wearPick(todayEntry!.itemIds, todayEntry!.title ?? "")} className="ml-auto min-h-9 text-[0.8125rem] text-mute">
               취소
             </button>
           </div>
@@ -336,7 +337,7 @@ export default function TodayPage() {
           </ul>
           {fixes.length > 0 && (
             <div className="mt-4">
-              <p className="mb-2 text-[14px] font-semibold">이 중 하나만 있으면 오늘 코디가 나와요</p>
+              <p className="mb-2 text-[0.875rem] font-semibold">이 중 하나만 있으면 오늘 코디가 나와요</p>
               <ul className="grid grid-cols-3 gap-2.5 lg:max-w-xl">
                 {fixes.map((p) => (
                   <li key={p.id} className="min-w-0">
@@ -347,10 +348,10 @@ export default function TodayPage() {
             </div>
           )}
           <div className="mt-3 flex gap-2">
-            <Link href="/closet" className="flex min-h-11 items-center rounded-2xl bg-ink px-4 text-[15px] font-semibold text-bg">
+            <Link href="/closet" className="flex min-h-11 items-center rounded-2xl bg-ink px-4 text-[0.9375rem] font-semibold text-bg">
               옷 등록하기
             </Link>
-            <Link href="/shop" className="flex min-h-11 items-center rounded-2xl bg-panel px-4 text-[15px] font-semibold">
+            <Link href="/shop" className="flex min-h-11 items-center rounded-2xl bg-panel px-4 text-[0.9375rem] font-semibold">
               빈칸 보기
             </Link>
           </div>
@@ -374,15 +375,15 @@ export default function TodayPage() {
             <li key={ids.join()} className={i === 0 ? "md:col-span-2 xl:col-span-1" : ""}>
               <article className={`flex h-full flex-col rounded-[24px] border bg-card p-3 lg:p-4 ${worn ? "border-ac ring-2 ring-ac" : "border-line/70"}`}>
                 <div className="mb-2.5 flex items-baseline justify-between gap-2 px-1">
-                  <h2 className="truncate text-[18px] font-bold">{title}</h2>
-                  <span className="shrink-0 rounded-full bg-panel px-2 py-0.5 text-[12px] font-semibold text-mute tabular-nums">{Math.round(pick.score * 100)}점</span>
+                  <h2 className="truncate text-[1.125rem] font-bold">{title}</h2>
+                  <span className="shrink-0 rounded-full bg-panel px-2 py-0.5 text-[0.75rem] font-semibold text-mute tabular-nums">{Math.round(pick.score * 100)}점</span>
                 </div>
                 <OutfitBoard pieces={items.map(itemToPiece)} />
-                <p className="mt-2.5 px-1 text-[13px] text-mute">{items.map((it) => it.name).join(" · ")}</p>
+                <p className="mt-2.5 px-1 text-[0.8125rem] text-mute">{items.map((it) => it.name).join(" · ")}</p>
                 {why ? (
-                  <p className="mt-1.5 px-1 text-[15px]">{why}</p>
+                  <p className="mt-1.5 px-1 text-[0.9375rem]">{why}</p>
                 ) : (
-                  <ul className="mt-1.5 space-y-0.5 px-1 text-[14px]">
+                  <ul className="mt-1.5 space-y-0.5 px-1 text-[0.875rem]">
                     {pick.reasons.slice(0, 2).map((r) => (
                       <li key={r}>{r}</li>
                     ))}
@@ -390,7 +391,7 @@ export default function TodayPage() {
                 )}
                 {weather && (() => {
                   const sw = sweatWarning(pick, weather, tpo === "workout");
-                  return sw && <p className="mt-1.5 px-1 text-[13px] text-warn">{sw}</p>;
+                  return sw && <p className="mt-1.5 px-1 text-[0.8125rem] text-warn">{sw}</p>;
                 })()}
                 <div className="mt-auto flex gap-2 pt-3">
                   <Button variant={worn ? "accent" : i === 0 ? "primary" : "ghost"} className="flex-1" onClick={() => wearPick(ids, title)}>
@@ -427,7 +428,7 @@ export default function TodayPage() {
           </svg>
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-[16px] font-bold">이번 주 코디 미리 짜기</span>
+          <span className="block text-[1rem] font-bold">이번 주 코디 미리 짜기</span>
         </span>
         <span className="text-mute" aria-hidden>
           →
@@ -438,7 +439,7 @@ export default function TodayPage() {
         <>
           <SectionTitle
             right={
-              <Link href="/looks" className="text-[14px] font-semibold text-ac">
+              <Link href="/looks" className="text-[0.875rem] font-semibold text-ac">
                 룩북 전체
               </Link>
             }
@@ -524,7 +525,7 @@ function NumInput({ value, onChange, min, max, signed, label }: { value: number;
   return (
     <div className="flex gap-1">
       {signed && (
-        <button type="button" aria-label={`${label} 부호 바꾸기`} className="min-h-11 shrink-0 rounded-xl bg-panel px-2.5 text-[15px] font-semibold" onClick={() => commit(shown.startsWith("-") ? shown.slice(1) : `-${shown}`)}>
+        <button type="button" aria-label={`${label} 부호 바꾸기`} className="min-h-11 shrink-0 rounded-xl bg-panel px-2.5 text-[0.9375rem] font-semibold" onClick={() => commit(shown.startsWith("-") ? shown.slice(1) : `-${shown}`)}>
           ±
         </button>
       )}

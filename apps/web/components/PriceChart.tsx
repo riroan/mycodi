@@ -22,21 +22,21 @@ export function PriceChart({ points, insight }: { points: PricePoint[]; insight:
   return (
     <section>
       <h4 className="mb-1 font-bold">
-        가격 흐름 <span className="text-[12px] font-normal text-mute">최근 {points.length}일 · 내가 본 가격</span>
+        가격 흐름 <span className="text-[0.75rem] font-normal text-mute">최근 {points.length}일 · 내가 본 가격</span>
       </h4>
-      <p className={`mb-2 text-[14px] font-semibold ${tone}`}>{insight.text}</p>
+      <p className={`mb-2 text-[0.875rem] font-semibold ${tone}`}>{insight.text}</p>
       <svg viewBox={`0 0 ${W} ${H}`} className="h-[72px] w-full overflow-visible" role="img" aria-label={`최근 ${points.length}일 가격: 최저 ${won(insight.low)}, 최고 ${won(insight.high)}, 지금 ${won(insight.now)}`}>
         <line x1="0" x2={W} y1={y(lo)} y2={y(lo)} className="stroke-line" strokeDasharray="3 3" />
         <path d={d} fill="none" strokeWidth="2" strokeLinejoin="round" className="stroke-ac" />
         <circle cx={x(points.length - 1)} cy={y(last.price)} r="4" className="fill-ac stroke-card" strokeWidth="2" />
       </svg>
-      <div className="mt-1 flex justify-between text-[12px] text-mute tabular-nums">
+      <div className="mt-1 flex justify-between text-[0.75rem] text-mute tabular-nums">
         <span>최저 {won(insight.low)}</span>
         <span>평균 {won(insight.avg)}</span>
         <span>최고 {won(insight.high)}</span>
       </div>
       {insight.sinceWish !== undefined && insight.sinceWish !== 0 && (
-        <p className="mt-1.5 text-[13px] tabular-nums">
+        <p className="mt-1.5 text-[0.8125rem] tabular-nums">
           찜한 뒤 <b className={insight.sinceWish < 0 ? "text-ac" : ""}>{insight.sinceWish > 0 ? `+${insight.sinceWish}` : `−${Math.abs(insight.sinceWish)}`}%</b>
         </p>
       )}

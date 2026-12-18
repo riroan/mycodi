@@ -142,8 +142,8 @@ export function FuelCard({
   return (
     <Card className={className}>
       <div className="mb-3 flex items-baseline justify-between gap-2">
-        <h2 className="text-[17px] font-bold">단백질·물</h2>
-        <span className="text-[12px] text-mute tabular-nums">
+        <h2 className="text-[1.0625rem] font-bold">단백질·물</h2>
+        <span className="text-[0.75rem] text-mute tabular-nums">
           {tg.weightAssumed ? "체중 70kg 기준" : `${weight}kg`} · 1kg당{" "}
           {tg.perKg}g
         </span>
@@ -152,8 +152,8 @@ export function FuelCard({
       <div className={wide ? "lg:grid lg:grid-cols-2 lg:gap-8" : ""}>
         <div className="min-w-0">
           <div className="mb-1.5 flex items-baseline justify-between">
-            <span className="text-[14px] font-semibold">단백질</span>
-            <span className="text-[14px] tabular-nums">
+            <span className="text-[0.875rem] font-semibold">단백질</span>
+            <span className="text-[0.875rem] tabular-nums">
               <b className={protein >= tg.protein ? "text-ac" : ""}>
                 {protein}
               </b>
@@ -168,10 +168,10 @@ export function FuelCard({
                 onClick={() => addProtein(f.name, f.g)}
                 className="flex min-h-11 shrink-0 flex-col items-start justify-center rounded-xl border border-line px-3 text-left transition hover:bg-panel active:scale-[0.97]"
               >
-                <span className="text-[13px] font-semibold leading-tight">
+                <span className="text-[0.8125rem] font-semibold leading-tight">
                   + {f.name}
                 </span>
-                <span className="text-[11px] leading-tight text-mute tabular-nums">
+                <span className="text-[0.6875rem] leading-tight text-mute tabular-nums">
                   {f.unit} · {f.g}g
                 </span>
               </button>
@@ -179,14 +179,14 @@ export function FuelCard({
             <button
               onClick={() => setQ(q === null ? "" : null)}
               aria-expanded={q !== null}
-              className={`flex min-h-11 shrink-0 items-center rounded-xl border px-3 text-[13px] ${q !== null ? "border-ac text-ac" : "border-dashed border-line text-mute"}`}
+              className={`flex min-h-11 shrink-0 items-center rounded-xl border px-3 text-[0.8125rem] ${q !== null ? "border-ac text-ac" : "border-dashed border-line text-mute"}`}
             >
               음식 찾기
             </button>
             {custom === null ? (
               <button
                 onClick={() => setCustom("")}
-                className="flex min-h-11 shrink-0 items-center rounded-xl border border-dashed border-line px-3 text-[13px] text-mute"
+                className="flex min-h-11 shrink-0 items-center rounded-xl border border-dashed border-line px-3 text-[0.8125rem] text-mute"
               >
                 직접 입력
               </button>
@@ -209,11 +209,11 @@ export function FuelCard({
                     setCustom(e.target.value.replace(/\D/g, "").slice(0, 3))
                   }
                   onBlur={() => !custom && setCustom(null)}
-                  className="w-12 bg-transparent py-2 text-right text-[16px] tabular-nums outline-none"
+                  className="w-12 bg-transparent py-2 text-right text-[1rem] tabular-nums outline-none"
                   aria-label="단백질 g"
                 />
-                <span className="text-[13px] text-mute">g</span>
-                <button className="ml-1 min-h-9 rounded-lg bg-ink px-2.5 text-[13px] font-semibold text-bg">
+                <span className="text-[0.8125rem] text-mute">g</span>
+                <button className="ml-1 min-h-9 rounded-lg bg-ink px-2.5 text-[0.8125rem] font-semibold text-bg">
                   추가
                 </button>
               </form>
@@ -225,7 +225,7 @@ export function FuelCard({
                 <li key={p.id}>
                   <button
                     onClick={() => removeProtein(p.id)}
-                    className="flex min-h-8 items-center gap-1 rounded-full bg-acbg px-2.5 text-[12px] text-ac"
+                    className="flex min-h-8 items-center gap-1 rounded-full bg-acbg px-2.5 text-[0.75rem] text-ac"
                     aria-label={`${p.name} ${p.g}g 지우기`}
                   >
                     {p.name} {p.g}g{" "}
@@ -238,7 +238,7 @@ export function FuelCard({
             </ul>
           )}
           {(kcal > 0 || (left > 0 && protein > 0)) && (
-            <p className="mt-2 text-[12px] text-mute tabular-nums">
+            <p className="mt-2 text-[0.75rem] text-mute tabular-nums">
               {kcal > 0 && <>찾아 넣은 음식 약 {kcal.toLocaleString()}kcal</>}
               {kcal > 0 && left > 0 && protein > 0 && " · "}
               {left > 0 && protein > 0 &&
@@ -259,7 +259,7 @@ export function FuelCard({
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="예: 닭가슴살, 제육, 김밥"
-                className="w-full rounded-xl bg-panel px-3 py-2.5 text-[16px] outline-none"
+                className="w-full rounded-xl bg-panel px-3 py-2.5 text-[1rem] outline-none"
                 aria-label="음식 이름"
               />
               {found.length > 0 ? (
@@ -274,21 +274,21 @@ export function FuelCard({
                         }}
                       >
                         <span className="min-w-0">
-                          <span className="block truncate text-[14px]">{x.name}</span>
-                          <span className="text-[12px] text-mute tabular-nums">
+                          <span className="block truncate text-[0.875rem]">{x.name}</span>
+                          <span className="text-[0.75rem] text-mute tabular-nums">
                             {x.unit} · 탄 {x.carb} · 지 {x.fat}g
                           </span>
                         </span>
-                        <span className="shrink-0 text-right text-[13px] tabular-nums">
+                        <span className="shrink-0 text-right text-[0.8125rem] tabular-nums">
                           <b>단백질 {x.protein}g</b>
-                          <span className="block text-[12px] text-mute">{x.kcal}kcal</span>
+                          <span className="block text-[0.75rem] text-mute">{x.kcal}kcal</span>
                         </span>
                       </button>
                     </li>
                   ))}
                 </ul>
               ) : (
-                q.trim() && <p className="px-2 py-3 text-[13px] text-mute">찾는 음식이 없어요.</p>
+                q.trim() && <p className="px-2 py-3 text-[0.8125rem] text-mute">찾는 음식이 없어요.</p>
               )}
             </div>
           )}
@@ -296,8 +296,8 @@ export function FuelCard({
 
         <div className={`mt-4 min-w-0 ${wide ? "lg:mt-0" : ""}`}>
           <div className="mb-1.5 flex items-baseline justify-between">
-            <span className="text-[14px] font-semibold">물</span>
-            <span className="text-[14px] tabular-nums">
+            <span className="text-[0.875rem] font-semibold">물</span>
+            <span className="text-[0.875rem] tabular-nums">
               <b className={water >= tg.water ? "text-ac" : ""}>{water}</b>
               <span className="text-mute">
                 {" "}
@@ -319,7 +319,7 @@ export function FuelCard({
             ))}
             <button
               onClick={() => setWater(water + 1)}
-              className="grid size-9 place-items-center rounded-lg text-[18px] text-mute hover:bg-panel"
+              className="grid size-9 place-items-center rounded-lg text-[1.125rem] text-mute hover:bg-panel"
               aria-label="한 잔 더"
             >
               +
@@ -330,25 +330,25 @@ export function FuelCard({
 
       <div className="mt-4 border-t border-line pt-3">
         <div className="flex items-baseline justify-between gap-2">
-          <span className="text-[14px] font-semibold">오늘 칼로리</span>
-          <span className="text-[14px] tabular-nums">
+          <span className="text-[0.875rem] font-semibold">오늘 칼로리</span>
+          <span className="text-[0.875rem] tabular-nums">
             목표 <b>{en.target.toLocaleString("ko-KR")}</b>
             <span className="text-mute">kcal</span>
           </span>
         </div>
-        <p className="mt-1 text-[12px] text-mute tabular-nums">
+        <p className="mt-1 text-[0.75rem] text-mute tabular-nums">
           쓰는 양 약 {en.burn.toLocaleString("ko-KR")} = 기초대사 {en.bmr.toLocaleString("ko-KR")} + 생활 {(en.base - en.bmr).toLocaleString("ko-KR")}
           {en.stepKcal > 0 && ` + 걸음 ${en.stepKcal.toLocaleString("ko-KR")}`}
           {en.workoutKcal > 0 && ` + 운동 ${en.workoutKcal}`}
           {en.adjust !== 0 && ` · ${en.adjust > 0 ? "근육 늘리기 +" : "감량 "}${en.adjust}`}
         </p>
-        <p className="mt-0.5 text-[11px] text-mute">
+        <p className="mt-0.5 text-[0.6875rem] text-mute">
           {en.basis === "fat" ? `체지방률 ${fat}% 기준` : en.basis === "body" ? "키·몸무게 기준 (체지방률을 넣으면 더 정확)" : "키·몸무게를 넣으면 내 몸에 맞춰요"} · 30세 남성 기준 어림값
         </p>
       </div>
 
       {stats.logged >= 2 && (
-        <p className="mt-3 text-[12px] text-mute tabular-nums">
+        <p className="mt-3 text-[0.75rem] text-mute tabular-nums">
           최근 7일 중 {stats.logged}일 기록 · 단백질 목표 {stats.proteinHit}일 ·
           물 목표 {stats.waterHit}일
         </p>

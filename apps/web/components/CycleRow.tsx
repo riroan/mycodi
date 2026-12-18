@@ -27,22 +27,22 @@ export function CycleRow({ s, onDone, onOpen }: { s: CycleStatus; onDone: () => 
     <li className="flex items-center gap-3 py-2.5">
       <button onClick={onOpen} disabled={!onOpen} className="min-w-0 flex-1 text-left">
         <span className="flex items-center gap-2">
-          <span className="truncate text-[15px] font-medium">{s.def.label}</span>
-          <span className={`shrink-0 rounded-full px-2 py-0.5 text-[12px] font-semibold tabular-nums ${doneToday ? "bg-acbg text-ac" : PILL[s.state]}`}>
+          <span className="truncate text-[0.9375rem] font-medium">{s.def.label}</span>
+          <span className={`shrink-0 rounded-full px-2 py-0.5 text-[0.75rem] font-semibold tabular-nums ${doneToday ? "bg-acbg text-ac" : PILL[s.state]}`}>
             {cycleText(s)}
           </span>
         </span>
         <span className="mt-1.5 block">
           <Progress s={s} />
         </span>
-        <span className="mt-1 block text-[12px] text-mute tabular-nums">
+        <span className="mt-1 block text-[0.75rem] text-mute tabular-nums">
           {s.every}일마다{s.last ? ` · 마지막 ${s.last.slice(5).replace("-", "/")}` : ""}
         </span>
       </button>
       <button
         onClick={onDone}
         disabled={doneToday}
-        className={`min-h-11 shrink-0 rounded-2xl px-3.5 text-[14px] font-semibold transition disabled:opacity-100 ${doneToday ? "bg-panel text-mute" : s.state === "ok" ? "bg-panel" : "bg-ink text-bg"}`}
+        className={`min-h-11 shrink-0 rounded-2xl px-3.5 text-[0.875rem] font-semibold transition disabled:opacity-100 ${doneToday ? "bg-panel text-mute" : s.state === "ok" ? "bg-panel" : "bg-ink text-bg"}`}
       >
         {doneToday ? "완료" : "했어요"}
       </button>

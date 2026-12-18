@@ -17,20 +17,20 @@ export function ScentCard({ temp, tpo, humidity, className = "" }: { temp: numbe
           </svg>
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[13px] text-mute">오늘의 향</p>
+          <p className="text-[0.8125rem] text-mute">오늘의 향</p>
           {s.sprays === 0 ? (
-            <p className="text-[15px] font-semibold">오늘은 쉬어요</p>
+            <p className="text-[0.9375rem] font-semibold">오늘은 쉬어요</p>
           ) : (
-            <p className="text-[16px] font-bold">
+            <p className="text-[1rem] font-bold">
               {s.families.map((f) => SCENT_LABEL[f]).join(" · ")}
-              <span className="ml-2 text-[14px] font-normal text-mute">
+              <span className="block text-[0.875rem] font-normal text-mute">
                 {s.sprays}번 · {s.where}
               </span>
             </p>
           )}
         </div>
         {s.sprays > 0 && (
-          <button onClick={() => setOpen(!open)} aria-expanded={open} className="min-h-9 shrink-0 rounded-full bg-panel px-3 text-[13px]">
+          <button onClick={() => setOpen(!open)} aria-expanded={open} className="min-h-9 shrink-0 whitespace-nowrap rounded-full bg-panel px-3 text-[0.8125rem]">
             {open ? "접기" : "추천 향수"}
           </button>
         )}

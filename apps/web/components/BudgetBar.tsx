@@ -23,12 +23,12 @@ export function BudgetBar({ className = "" }: { className?: string }) {
   return (
     <div className={`rounded-2xl border border-line px-4 py-3 ${className}`}>
       <div className="flex items-baseline justify-between gap-2">
-        <p className="text-[14px]">
+        <p className="text-[0.875rem]">
           <span className="text-mute">{m}월 옷값 </span>
           <b className="tabular-nums">{won(spend.total)}</b>
           {budget > 0 && <span className="text-mute tabular-nums"> / {won(budget)}</span>}
         </p>
-        <button onClick={() => (setDraft(budget ? String(budget / 10000) : ""), setEdit((v) => !v))} className="min-h-9 shrink-0 text-[13px] font-semibold text-ac">
+        <button onClick={() => (setDraft(budget ? String(budget / 10000) : ""), setEdit((v) => !v))} className="min-h-9 shrink-0 text-[0.8125rem] font-semibold text-ac">
           {budget > 0 ? "예산 바꾸기" : "예산 정하기"}
         </button>
       </div>
@@ -37,7 +37,7 @@ export function BudgetBar({ className = "" }: { className?: string }) {
           <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-panel" aria-hidden>
             <div className={`h-full rounded-full ${state.over ? "bg-warn" : "bg-ac"}`} style={{ width: `${Math.min(100, state.pct)}%` }} />
           </div>
-          <p className={`mt-1 text-[12px] tabular-nums ${state.over ? "font-semibold text-warn" : "text-mute"}`}>
+          <p className={`mt-1 text-[0.75rem] tabular-nums ${state.over ? "font-semibold text-warn" : "text-mute"}`}>
             {state.over ? `${won(-state.left)} 넘었어요` : `${won(state.left)} 남았어요 · ${state.pct}% 씀`}
           </p>
         </>
@@ -54,10 +54,10 @@ export function BudgetBar({ className = "" }: { className?: string }) {
         >
           <label className="flex min-h-11 flex-1 items-center gap-1 rounded-xl border border-line bg-card px-3">
             <span className="sr-only">한 달 예산 (만원)</span>
-            <input inputMode="numeric" autoFocus value={draft} onChange={(e) => setDraft(e.target.value.replace(/[^0-9]/g, "").slice(0, 4))} className="min-w-0 flex-1 bg-transparent text-[15px] tabular-nums outline-none" placeholder="30" />
-            <span className="text-[13px] text-mute">만원</span>
+            <input inputMode="numeric" autoFocus value={draft} onChange={(e) => setDraft(e.target.value.replace(/[^0-9]/g, "").slice(0, 4))} className="min-w-0 flex-1 bg-transparent text-[0.9375rem] tabular-nums outline-none" placeholder="30" />
+            <span className="text-[0.8125rem] text-mute">만원</span>
           </label>
-          <button className="min-h-11 rounded-xl bg-ink px-4 text-[14px] font-semibold text-bg">저장</button>
+          <button className="min-h-11 rounded-xl bg-ink px-4 text-[0.875rem] font-semibold text-bg">저장</button>
         </form>
       )}
     </div>

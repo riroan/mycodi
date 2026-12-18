@@ -39,11 +39,11 @@ export function DressCodePanel() {
   return (
     <div className="space-y-4 lg:max-w-4xl">
       <Card>
-        <label htmlFor="dc-text" className="text-[14px] font-semibold">
+        <label htmlFor="dc-text" className="text-[0.875rem] font-semibold">
           초대장·공지에 적힌 드레스코드
         </label>
         <input id="dc-text" className={`${inputCls} mt-2`} placeholder="예: 스마트 캐주얼, 세미 포멀, 결혼식 하객" value={text} onChange={(e) => onText(e.target.value)} />
-        {text && !guessDressCode(text) && <p className="mt-1.5 text-[12px] text-mute">못 알아들었어요. 아래에서 골라 주세요.</p>}
+        {text && !guessDressCode(text) && <p className="mt-1.5 text-[0.75rem] text-mute">못 알아들었어요. 아래에서 골라 주세요.</p>}
         <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="드레스코드">
           {DRESS_CODE_KEYS.map((k) => (
             <Chip key={k} on={k === code} onClick={() => setCode(k)}>
@@ -54,31 +54,31 @@ export function DressCodePanel() {
       </Card>
 
       <Card>
-        <h2 className="text-[17px] font-bold">{d.label}</h2>
-        <p className="mt-1 text-[14px]">{d.what}</p>
+        <h2 className="text-[1.0625rem] font-bold">{d.label}</h2>
+        <p className="mt-1 text-[0.875rem]">{d.what}</p>
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
           <div className="rounded-2xl bg-acbg p-3">
-            <p className="text-[13px] font-semibold text-ac">이렇게</p>
-            <ul className="mt-1 list-disc space-y-0.5 pl-4 text-[13px]">
+            <p className="text-[0.8125rem] font-semibold text-ac">이렇게</p>
+            <ul className="mt-1 list-disc space-y-0.5 pl-4 text-[0.8125rem]">
               {d.must.map((m) => (
                 <li key={m}>{m}</li>
               ))}
             </ul>
           </div>
           <div className="rounded-2xl bg-panel p-3">
-            <p className="text-[13px] font-semibold text-warn">피하기</p>
-            <ul className="mt-1 list-disc space-y-0.5 pl-4 text-[13px]">
+            <p className="text-[0.8125rem] font-semibold text-warn">피하기</p>
+            <ul className="mt-1 list-disc space-y-0.5 pl-4 text-[0.8125rem]">
               {d.avoid.map((m) => (
                 <li key={m}>{m}</li>
               ))}
             </ul>
           </div>
         </div>
-        <p className="mt-2 text-[12px] text-mute">이런 말로도 써요: {d.aka.join(", ")}</p>
+        <p className="mt-2 text-[0.75rem] text-mute">이런 말로도 써요: {d.aka.join(", ")}</p>
       </Card>
 
       <section>
-        <h2 className="mb-2 text-[17px] font-bold">내 옷장에서 맞춰 보면</h2>
+        <h2 className="mb-2 text-[1.0625rem] font-bold">내 옷장에서 맞춰 보면</h2>
         {res.picks.length ? (
           <ul className="grid grid-cols-2 gap-3 lg:grid-cols-3">
             {res.picks.map((p) => {
@@ -86,7 +86,7 @@ export function DressCodePanel() {
               return (
                 <li key={items.map((i) => i.id).join()} className="flex flex-col rounded-[24px] border border-line/70 bg-card p-3">
                   <OutfitBoard pieces={items.map(itemToPiece)} />
-                  <p className="mt-2 line-clamp-2 text-[12px] text-mute">{items.map((i) => i.name).join(" · ")}</p>
+                  <p className="mt-2 line-clamp-2 text-[0.75rem] text-mute">{items.map((i) => i.name).join(" · ")}</p>
                   <Button variant="ghost" className="mt-auto w-full" onClick={() => save(items.map((i) => i.id))}>
                     저장
                   </Button>
@@ -95,7 +95,7 @@ export function DressCodePanel() {
             })}
           </ul>
         ) : (
-          <p className="rounded-2xl bg-panel p-4 text-[14px]">
+          <p className="rounded-2xl bg-panel p-4 text-[0.875rem]">
             지금 옷장으로는 맞추기 어려워요. 모자란 것: <b className="font-semibold">{res.missing.join(", ")}</b>
           </p>
         )}

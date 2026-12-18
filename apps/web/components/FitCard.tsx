@@ -17,17 +17,17 @@ export function FitCard({ className = "" }: { className?: string }) {
   return (
     <Card className={className}>
       <h2 className="font-bold">
-        내 핏 가이드 <span className="text-[14px] font-normal text-mute">· {g.label}</span>
+        내 핏 가이드 <span className="text-[0.875rem] font-normal text-mute">· {g.label}</span>
       </h2>
       <dl className="mt-3 divide-y divide-line rounded-2xl bg-panel px-3.5">
         {rows.map(([k, v]) => (
-          <div key={k} className="flex gap-3 py-2.5 text-[14px]">
+          <div key={k} className="flex gap-3 py-2.5 text-[0.875rem]">
             <dt className="w-12 shrink-0 text-mute">{k}</dt>
             <dd>{v}</dd>
           </div>
         ))}
       </dl>
-      <ul className="mt-3 space-y-1.5 text-[13px]">
+      <ul className="mt-3 space-y-1.5 text-[0.8125rem]">
         {g.tips.map((t) => (
           <li key={t} className="flex gap-2">
             <span className="mt-[7px] size-1 shrink-0 rounded-full bg-mute" aria-hidden />

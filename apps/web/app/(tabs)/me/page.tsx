@@ -96,7 +96,7 @@ export default function MePage() {
             </Field>
           </div>
           <div>
-            <p className="mb-1.5 text-[13px] text-mute">추위</p>
+            <p className="mb-1.5 text-[0.8125rem] text-mute">추위</p>
             <Seg
               value={p.coldSensitivity}
               options={[
@@ -110,7 +110,7 @@ export default function MePage() {
             />
           </div>
           <div>
-            <p className="mb-1.5 text-[13px] text-mute">회사 복장</p>
+            <p className="mb-1.5 text-[0.8125rem] text-mute">회사 복장</p>
             <Seg
               value={p.dressCode}
               options={[
@@ -145,7 +145,7 @@ export default function MePage() {
 
         <Card>
           <h2 className="font-bold">아이폰 홈 화면에 설치</h2>
-          <p className="mt-1 text-[14px] text-mute">
+          <p className="mt-1 text-[0.875rem] text-mute">
             Safari 공유 → 홈 화면에 추가
           </p>
         </Card>
@@ -154,7 +154,7 @@ export default function MePage() {
 
         <Card>
           <h2 className="font-bold">백업과 복원</h2>
-          <p className="mt-1 text-[14px] text-mute">
+          <p className="mt-1 text-[0.875rem] text-mute">
             데이터는 내 서버에 저장되고 이 기기에 사본이 있어요. 따로 보관하려면 백업하세요.
           </p>
           <div className="mt-3 flex gap-2">
@@ -181,7 +181,7 @@ export default function MePage() {
             />
           </div>
           {restoreMsg && (
-            <p className="mt-2 text-[13px] text-mute">{restoreMsg}</p>
+            <p className="mt-2 text-[0.8125rem] text-mute">{restoreMsg}</p>
           )}
         </Card>
 
@@ -210,7 +210,7 @@ function AlertsCard() {
   return (
     <Card>
       <h2 className="font-bold">오늘 화면 알림</h2>
-      <p className="mt-1 text-[13px] text-mute">
+      <p className="mt-1 text-[0.8125rem] text-mute">
         켜진 것({ALERTS.length - off.filter((k) => ALERTS.some(([a]) => a === k)).length}/{ALERTS.length})만 오늘 화면 위에 떠요. 눌러서 켜고 끄기
       </p>
       <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="오늘 화면 알림 켜고 끄기">
@@ -249,7 +249,7 @@ function BodyNum({ value, min, max, onChange }: { value?: number; min: number; m
         }}
         onBlur={() => setText(null)}
       />
-      {bad && <span className="mt-1 block text-[12px] text-warn">{min}~{max} 사이로 넣어 주세요</span>}
+      {bad && <span className="mt-1 block text-[0.75rem] text-warn">{min}~{max} 사이로 넣어 주세요</span>}
     </>
   );
 }

@@ -29,9 +29,9 @@ export function SkinCondition({ compact = false }: { compact?: boolean }) {
               key={c.v}
               onClick={() => set({ cond: on ? undefined : c.v })}
               aria-pressed={on}
-              className={`flex min-h-12 flex-1 flex-col items-center justify-center rounded-xl text-[12px] transition ${on ? "bg-ink text-bg" : "bg-panel hover:bg-line/60"}`}
+              className={`flex min-h-12 flex-1 flex-col items-center justify-center rounded-xl text-[0.75rem] transition ${on ? "bg-ink text-bg" : "bg-panel hover:bg-line/60"}`}
             >
-              <span className={`text-[16px] font-semibold tabular-nums ${on ? "" : "text-mute"}`}>{c.v}</span>
+              <span className={`text-[1rem] font-semibold tabular-nums ${on ? "" : "text-mute"}`}>{c.v}</span>
               {!compact && <span className={on ? "" : "text-mute"}>{c.label}</span>}
             </button>
           );
@@ -46,7 +46,7 @@ export function SkinCondition({ compact = false }: { compact?: boolean }) {
                 <button
                   onClick={() => set({ tags: on ? t.tags!.filter((x) => x !== tag) : [...(t.tags ?? []), tag] })}
                   aria-pressed={on}
-                  className={`min-h-9 rounded-full px-3 text-[13px] ${on ? "bg-acbg font-semibold text-ac" : "bg-panel"}`}
+                  className={`min-h-9 rounded-full px-3 text-[0.8125rem] ${on ? "bg-acbg font-semibold text-ac" : "bg-panel"}`}
                 >
                   {tag}
                 </button>

@@ -95,19 +95,19 @@ function Check({
       className={`flex min-h-14 w-full items-center gap-3 rounded-2xl px-3.5 text-left transition ${on ? "bg-acbg" : "bg-panel hover:bg-line/60"} disabled:opacity-50`}
     >
       <span
-        className={`grid size-6 shrink-0 place-items-center rounded-full border-2 text-[12px] font-bold transition ${on ? "border-ac bg-ac text-onac" : "border-mute/40"}`}
+        className={`grid size-6 shrink-0 place-items-center rounded-full border-2 text-[0.75rem] font-bold transition ${on ? "border-ac bg-ac text-onac" : "border-mute/40"}`}
         aria-hidden
       >
         {on && "✓"}
       </span>
       <span className="min-w-0 flex-1">
         <span
-          className={`block text-[15px] font-semibold ${on ? "text-ac" : ""}`}
+          className={`block text-[0.9375rem] font-semibold ${on ? "text-ac" : ""}`}
         >
           {label}
         </span>
         {sub && (
-          <span className="block truncate text-[12px] text-mute">{sub}</span>
+          <span className="block truncate text-[0.75rem] text-mute">{sub}</span>
         )}
       </span>
     </button>
@@ -132,7 +132,7 @@ function WeekDots({
             className={`size-2.5 rounded-full ${isDone(d) ? "bg-ac" : d === today ? "ring-2 ring-ac/40 bg-transparent" : "bg-line"}`}
           />
           <span
-            className={`text-[10px] ${d === today ? "font-semibold text-ink" : "text-mute"}`}
+            className={`text-[0.625rem] ${d === today ? "font-semibold text-ink" : "text-mute"}`}
           >
             {WEEKDAY[i]}
           </span>
@@ -240,24 +240,24 @@ export default function CareHome() {
         <Card className="flex items-center gap-4 lg:col-span-2">
           <div className="relative">
             <Ring done={doneCount} total={tasks.length} />
-            <span className="absolute inset-0 grid place-items-center text-[17px] font-bold tabular-nums">
+            <span className="absolute inset-0 grid place-items-center text-[1.0625rem] font-bold tabular-nums">
               {doneCount}/{tasks.length}
             </span>
           </div>
           <div className="min-w-0">
-            <p className="text-[13px] text-mute">{greet}</p>
-            <p className="text-[20px] font-bold leading-snug">
+            <p className="text-[0.8125rem] text-mute">{greet}</p>
+            <p className="text-[1.25rem] font-bold leading-snug">
               {doneCount === tasks.length
                 ? "오늘 할 일을 모두 끝냈어요"
                 : `오늘 할 일 ${tasks.length - doneCount}개 남았어요`}
             </p>
             {skinStreak > 1 && (
-              <p className="mt-0.5 text-[13px] text-ac">
+              <p className="mt-0.5 text-[0.8125rem] text-ac">
                 스킨케어 {skinStreak}일 연속
               </p>
             )}
             {doneCount < tasks.length && (
-              <p className="mt-1 truncate text-[13px] text-mute">
+              <p className="mt-1 line-clamp-2 text-[0.8125rem] text-mute">
                 남은 것:{" "}
                 {todo
                   .filter((x) => !x.done)
@@ -269,7 +269,7 @@ export default function CareHome() {
           <Link
             href="/report"
             aria-label="주간 리포트"
-            className="ml-auto flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 self-start rounded-full bg-panel text-[13px] font-medium transition hover:bg-line/60 sm:self-center sm:px-3.5"
+            className="ml-auto flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 self-start rounded-full bg-panel text-[0.8125rem] font-medium transition hover:bg-line/60 sm:self-center sm:px-3.5"
           >
             <svg
               viewBox="0 0 24 24"
@@ -291,8 +291,8 @@ export default function CareHome() {
         <div className="grid grid-cols-1 gap-3 lg:col-span-2 lg:block lg:columns-2 lg:gap-5 lg:[&>*]:mb-5 [&>*]:break-inside-avoid">
           <Card>
             <div className="mb-3 flex items-baseline justify-between">
-              <h2 className="text-[17px] font-bold">스킨케어</h2>
-              <Link href="/care/skin" className="text-[13px] text-mute">
+              <h2 className="text-[1.0625rem] font-bold">스킨케어</h2>
+              <Link href="/care/skin" className="text-[0.8125rem] text-mute">
                 루틴 보기 →
               </Link>
             </div>
@@ -315,16 +315,16 @@ export default function CareHome() {
               />
             </div>
             <div className="mt-3">
-              <p className="mb-1.5 text-[13px] text-mute">오늘 피부 상태</p>
+              <p className="mb-1.5 text-[0.8125rem] text-mute">오늘 피부 상태</p>
               <SkinCondition compact />
             </div>
             {plan.todayTips[0] && (
-              <p className="mt-3 rounded-2xl border border-line px-3 py-2.5 text-[13px]">
+              <p className="mt-3 rounded-2xl border border-line px-3 py-2.5 text-[0.8125rem]">
                 💧 {plan.todayTips[0]}
               </p>
             )}
             {plan.conflicts.length > 0 && (
-              <p className="mt-2 text-[13px] text-warn">
+              <p className="mt-2 text-[0.8125rem] text-warn">
                 {plan.conflicts[0]!.session} 성분 겹침:{" "}
                 {plan.conflicts[0]!.conflict.fix}
               </p>
@@ -333,8 +333,8 @@ export default function CareHome() {
 
           <Card>
             <div className="mb-3 flex items-baseline justify-between">
-              <h2 className="text-[17px] font-bold">운동</h2>
-              <Link href="/care/workout" className="text-[13px] text-mute">
+              <h2 className="text-[1.0625rem] font-bold">운동</h2>
+              <Link href="/care/workout" className="text-[0.8125rem] text-mute">
                 이번 주 계획 →
               </Link>
             </div>
@@ -347,16 +347,16 @@ export default function CareHome() {
               />
             ) : (
               <div className="rounded-2xl bg-panel px-3.5 py-3">
-                <p className="text-[15px] font-semibold">오늘은 쉬는 날</p>
+                <p className="text-[0.9375rem] font-semibold">오늘은 쉬는 날</p>
                 {nextSession && (
-                  <p className="mt-0.5 text-[12px] text-mute">
+                  <p className="mt-0.5 text-[0.75rem] text-mute">
                     다음: {WEEKDAY[nextSession.weekday]}요일 {nextSession.title}
                   </p>
                 )}
               </div>
             )}
             <div className="mt-4">
-              <div className="mb-2 flex items-baseline justify-between text-[13px]">
+              <div className="mb-2 flex items-baseline justify-between text-[0.8125rem]">
                 <span className="text-mute">이번 주</span>
                 <span className="font-semibold tabular-nums">
                   {workoutsThisWeek}/{wp.daysPerWeek}회
@@ -372,8 +372,8 @@ export default function CareHome() {
 
           <Card>
             <div className="mb-3 flex items-baseline justify-between">
-              <h2 className="text-[17px] font-bold">헤어</h2>
-              <Link href="/care/hair" className="text-[13px] text-mute">
+              <h2 className="text-[1.0625rem] font-bold">헤어</h2>
+              <Link href="/care/hair" className="text-[0.8125rem] text-mute">
                 스타일 추천 →
               </Link>
             </div>
@@ -385,7 +385,7 @@ export default function CareHome() {
                 />
                 <div className="min-w-0">
                   <p
-                    className={`text-[22px] font-bold tabular-nums leading-none ${cut && cut.daysLeft <= 0 ? "text-warn" : ""}`}
+                    className={`text-[1.375rem] font-bold tabular-nums leading-none ${cut && cut.daysLeft <= 0 ? "text-warn" : ""}`}
                   >
                     {cut
                       ? cut.daysLeft > 0
@@ -393,8 +393,8 @@ export default function CareHome() {
                         : "D-day"
                       : "D-?"}
                   </p>
-                  <p className="text-[15px] font-semibold">{style.name}</p>
-                  <p className="text-[13px] text-mute">
+                  <p className="text-[0.9375rem] font-semibold">{style.name}</p>
+                  <p className="text-[0.8125rem] text-mute">
                     {cut
                       ? cut.daysLeft > 0
                         ? `${cut.due} 커트 예정 · ${style.cycleWeeks}주 주기`
@@ -408,7 +408,7 @@ export default function CareHome() {
                 href="/care/hair"
                 className="block rounded-2xl bg-panel px-3.5 py-3"
               >
-                <p className="text-[15px] font-semibold">
+                <p className="text-[0.9375rem] font-semibold">
                   얼굴형에 맞는 스타일 고르기
                 </p>
               </Link>
@@ -417,8 +417,8 @@ export default function CareHome() {
 
           <Card>
             <div className="mb-3 flex items-baseline justify-between">
-              <h2 className="text-[17px] font-bold">수면</h2>
-              <Link href="/care/sleep" className="text-[13px] text-mute">
+              <h2 className="text-[1.0625rem] font-bold">수면</h2>
+              <Link href="/care/sleep" className="text-[0.8125rem] text-mute">
                 기록 보기 →
               </Link>
             </div>
@@ -437,8 +437,8 @@ export default function CareHome() {
                   {st.avg !== undefined && (
                     <div className="mb-3 flex items-end gap-4">
                       <div className="shrink-0">
-                        <p className="text-[12px] text-mute">7일 평균</p>
-                        <p className="text-[24px] font-semibold leading-tight tabular-nums">
+                        <p className="text-[0.75rem] text-mute">7일 평균</p>
+                        <p className="text-[1.5rem] font-semibold leading-tight tabular-nums">
                           {fmtDuration(st.avg)}
                         </p>
                       </div>
@@ -450,10 +450,10 @@ export default function CareHome() {
                       href="/care/sleep"
                       className="block rounded-2xl bg-acbg px-3.5 py-3 text-ac"
                     >
-                      <p className="text-[14px] font-semibold">
+                      <p className="text-[0.875rem] font-semibold">
                         어젯밤 {fmtDuration(sleepMinutes(tonight))} 잤어요
                       </p>
-                      <p className="text-[12px] tabular-nums">
+                      <p className="text-[0.75rem] tabular-nums">
                         {tonight.bed} → {tonight.wake}
                       </p>
                     </Link>
@@ -481,10 +481,10 @@ export default function CareHome() {
                       className="flex min-h-14 w-full items-center gap-3 rounded-2xl bg-panel px-3.5 text-left transition hover:bg-line/60"
                     >
                       <span className="min-w-0 flex-1">
-                        <span className="block text-[15px] font-semibold">
+                        <span className="block text-[0.9375rem] font-semibold">
                           어젯밤도 비슷하게 잤어요
                         </span>
-                        <span className="block text-[12px] text-mute tabular-nums">
+                        <span className="block text-[0.75rem] text-mute tabular-nums">
                           {sleep[lastKey]!.bed} → {sleep[lastKey]!.wake} 그대로
                           기록 · 다르면 기록 보기에서
                         </span>
@@ -495,7 +495,7 @@ export default function CareHome() {
                       href="/care/sleep"
                       className="block rounded-2xl bg-panel px-3.5 py-3"
                     >
-                      <p className="text-[14px] font-semibold">
+                      <p className="text-[0.875rem] font-semibold">
                         수면 기록 시작하기
                       </p>
                     </Link>
@@ -507,8 +507,8 @@ export default function CareHome() {
 
           <Card>
             <div className="mb-1 flex items-baseline justify-between">
-              <h2 className="text-[17px] font-bold">관리 주기</h2>
-              <Link href="/care/routine" className="text-[13px] text-mute">
+              <h2 className="text-[1.0625rem] font-bold">관리 주기</h2>
+              <Link href="/care/routine" className="text-[0.8125rem] text-mute">
                 전체 보기 →
               </Link>
             </div>
@@ -545,12 +545,12 @@ export default function CareHome() {
                   href="/care/routine"
                   className="mt-2 block rounded-2xl bg-panel px-3.5 py-3"
                 >
-                  <p className="text-[14px] font-semibold">
+                  <p className="text-[0.875rem] font-semibold">
                     {next
                       ? "지금 챙길 건 없어요"
                       : "이발·손톱·눈썹 주기 기록하기"}
                   </p>
-                  <p className="mt-0.5 text-[12px] text-mute">
+                  <p className="mt-0.5 text-[0.75rem] text-mute">
                     {next
                       ? `다음: ${next.def.label} · ${next.left}일 남음`
                       : "마지막으로 한 날만 넣으면 때 되면 알려 드려요"}
@@ -562,19 +562,19 @@ export default function CareHome() {
 
           <Card>
             <div className="mb-3 flex items-baseline justify-between">
-              <h2 className="text-[17px] font-bold">몸</h2>
-              <Link href="/care/body" className="text-[13px] text-mute">
+              <h2 className="text-[1.0625rem] font-bold">몸</h2>
+              <Link href="/care/body" className="text-[0.8125rem] text-mute">
                 {body[today] ? "기록 보기 →" : "오늘 기록하기 →"}
               </Link>
             </div>
             {bt.latest ? (
               <div className="flex items-end gap-4">
                 <div className="shrink-0">
-                  <p className="text-[12px] text-mute">7일 평균</p>
-                  <p className="text-[26px] font-bold tabular-nums leading-tight">
+                  <p className="text-[0.75rem] text-mute">7일 평균</p>
+                  <p className="text-[1.625rem] font-bold tabular-nums leading-tight">
                     {bt.latest.smooth}
                   </p>
-                  <p className="text-[13px] tabular-nums text-mute">
+                  <p className="text-[0.8125rem] tabular-nums text-mute">
                     {bt.weekChange !== undefined
                       ? `지난주보다 ${bt.weekChange > 0 ? "+" : ""}${bt.weekChange}kg`
                       : `${bt.points.length}일 기록`}
@@ -589,13 +589,13 @@ export default function CareHome() {
                 href="/care/body"
                 className="block rounded-2xl bg-panel px-3.5 py-3"
               >
-                <p className="text-[15px] font-semibold">
+                <p className="text-[0.9375rem] font-semibold">
                   몸무게 기록 시작하기
                 </p>
               </Link>
             )}
             {bt.verdict && bt.latest && (
-              <p className="mt-3 text-[13px]">{bt.verdict.text}</p>
+              <p className="mt-3 text-[0.8125rem]">{bt.verdict.text}</p>
             )}
           </Card>
 
@@ -605,8 +605,8 @@ export default function CareHome() {
 
           <Card>
             <div className="mb-3 flex items-baseline justify-between">
-              <h2 className="text-[17px] font-bold">오늘 입은 옷</h2>
-              <Link href="/history" className="text-[13px] text-mute">
+              <h2 className="text-[1.0625rem] font-bold">오늘 입은 옷</h2>
+              <Link href="/history" className="text-[0.8125rem] text-mute">
                 착용 기록 →
               </Link>
             </div>
@@ -626,14 +626,14 @@ export default function CareHome() {
                   aria-hidden
                 />
                 <span>
-                  <span className="block text-[15px] font-semibold">
+                  <span className="block text-[0.9375rem] font-semibold">
                     오늘의 코디 고르기
                   </span>
                 </span>
               </Link>
             )}
             <div className="mt-4">
-              <p className="mb-2 text-[13px] text-mute">이번 주 기록</p>
+              <p className="mb-2 text-[0.8125rem] text-mute">이번 주 기록</p>
               <WeekDots days={week} isDone={(d) => !!wear[d]} today={today} />
             </div>
           </Card>

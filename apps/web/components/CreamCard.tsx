@@ -27,8 +27,8 @@ export function CreamCard({ skin, weather, className = "" }: { skin: SkinType; w
 
   return (
     <Card className={className}>
-      <h2 className="text-[17px] font-bold">크림 고르기</h2>
-      <p className="mb-3 mt-0.5 text-[13px] text-mute">{SKIN_LABEL[skin]} 피부{weather ? "와 오늘 날씨" : ""} 기준 추천이에요</p>
+      <h2 className="text-[1.0625rem] font-bold">크림 고르기</h2>
+      <p className="mb-3 mt-0.5 text-[0.8125rem] text-mute">{SKIN_LABEL[skin]} 피부{weather ? "와 오늘 날씨" : ""} 기준 추천이에요</p>
       <ul className="space-y-1.5">
         {picks.map((p, i) => (
           <li key={p.kind}>
@@ -38,18 +38,18 @@ export function CreamCard({ skin, weather, className = "" }: { skin: SkinType; w
               className={`flex w-full items-center gap-3 rounded-2xl px-3.5 py-2.5 text-left ${sel === p.kind ? "bg-acbg ring-2 ring-ac" : "bg-panel hover:bg-line/50"}`}
             >
               <span className="min-w-0 flex-1">
-                <span className="block text-[15px] font-semibold">
-                  {i === 0 && <span className="mr-1.5 text-[12px] font-bold text-ac">메인</span>}
+                <span className="block text-[0.9375rem] font-semibold">
+                  {i === 0 && <span className="mr-1.5 text-[0.75rem] font-bold text-ac">메인</span>}
                   {CREAM_INFO[p.kind].label}
                 </span>
-                <span className="block text-[12px] text-mute">{p.why}</span>
+                <span className="block text-[0.75rem] text-mute">{p.why}</span>
               </span>
             </button>
           </li>
         ))}
       </ul>
 
-      <p className="mb-1.5 mt-4 text-[13px] text-mute">모든 크림 종류</p>
+      <p className="mb-1.5 mt-4 text-[0.8125rem] text-mute">모든 크림 종류</p>
       <div className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 lg:flex-wrap">
         {CREAM_KINDS.map((k) => (
           <Chip key={k} on={sel === k} onClick={() => setSel(k)}>
@@ -59,9 +59,9 @@ export function CreamCard({ skin, weather, className = "" }: { skin: SkinType; w
       </div>
 
       <div className="mt-3 rounded-2xl border border-line p-3.5">
-        <p className="text-[16px] font-bold">{info.label}</p>
-        <p className="mt-0.5 text-[14px]">{info.what}</p>
-        <dl className="mt-2.5 grid grid-cols-[4.5rem_1fr] gap-x-2 gap-y-1 text-[13px]">
+        <p className="text-[1rem] font-bold">{info.label}</p>
+        <p className="mt-0.5 text-[0.875rem]">{info.what}</p>
+        <dl className="mt-2.5 grid grid-cols-[4.5rem_1fr] gap-x-2 gap-y-1 text-[0.8125rem]">
           <dt className="text-mute">제형</dt>
           <dd>{info.texture}</dd>
           <dt className="text-mute">언제</dt>
@@ -71,7 +71,7 @@ export function CreamCard({ skin, weather, className = "" }: { skin: SkinType; w
           <dt className="text-mute">볼 성분</dt>
           <dd>{info.keys.join(" · ")}</dd>
         </dl>
-        <p className="mt-2.5 rounded-xl bg-panel p-2.5 text-[13px]">{info.how}</p>
+        <p className="mt-2.5 rounded-xl bg-panel p-2.5 text-[0.8125rem]">{info.how}</p>
       </div>
 
       <div className="mt-3">

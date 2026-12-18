@@ -74,7 +74,7 @@ export function CareLabel() {
     <div className="space-y-4">
       {GROUPS.map((g) => (
         <section key={g}>
-          <h3 className="mb-1.5 text-[14px] font-semibold">{CARE_GROUP[g]}</h3>
+          <h3 className="mb-1.5 text-[0.875rem] font-semibold">{CARE_GROUP[g]}</h3>
           <div className="flex flex-wrap gap-1.5">
             {CARE_SYMBOLS.filter((s) => s.group === g).map((s) => {
               const on = sel.includes(s.key);
@@ -86,7 +86,7 @@ export function CareLabel() {
                   className={`flex w-[4.6rem] flex-col items-center gap-1 rounded-2xl border px-1 py-2 ${on ? "border-ac bg-acbg text-ac" : "border-line hover:bg-panel"}`}
                 >
                   <CareIcon s={s} className="size-8" />
-                  <span className={`text-center text-[11px] leading-tight ${on ? "font-semibold" : ""}`}>{s.label}</span>
+                  <span className={`text-center text-[0.6875rem] leading-tight ${on ? "font-semibold" : ""}`}>{s.label}</span>
                 </button>
               );
             })}
@@ -95,11 +95,11 @@ export function CareLabel() {
       ))}
 
       <div className="sticky bottom-0 rounded-2xl bg-ink p-4 text-bg" aria-live="polite">
-        <p className="text-[12px] opacity-70">이렇게 빨면 돼요</p>
-        <p className="text-[15px] font-bold">{plan.course}</p>
-        {plan.warn.length > 0 && <p className="mt-1 text-[13px] font-semibold">{plan.warn.join(" · ")}</p>}
+        <p className="text-[0.75rem] opacity-70">이렇게 빨면 돼요</p>
+        <p className="text-[0.9375rem] font-bold">{plan.course}</p>
+        {plan.warn.length > 0 && <p className="mt-1 text-[0.8125rem] font-semibold">{plan.warn.join(" · ")}</p>}
         {plan.lines.length > 0 && (
-          <ul className="mt-2 space-y-0.5 text-[12px] opacity-80">
+          <ul className="mt-2 space-y-0.5 text-[0.75rem] opacity-80">
             {plan.lines.map((l) => (
               <li key={l}>{l}</li>
             ))}

@@ -40,13 +40,13 @@ export function SunCard({ weather, className = "" }: { weather?: Weather; classN
   return (
     <Card className={className}>
       <div className="flex items-baseline justify-between gap-2">
-        <h2 className="text-[17px] font-bold">선크림 덧바르기</h2>
-        <span className="text-[12px] text-mute tabular-nums">
+        <h2 className="text-[1.0625rem] font-bold">선크림 덧바르기</h2>
+        <span className="text-[0.75rem] text-mute tabular-nums">
           자외선 최고 {uvMax} · {uvLabel(uvMax)}
         </span>
       </div>
-      <p className="mt-1 text-[14px] font-semibold">{plan.text}</p>
-      {uvNow !== undefined && <p className="mt-0.5 text-[13px] text-mute">지금 자외선 약 {uvNow} ({uvLabel(uvNow)})</p>}
+      <p className="mt-1 text-[0.875rem] font-semibold">{plan.text}</p>
+      {uvNow !== undefined && <p className="mt-0.5 text-[0.8125rem] text-mute">지금 자외선 약 {uvNow} ({uvLabel(uvNow)})</p>}
 
       <div className="mt-3 flex h-14 items-end gap-[3px]" role="img" aria-label={`시간대별 자외선. ${plan.strong ? `${plan.strong.from}시부터 ${plan.strong.to}시까지 보통 이상` : "하루 종일 낮음"}`}>
         {Array.from({ length: 12 }, (_, i) => i + 7).map((h) => {
@@ -55,7 +55,7 @@ export function SunCard({ weather, className = "" }: { weather?: Weather; classN
           return <div key={h} className={`flex-1 rounded-t-[4px] ${v >= 6 ? "bg-warn" : v >= 3 ? "bg-ac" : "bg-ink/15"} ${isNow ? "outline-2 outline-offset-1 outline-ink" : ""}`} style={{ height: `${Math.max(6, (v / Math.max(uvMax, 6)) * 100)}%` }} />;
         })}
       </div>
-      <div className="mt-1 flex justify-between text-[11px] text-mute tabular-nums" aria-hidden>
+      <div className="mt-1 flex justify-between text-[0.6875rem] text-mute tabular-nums" aria-hidden>
         <span>7시</span>
         <span>13시</span>
         <span>19시</span>
@@ -63,18 +63,18 @@ export function SunCard({ weather, className = "" }: { weather?: Weather; classN
 
       <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="오늘 활동">
         {(Object.keys(SUN_ACTIVITY) as SunActivity[]).map((k) => (
-          <button key={k} onClick={() => setActivity(k)} aria-pressed={activity === k} className={`min-h-9 rounded-full px-3 text-[13px] ${activity === k ? "bg-ink font-semibold text-bg" : "bg-panel"}`}>
+          <button key={k} onClick={() => setActivity(k)} aria-pressed={activity === k} className={`min-h-9 rounded-full px-3 text-[0.8125rem] ${activity === k ? "bg-ink font-semibold text-bg" : "bg-panel"}`}>
             {SUN_ACTIVITY[k].label}
           </button>
         ))}
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <button onClick={mark} className="min-h-10 rounded-full bg-ac px-4 text-[14px] font-semibold text-onac">
+        <button onClick={mark} className="min-h-10 rounded-full bg-ac px-4 text-[0.875rem] font-semibold text-onac">
           방금 발랐어요
         </button>
-        {applied.length > 0 && <span className="text-[13px] text-mute tabular-nums">오늘 {applied.join(", ")}</span>}
+        {applied.length > 0 && <span className="text-[0.8125rem] text-mute tabular-nums">오늘 {applied.join(", ")}</span>}
       </div>
-      {plan.next.length > 1 && <p className="mt-2 text-[13px] text-mute tabular-nums">이어서 {plan.next.slice(1).join(" → ")}</p>}
+      {plan.next.length > 1 && <p className="mt-2 text-[0.8125rem] text-mute tabular-nums">이어서 {plan.next.slice(1).join(" → ")}</p>}
     </Card>
   );
 }

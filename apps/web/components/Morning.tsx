@@ -38,7 +38,7 @@ function PrepSettings({ onClose }: { onClose: () => void }) {
       <Field label="집에서 나갈 시각">
         <input type="time" className={inputCls} value={prep.leaveAt} onChange={(e) => e.target.value && setPrep((p) => ({ ...p, leaveAt: e.target.value }))} />
       </Field>
-      <p className="rounded-2xl bg-panel px-3.5 py-2.5 text-[14px]">
+      <p className="rounded-2xl bg-panel px-3.5 py-2.5 text-[0.875rem]">
         <b className="font-semibold tabular-nums">{fmtMin(s.wake)}</b>에 일어나면 돼요 <span className="text-mute">· 준비 {s.total}분</span>
       </p>
       <ul className="divide-y divide-line">
@@ -48,15 +48,15 @@ function PrepSettings({ onClose }: { onClose: () => void }) {
               onClick={() => setStep(x.id, (y) => ({ ...y, on: !y.on }))}
               aria-pressed={x.on}
               aria-label={`${x.label} ${x.on ? "빼기" : "넣기"}`}
-              className={`grid size-6 shrink-0 place-items-center rounded-full text-[13px] ${x.on ? "bg-ink text-bg" : "border border-line"}`}
+              className={`grid size-6 shrink-0 place-items-center rounded-full text-[0.8125rem] ${x.on ? "bg-ink text-bg" : "border border-line"}`}
             >
               {x.on ? "✓" : ""}
             </button>
-            <span className={`min-w-0 flex-1 truncate text-[14px] ${x.on ? "" : "text-mute line-through"}`}>{x.label}</span>
+            <span className={`min-w-0 flex-1 truncate text-[0.875rem] ${x.on ? "" : "text-mute line-through"}`}>{x.label}</span>
             <button onClick={() => setStep(x.id, (y) => ({ ...y, min: Math.max(1, y.min - 1) }))} className="grid size-9 place-items-center rounded-xl bg-panel" aria-label={`${x.label} 1분 줄이기`}>
               −
             </button>
-            <span className="w-11 text-center text-[14px] tabular-nums">{x.min}분</span>
+            <span className="w-11 text-center text-[0.875rem] tabular-nums">{x.min}분</span>
             <button onClick={() => setStep(x.id, (y) => ({ ...y, min: Math.min(60, y.min + 1) }))} className="grid size-9 place-items-center rounded-xl bg-panel" aria-label={`${x.label} 1분 늘리기`}>
               +
             </button>
@@ -64,7 +64,7 @@ function PrepSettings({ onClose }: { onClose: () => void }) {
         ))}
       </ul>
       <label className="flex min-h-11 items-center justify-between gap-3 rounded-2xl border border-line px-3.5">
-        <span className="text-[14px]">아침마다 오늘 화면에 띄우기</span>
+        <span className="text-[0.875rem]">아침마다 오늘 화면에 띄우기</span>
         <input type="checkbox" className="size-5 accent-[var(--ac)]" checked={on} onChange={(e) => setOn(e.target.checked)} />
       </label>
       <Button className="w-full" onClick={onClose}>
@@ -101,14 +101,14 @@ export function MorningCard({ compact = false, className = "" }: { compact?: boo
   return (
     <Card className={className}>
       <div className="mb-1 flex items-baseline justify-between gap-2">
-        <h2 className="text-[17px] font-bold">
-          아침 준비 <span className="text-[14px] font-normal text-mute tabular-nums">· {prep.leaveAt} 출발</span>
+        <h2 className="text-[1.0625rem] font-bold">
+          아침 준비 <span className="text-[0.875rem] font-normal text-mute tabular-nums">· {prep.leaveAt} 출발</span>
         </h2>
-        <button onClick={() => setEditing(true)} className="min-h-9 text-[13px] font-semibold text-ac">
+        <button onClick={() => setEditing(true)} className="min-h-9 text-[0.8125rem] font-semibold text-ac">
           설정
         </button>
       </div>
-      <p className={`mb-2.5 text-[13px] ${st.state === "tight" ? "font-semibold text-warn" : st.state === "ready" ? "font-semibold text-ac" : "text-mute"}`} aria-live="polite">
+      <p className={`mb-2.5 text-[0.8125rem] ${st.state === "tight" ? "font-semibold text-warn" : st.state === "ready" ? "font-semibold text-ac" : "text-mute"}`} aria-live="polite">
         {st.text}
       </p>
       {rows.length > 0 && (
@@ -123,10 +123,10 @@ export function MorningCard({ compact = false, className = "" }: { compact?: boo
                   aria-pressed={isDone}
                   className={`flex min-h-11 w-full items-center gap-3 rounded-xl px-2.5 text-left transition ${cur ? "bg-acbg" : "hover:bg-panel"}`}
                 >
-                  <span className="w-11 shrink-0 text-[13px] tabular-nums text-mute">{fmtMin(r.start)}</span>
-                  <span className={`min-w-0 flex-1 truncate text-[14px] ${isDone ? "text-mute line-through" : cur ? "font-semibold" : ""}`}>{r.step.label}</span>
-                  <span className="text-[12px] tabular-nums text-mute">{r.step.min}분</span>
-                  <span className={`grid size-6 shrink-0 place-items-center rounded-full text-[12px] ${isDone ? "bg-ink text-bg" : "border border-line"}`} aria-hidden>
+                  <span className="w-11 shrink-0 text-[0.8125rem] tabular-nums text-mute">{fmtMin(r.start)}</span>
+                  <span className={`min-w-0 flex-1 truncate text-[0.875rem] ${isDone ? "text-mute line-through" : cur ? "font-semibold" : ""}`}>{r.step.label}</span>
+                  <span className="text-[0.75rem] tabular-nums text-mute">{r.step.min}분</span>
+                  <span className={`grid size-6 shrink-0 place-items-center rounded-full text-[0.75rem] ${isDone ? "bg-ink text-bg" : "border border-line"}`} aria-hidden>
                     {isDone ? "✓" : ""}
                   </span>
                 </button>
@@ -136,12 +136,12 @@ export function MorningCard({ compact = false, className = "" }: { compact?: boo
         </ol>
       )}
       {!compact && st.state === "over" && (
-        <button onClick={() => setExpand((v) => !v)} aria-expanded={expand} className="-mt-1 min-h-9 text-[13px] font-semibold text-ac">
+        <button onClick={() => setExpand((v) => !v)} aria-expanded={expand} className="-mt-1 min-h-9 text-[0.8125rem] font-semibold text-ac">
           {expand ? "시간표 접기" : `시간표 보기 · ${s.rows.length}단계`}
         </button>
       )}
       {compact && done.length > 0 && (
-        <p className="mt-2 text-[12px] text-mute tabular-nums">
+        <p className="mt-2 text-[0.75rem] text-mute tabular-nums">
           {done.length}/{s.rows.length} 끝냄
         </p>
       )}

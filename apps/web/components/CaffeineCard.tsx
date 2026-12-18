@@ -64,13 +64,13 @@ export function CaffeineCard({ bed, className = "" }: { bed: string; className?:
   return (
     <Card className={className}>
       <div className="mb-1 flex items-baseline justify-between gap-2">
-        <h2 className="text-[17px] font-bold">카페인 계산기</h2>
-        <span className="text-[12px] text-mute tabular-nums">오늘 {r.total}mg</span>
+        <h2 className="text-[1.0625rem] font-bold">카페인 계산기</h2>
+        <span className="text-[0.75rem] text-mute tabular-nums">오늘 {r.total}mg</span>
       </div>
-      <p className={`text-[14px] ${r.total ? TONE[r.verdict] : ""}`}>
+      <p className={`text-[0.875rem] ${r.total ? TONE[r.verdict] : ""}`}>
         <b className="font-semibold">{r.text}</b>
       </p>
-      <p className="mt-1 text-[13px] text-mute">
+      <p className="mt-1 text-[0.8125rem] text-mute">
         {cutoff ? (
           <>
             {bed}에 잔다면 아메리카노 한 잔은 <b className={pastCutoff ? "text-warn" : "text-ink"}>{cutoff}</b>까지{pastCutoff ? " · 이미 지났어요, 디카페인으로" : ""}
@@ -83,40 +83,40 @@ export function CaffeineCard({ bed, className = "" }: { bed: string; className?:
 
       <svg viewBox={`0 0 ${W} ${H + 16}`} className="mt-3 w-full" role="img" aria-label={`시간대별 몸에 남은 카페인. 잠들 때 ${r.atBed}mg`}>
         <line x1={0} x2={W} y1={y(SLEEP_SAFE_MG)} y2={y(SLEEP_SAFE_MG)} className="stroke-line" strokeDasharray="3 3" />
-        <text x={2} y={y(SLEEP_SAFE_MG) - 3} className="fill-mute text-[9px]">
+        <text x={2} y={y(SLEEP_SAFE_MG) - 3} className="fill-mute text-[0.5625rem]">
           {SLEEP_SAFE_MG}mg
         </text>
         <path d={area} className="fill-ac/15" />
         <path d={path} className="stroke-ac" fill="none" strokeWidth={2} strokeLinejoin="round" />
         <line x1={x(bedMin(bed))} x2={x(bedMin(bed))} y1={0} y2={H} className="stroke-ink" strokeWidth={1.5} />
-        <text x={x(bedMin(bed)) - 3} y={10} textAnchor="end" className="fill-ink text-[10px] font-semibold">
+        <text x={x(bedMin(bed)) - 3} y={10} textAnchor="end" className="fill-ink text-[0.625rem] font-semibold">
           취침 {r.atBed}mg
         </text>
         {now && toMin(now) > from && (
           <line x1={x(toMin(now))} x2={x(toMin(now))} y1={0} y2={H} className="stroke-mute" strokeDasharray="2 2" />
         )}
         {ticks.map((m) => (
-          <text key={m} x={x(m)} y={H + 12} textAnchor="middle" className="fill-mute text-[10px]">
+          <text key={m} x={x(m)} y={H + 12} textAnchor="middle" className="fill-mute text-[0.625rem]">
             {m / 60}시
           </text>
         ))}
       </svg>
 
       <div className="mt-3 flex items-center gap-2">
-        <label className="text-[13px] text-mute" htmlFor="caf-t">
+        <label className="text-[0.8125rem] text-mute" htmlFor="caf-t">
           마신 시각
         </label>
         <input id="caf-t" type="time" className={`${inputCls} !w-40`} value={t} onChange={(e) => e.target.value && setT(e.target.value)} />
       </div>
       <div className="mt-2 flex flex-wrap gap-1.5">
         {DRINKS.map((d) => (
-          <button key={d.key} onClick={() => add(d.key)} className="min-h-9 rounded-full border border-line px-3 text-[13px] hover:bg-panel">
+          <button key={d.key} onClick={() => add(d.key)} className="min-h-9 rounded-full border border-line px-3 text-[0.8125rem] hover:bg-panel">
             {d.label} <span className="text-mute tabular-nums">{d.mg}</span>
           </button>
         ))}
       </div>
       {entries.length > 0 && (
-        <ul className="mt-3 flex flex-wrap gap-1.5 text-[13px]">
+        <ul className="mt-3 flex flex-wrap gap-1.5 text-[0.8125rem]">
           {entries.map((e, i) => (
             <li key={i} className="flex items-center gap-1 rounded-full bg-panel py-1 pl-3 pr-1">
               <span className="tabular-nums">{e.t}</span> {DRINKS.find((d) => d.key === e.key)?.label ?? "음료"}

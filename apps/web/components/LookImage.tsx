@@ -96,11 +96,11 @@ export function LookImageButton({ li, redo = false, className = "" }: { li: Look
       <button
         onClick={() => li.make(redo)}
         disabled={li.state === "loading"}
-        className="min-h-10 w-full rounded-full border border-line text-[13px] font-semibold disabled:opacity-60"
+        className="min-h-10 w-full rounded-full border border-line text-[0.8125rem] font-semibold disabled:opacity-60"
       >
         {li.state === "loading" ? "AI 착장 이미지 만드는 중… (30초~1분)" : redo ? "AI 이미지 다시 만들기" : "AI 착장 이미지 만들기"}
       </button>
-      {typeof li.state === "object" && <p className="mt-1 text-center text-[12px] text-warn">{li.state.error}</p>}
+      {typeof li.state === "object" && <p className="mt-1 text-center text-[0.75rem] text-warn">{li.state.error}</p>}
     </div>
   );
 }

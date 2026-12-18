@@ -26,7 +26,7 @@ function Tile({ p, className = "" }: { p: BoardPiece; className?: string }) {
         className="absolute inset-0 h-full w-full object-cover"
         fallback={<Garment category={p.category} sub={p.sub} colors={p.colors} className={`absolute inset-0 h-full w-full p-[12%] ${p.missing ? "opacity-35" : ""}`} />}
       />
-      {p.missing && <span className="absolute left-2 top-2 rounded-full bg-bg px-2 py-0.5 text-[10px] font-semibold text-mute">없음</span>}
+      {p.missing && <span className="absolute left-2 top-2 rounded-full bg-bg px-2 py-0.5 text-[0.625rem] font-semibold text-mute">없음</span>}
     </div>
   );
 }

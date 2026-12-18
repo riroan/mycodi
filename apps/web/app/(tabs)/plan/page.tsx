@@ -99,7 +99,7 @@ export default function PlanPage() {
     <Page
       title="이번 주 코디"
       sub={
-fc?.mock && <p className="text-[14px] font-semibold text-warn">예보를 못 불러와 평년 날씨로 짰어요.</p>
+fc?.mock && <p className="text-[0.875rem] font-semibold text-warn">예보를 못 불러와 평년 날씨로 짰어요.</p>
       }
       right={
         <div className="flex gap-2">
@@ -128,12 +128,12 @@ fc?.mock && <p className="text-[14px] font-semibold text-warn">예보를 못 불
           <button onClick={() => setProduct(topFix.p)} className="lift mb-4 flex w-full items-center gap-3 rounded-[24px] bg-acbg p-3 text-left lg:max-w-2xl">
             <ProductImage p={topFix.p} className="size-16 shrink-0" />
             <span className="min-w-0 flex-1">
-              <span className="block text-[13px] text-mute">코디가 안 나오는 날이 {fixes.size}일 있어요</span>
-              <span className="block text-[15px] font-semibold">
+              <span className="block text-[0.8125rem] text-mute">코디가 안 나오는 날이 {fixes.size}일 있어요</span>
+              <span className="block text-[0.9375rem] font-semibold">
                 {topFix.p.name} 하나면 <b className="text-ac">{topFix.n}일</b>이 해결돼요
               </span>
             </span>
-            <span className="text-[13px] font-semibold text-ac">보기 →</span>
+            <span className="text-[0.8125rem] font-semibold text-ac">보기 →</span>
           </button>
         )}
         {noBasics && (
@@ -142,10 +142,10 @@ fc?.mock && <p className="text-[14px] font-semibold text-warn">예보를 못 불
             body="상의·하의·신발이 하나씩만 있어도 날씨와 일정에 맞춰 골라요."
             action={
               <div className="flex justify-center gap-2">
-                <Link href="/closet?add=1" className="inline-flex min-h-11 items-center rounded-full bg-ink px-4 text-[14px] font-semibold text-bg">
+                <Link href="/closet?add=1" className="inline-flex min-h-11 items-center rounded-full bg-ink px-4 text-[0.875rem] font-semibold text-bg">
                   옷 등록하기
                 </Link>
-                <Link href="/shop" className="inline-flex min-h-11 items-center rounded-full bg-panel px-4 text-[14px] font-semibold">
+                <Link href="/shop" className="inline-flex min-h-11 items-center rounded-full bg-panel px-4 text-[0.875rem] font-semibold">
                   빠진 기본템
                 </Link>
               </div>
@@ -166,17 +166,17 @@ fc?.mock && <p className="text-[14px] font-semibold text-warn">예보를 못 불
                 <Card className={`flex h-full flex-col ${isToday ? "ring-2 ring-ac" : ""}`}>
                   <div className="mb-3 flex items-start gap-3">
                     <div className="min-w-0 flex-1">
-                      <p className="text-[13px] text-mute">
+                      <p className="text-[0.8125rem] text-mute">
                         {isToday ? "오늘" : idx === 1 ? "내일" : `${dt.getMonth() + 1}월 ${dt.getDate()}일`}
                       </p>
-                      <p className={`text-[20px] font-bold leading-tight ${weekend ? "text-ac" : ""}`}>{DOW[dt.getDay()]}요일</p>
+                      <p className={`text-[1.25rem] font-bold leading-tight ${weekend ? "text-ac" : ""}`}>{DOW[dt.getDay()]}요일</p>
                     </div>
                     <div className="flex items-center gap-2 text-right">
                       <div>
-                        <p className="text-[15px] font-semibold tabular-nums">
+                        <p className="text-[0.9375rem] font-semibold tabular-nums">
                           {d.weather.tMin}° / {d.weather.tMax}°
                         </p>
-                        <p className="text-[12px] text-mute">
+                        <p className="text-[0.75rem] text-mute">
                           {sky}
                           {d.weather.rainProb >= 30 && ` · 비 ${d.weather.rainProb}%`}
                         </p>
@@ -186,19 +186,19 @@ fc?.mock && <p className="text-[14px] font-semibold text-warn">예보를 못 불
                   </div>
 
                   {calNote[d.date] && (
-                    <p className="mb-2 flex min-h-9 items-center gap-2 rounded-xl bg-panel px-3 text-[13px]">
+                    <p className="mb-2 flex min-h-9 items-center gap-2 rounded-xl bg-panel px-3 text-[0.8125rem]">
                       <span aria-hidden className="text-mute">▤</span>
                       <span className="min-w-0 flex-1 truncate">{calNote[d.date]}</span>
                     </p>
                   )}
                   {eventOn.has(d.date) && (
-                    <Link href="/care/routine" className="mb-2 flex min-h-9 items-center gap-2 rounded-xl bg-acbg px-3 text-[13px] font-semibold">
+                    <Link href="/care/routine" className="mb-2 flex min-h-9 items-center gap-2 rounded-xl bg-acbg px-3 text-[0.8125rem] font-semibold">
                       <span aria-hidden>{EVENT_INFO[eventOn.get(d.date)!.kind].icon}</span>
                       <span className="min-w-0 flex-1 truncate">{eventName(eventOn.get(d.date)!)}</span>
                     </Link>
                   )}
                   {sessions.has(mondayIndex(dt.getDay())) && (
-                    <Link href="/care/workout" className="mb-2 flex min-h-9 items-center gap-2 rounded-xl bg-acbg px-3 text-[13px]">
+                    <Link href="/care/workout" className="mb-2 flex min-h-9 items-center gap-2 rounded-xl bg-acbg px-3 text-[0.8125rem]">
                       <span aria-hidden>🏋️</span>
                       <span className="min-w-0 flex-1 truncate">
                         운동하는 날 · {sessions.get(mondayIndex(dt.getDay()))}
@@ -216,14 +216,14 @@ fc?.mock && <p className="text-[14px] font-semibold text-warn">예보를 못 불
                             setEditing(null);
                           }}
                           aria-pressed={d.tpo === t}
-                          className={`min-h-9 rounded-full px-3 text-[13px] ${d.tpo === t ? "bg-ink text-bg" : "bg-panel"}`}
+                          className={`min-h-9 rounded-full px-3 text-[0.8125rem] ${d.tpo === t ? "bg-ink text-bg" : "bg-panel"}`}
                         >
                           {TPO_LABEL[t]}
                         </button>
                       ))}
                     </div>
                   ) : (
-                    <button onClick={() => setEditing(d.date)} className="mb-3 inline-flex min-h-9 w-fit items-center gap-1.5 rounded-full bg-panel px-3 text-[13px] font-medium">
+                    <button onClick={() => setEditing(d.date)} className="mb-3 inline-flex min-h-9 w-fit items-center gap-1.5 rounded-full bg-panel px-3 text-[0.8125rem] font-medium">
                       {TPO_LABEL[d.tpo]}
                       <span className="text-mute">바꾸기</span>
                     </button>
@@ -232,8 +232,8 @@ fc?.mock && <p className="text-[14px] font-semibold text-warn">예보를 못 불
                   {d.pick ? (
                     <>
                       <OutfitBoard pieces={items.map(itemToPiece)} />
-                      <p className="mt-2.5 text-[13px] text-mute">{items.map((i) => i.name).join(" · ")}</p>
-                      {d.pick.reasons[0] && <p className="mt-1 text-[13px]">{d.pick.reasons[0]}</p>}
+                      <p className="mt-2.5 text-[0.8125rem] text-mute">{items.map((i) => i.name).join(" · ")}</p>
+                      {d.pick.reasons[0] && <p className="mt-1 text-[0.8125rem]">{d.pick.reasons[0]}</p>}
                       <div className="mt-auto flex gap-2 pt-3">
                         {isToday ? (
                           <Button className="flex-1" variant={log[today]?.itemIds.join() === ids.join() ? "accent" : "primary"} onClick={() => wearToday(ids, title)}>
@@ -256,16 +256,16 @@ fc?.mock && <p className="text-[14px] font-semibold text-warn">예보를 못 불
                     </>
                   ) : (
                     noBasics ? (
-                      <p className="text-[13px] text-mute">옷장을 채우면 여기에 코디가 떠요</p>
+                      <p className="text-[0.8125rem] text-mute">옷장을 채우면 여기에 코디가 떠요</p>
                     ) : (
                     <div className="flex flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-line px-4 py-10 text-center">
-                      <p className="text-[14px] font-semibold">이 날씨·자리에 맞는 조합이 없어요</p>
+                      <p className="text-[0.875rem] font-semibold">이 날씨·자리에 맞는 조합이 없어요</p>
                       {fixes.get(d.date) ? (
                         <div className="mt-3 w-32 text-left">
                           <ProductCard p={fixes.get(d.date)!} onOpen={() => setProduct(fixes.get(d.date)!)} />
                         </div>
                       ) : (
-                        <Link href="/shop" className="mt-2 text-[13px] font-semibold text-ac">
+                        <Link href="/shop" className="mt-2 text-[0.8125rem] font-semibold text-ac">
                           빈칸 채우기 →
                         </Link>
                       )}

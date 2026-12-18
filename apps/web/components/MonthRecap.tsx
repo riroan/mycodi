@@ -21,11 +21,11 @@ function Delta({
   unit?: string;
   good?: "up" | "down";
 }) {
-  if (!v) return <span className="text-[12px] text-mute">지난달과 같음</span>;
+  if (!v) return <span className="text-[0.75rem] text-mute">지난달과 같음</span>;
   const better = good === "up" ? v > 0 : v < 0;
   return (
     <span
-      className={`text-[12px] tabular-nums ${better ? "font-semibold text-ac" : "text-mute"}`}
+      className={`text-[0.75rem] tabular-nums ${better ? "font-semibold text-ac" : "text-mute"}`}
     >
       지난달보다 {v > 0 ? "+" : "−"}
       {Math.abs(v)}
@@ -45,8 +45,8 @@ function Tile({
 }) {
   return (
     <div className="rounded-2xl bg-panel px-3.5 py-3">
-      <p className="text-[12px] text-mute">{label}</p>
-      <p className="mt-0.5 text-[22px] font-bold leading-tight tabular-nums">
+      <p className="text-[0.75rem] text-mute">{label}</p>
+      <p className="mt-0.5 text-[1.375rem] font-bold leading-tight tabular-nums">
         {value}
       </p>
       {sub && <p className="mt-0.5">{sub}</p>}
@@ -89,9 +89,9 @@ export function MonthRecapCard({
   return (
     <Card className="mt-3 lg:mt-5">
       <div className="mb-3 flex items-center gap-2">
-        <h2 className="flex-1 text-[17px] font-bold">
+        <h2 className="flex-1 text-[1.0625rem] font-bold">
           {m}월 한 달{" "}
-          <span className="text-[13px] font-normal text-mute">
+          <span className="text-[0.8125rem] font-normal text-mute">
             {isThis ? `${r.days}일째` : "돌아보기"}
           </span>
         </h2>
@@ -112,7 +112,7 @@ export function MonthRecapCard({
         </button>
       </div>
       {empty ? (
-        <p className="py-4 text-[14px] text-mute">
+        <p className="py-4 text-[0.875rem] text-mute">
           이 달엔 아직 기록이 없어요.
         </p>
       ) : (
@@ -130,7 +130,7 @@ export function MonthRecapCard({
               }
               sub={
                 r.prs ? (
-                  <span className="text-[12px] text-mute">
+                  <span className="text-[0.75rem] text-mute">
                     최고 기록 {r.prs}번
                   </span>
                 ) : undefined
@@ -145,7 +145,7 @@ export function MonthRecapCard({
               label="코디 기록"
               value={`${r.wornDays}일`}
               sub={
-                <span className="text-[12px] text-mute">
+                <span className="text-[0.75rem] text-mute">
                   옷 {r.distinctItems}벌을 돌려 입음
                 </span>
               }
@@ -159,11 +159,11 @@ export function MonthRecapCard({
               }
               sub={
                 r.weight ? (
-                  <span className="text-[12px] text-mute tabular-nums">
+                  <span className="text-[0.75rem] text-mute tabular-nums">
                     {fmtKg(r.weight.from)} → {fmtKg(r.weight.to)}
                   </span>
                 ) : (
-                  <span className="text-[12px] text-mute">
+                  <span className="text-[0.75rem] text-mute">
                     두 번 이상 재면 보여요
                   </span>
                 )
@@ -173,7 +173,7 @@ export function MonthRecapCard({
               label="평균 수면"
               value={r.sleepAvg ? hm(r.sleepAvg) : "—"}
               sub={
-                <span className="text-[12px] text-mute">
+                <span className="text-[0.75rem] text-mute">
                   {r.sleepNights}일 기록
                 </span>
               }
@@ -193,8 +193,8 @@ export function MonthRecapCard({
                             item={it}
                             className="aspect-square w-full"
                           />
-                          <p className="mt-1 truncate text-[12px]">{it.name}</p>
-                          <p className="text-[11px] text-mute">{t.n}번</p>
+                          <p className="mt-1 truncate text-[0.75rem]">{it.name}</p>
+                          <p className="text-[0.6875rem] text-mute">{t.n}번</p>
                         </li>
                       );
                     })}
@@ -203,12 +203,12 @@ export function MonthRecapCard({
               )}
               {r.care.length > 0 && (
                 <div>
-                  <p className="mb-2 text-[13px] text-mute">챙긴 관리</p>
+                  <p className="mb-2 text-[0.8125rem] text-mute">챙긴 관리</p>
                   <ul className="flex flex-wrap gap-1.5">
                     {r.care.map((c) => (
                       <li
                         key={c.label}
-                        className="rounded-full bg-panel px-3 py-1.5 text-[13px]"
+                        className="rounded-full bg-panel px-3 py-1.5 text-[0.8125rem]"
                       >
                         {c.label} <b className="tabular-nums">{c.n}</b>번
                       </li>
@@ -216,7 +216,7 @@ export function MonthRecapCard({
                   </ul>
                   <Link
                     href="/care/routine"
-                    className="mt-2 inline-block text-[13px] text-mute"
+                    className="mt-2 inline-block text-[0.8125rem] text-mute"
                   >
                     관리 주기 →
                   </Link>

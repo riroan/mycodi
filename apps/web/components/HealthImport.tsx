@@ -91,7 +91,7 @@ export function HealthImportCard() {
   return (
     <Card>
       <h2 className="font-bold">건강 앱에서 가져오기</h2>
-      <p className="mt-1 text-[14px] text-mute">건강 앱 → 프로필 → 모든 건강 데이터 내보내기. 나온 zip을 고르면 걸음·수면·체중·체지방·달리기를 최근 1년만 가져와요.</p>
+      <p className="mt-1 text-[0.875rem] text-mute">건강 앱 → 프로필 → 모든 건강 데이터 내보내기. 나온 zip을 고르면 걸음·수면·체중·체지방·달리기를 최근 1년만 가져와요.</p>
       <Button className="mt-3 w-full" variant="ghost" onClick={() => fileRef.current?.click()} disabled={progress !== null}>
         {progress === null ? "내보내기 파일 고르기" : `읽는 중 ${Math.round(progress * 100)}%`}
       </Button>
@@ -113,7 +113,7 @@ export function HealthImportCard() {
         }}
       />
       {msg && (
-        <p className="mt-2 text-[13px] text-mute" aria-live="polite">
+        <p className="mt-2 text-[0.8125rem] text-mute" aria-live="polite">
           {msg}
         </p>
       )}
@@ -127,7 +127,7 @@ function ShortcutHelp() {
   const toast = useToast();
   const [url, setUrl] = useState("");
   return (
-    <details className="mt-3 rounded-2xl bg-panel p-3 text-[13px]" onToggle={() => setUrl(`${location.origin}/api/health`)}>
+    <details className="mt-3 rounded-2xl bg-panel p-3 text-[0.8125rem]" onToggle={() => setUrl(`${location.origin}/api/health`)}>
       <summary className="cursor-pointer font-semibold">매일 자동으로: 단축어로 보내기</summary>
       <ol className="mt-2 list-decimal space-y-1.5 pl-4">
         <li>단축어 → 자동화 → 새로운 자동화 → 특정 시간(예: 매일 23:30) → 즉시 실행</li>
@@ -136,14 +136,14 @@ function ShortcutHelp() {
         </li>
         <li>
           <b>URL 콘텐츠 가져오기</b> · 방법 POST · 요청 본문 JSON
-          <code className="mt-1 block rounded-lg bg-card px-2 py-1.5 text-[12px]">{"{ steps, bed, wake, weight, fat }"}</code>
+          <code className="mt-1 block rounded-lg bg-card px-2 py-1.5 text-[0.75rem]">{"{ steps, bed, wake, weight, fat }"}</code>
         </li>
       </ol>
       <div className="mt-2 flex items-center gap-2">
-        <code className="min-w-0 flex-1 truncate rounded-lg bg-card px-2 py-1.5 text-[12px]">{url || "/api/health"}</code>
+        <code className="min-w-0 flex-1 truncate rounded-lg bg-card px-2 py-1.5 text-[0.75rem]">{url || "/api/health"}</code>
         <button
           type="button"
-          className="min-h-9 shrink-0 rounded-full px-3 text-[13px] font-semibold text-ac hover:bg-card"
+          className="min-h-9 shrink-0 rounded-full px-3 text-[0.8125rem] font-semibold text-ac hover:bg-card"
           onClick={() => void navigator.clipboard?.writeText(url).then(() => toast("주소를 복사했어요"), () => toast("복사하지 못했어요"))}
         >
           주소 복사

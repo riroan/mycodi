@@ -53,25 +53,25 @@ function LiftHistoryCard({ lifts, onOpen, className = "" }: { lifts: LiftLog; on
   return (
     <Card className={className}>
       <div className="mb-1 flex items-baseline justify-between gap-2">
-        <h2 className="text-[17px] font-bold">종목별 기록</h2>
-        <span className="text-[12px] text-mute">{rows.length}종목</span>
+        <h2 className="text-[1.0625rem] font-bold">종목별 기록</h2>
+        <span className="text-[0.75rem] text-mute">{rows.length}종목</span>
       </div>
       <ul className="divide-y divide-line">
         {rows.slice(0, 8).map((r) => (
           <li key={r.name}>
             <button onClick={() => onOpen(r.name)} className="-mx-2 flex w-[calc(100%+16px)] items-center gap-3 rounded-xl px-2 py-2.5 text-left transition hover:bg-panel">
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[15px]">{r.name}</span>
-                <span className="block truncate text-[12px] text-mute tabular-nums">
+                <span className="block truncate text-[0.9375rem]">{r.name}</span>
+                <span className="block truncate text-[0.75rem] text-mute tabular-nums">
                   {r.sessions}회 · {r.last.date.slice(5).replace("-", "/")} {formatSets(r.last.sets, r.kind)}
                 </span>
               </span>
               {r.series.length > 1 && <Spark values={r.series} className="h-8 w-16 shrink-0" />}
-              <span className="w-16 shrink-0 text-right text-[13px] tabular-nums">
+              <span className="w-16 shrink-0 text-right text-[0.8125rem] tabular-nums">
                 {r.kind === "weight" ? (
                   <>
                     <span className="block font-semibold">{Math.round(r.best)}kg</span>
-                    <span className="block text-[11px] text-mute">최고 1RM</span>
+                    <span className="block text-[0.6875rem] text-mute">최고 1RM</span>
                   </>
                 ) : (
                   <>
@@ -79,7 +79,7 @@ function LiftHistoryCard({ lifts, onOpen, className = "" }: { lifts: LiftLog; on
                       {r.best}
                       {r.kind === "time" ? "초" : "회"}
                     </span>
-                    <span className="block text-[11px] text-mute">최고</span>
+                    <span className="block text-[0.6875rem] text-mute">최고</span>
                   </>
                 )}
               </span>
@@ -167,12 +167,12 @@ export default function WorkoutPage() {
               {GOAL_LABEL[wp.goal]} · 주 {wp.daysPerWeek}회 ·{" "}
               {wp.place === "gym" ? "헬스장" : "집"}
             </p>
-            <p className="mt-1 text-[32px] font-semibold leading-none tabular-nums">
+            <p className="mt-1 text-[2rem] font-semibold leading-none tabular-nums">
               {doneThisWeek}
               <span className="text-mute">/{wp.daysPerWeek}</span>
             </p>
             {weekStats.sets > 0 && (
-              <p className="mt-2 text-[13px] text-mute tabular-nums">
+              <p className="mt-2 text-[0.8125rem] text-mute tabular-nums">
                 이번 주 {weekStats.sets}세트
                 {weekStats.volume > 0 && ` · 볼륨 ${weekStats.volume.toLocaleString()}kg`}
               </p>
@@ -190,7 +190,7 @@ export default function WorkoutPage() {
                   <button
                     onClick={() => setSel(i)}
                     aria-pressed={sel === i}
-                    className={`flex min-h-16 w-full flex-col items-center justify-center rounded-2xl text-[13px] transition lg:min-h-14 lg:flex-row lg:justify-start lg:gap-4 lg:px-4 lg:text-[15px] ${sel === i ? "bg-ink text-bg" : "bg-card hover:bg-panel"} ${d === today && sel !== i ? "ring-2 ring-ac" : ""}`}
+                    className={`flex min-h-16 w-full flex-col items-center justify-center rounded-2xl text-[0.8125rem] transition lg:min-h-14 lg:flex-row lg:justify-start lg:gap-4 lg:px-4 lg:text-[0.9375rem] ${sel === i ? "bg-ink text-bg" : "bg-card hover:bg-panel"} ${d === today && sel !== i ? "ring-2 ring-ac" : ""}`}
                   >
                     <span className="lg:w-5 lg:font-semibold">
                       {WEEKDAY[i]}
@@ -205,7 +205,7 @@ export default function WorkoutPage() {
                     </span>
                     {s && (
                       <span
-                        className={`hidden text-[13px] lg:block ${done ? `font-semibold ${sel === i ? "" : "text-ac"}` : sel === i ? "opacity-80" : "text-mute"}`}
+                        className={`hidden text-[0.8125rem] lg:block ${done ? `font-semibold ${sel === i ? "" : "text-ac"}` : sel === i ? "opacity-80" : "text-mute"}`}
                       >
                         {done ? "완료" : `${s.exercises.length}종목`}
                       </span>
@@ -221,8 +221,8 @@ export default function WorkoutPage() {
           {session ? (
             <Card>
               <div className="flex items-baseline justify-between">
-                <h2 className="text-[20px] font-bold">{session.title}</h2>
-                <span className="text-[13px] text-mute">
+                <h2 className="text-[1.25rem] font-bold">{session.title}</h2>
+                <span className="text-[0.8125rem] text-mute">
                   {WEEKDAY[sel]}요일 · {week[sel]}
                 </span>
               </div>
@@ -240,7 +240,7 @@ export default function WorkoutPage() {
                         className="-mx-2 flex w-[calc(100%+16px)] items-center gap-3 rounded-xl px-2 py-2.5 text-left transition hover:bg-panel disabled:hover:bg-transparent"
                       >
                         <span
-                          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold tabular-nums ${full ? "bg-ac text-onac" : done.length ? "bg-acbg text-ac" : "bg-panel text-mute"}`}
+                          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[0.6875rem] font-bold tabular-nums ${full ? "bg-ac text-onac" : done.length ? "bg-acbg text-ac" : "bg-panel text-mute"}`}
                           aria-hidden
                         >
                           {full ? "✓" : done.length || ""}
@@ -249,15 +249,15 @@ export default function WorkoutPage() {
                           <span className="flex items-center gap-1.5">
                             <span className="truncate">{e.name}</span>
                             {e.orig && (
-                              <span className="shrink-0 rounded-full bg-panel px-1.5 text-[11px] text-mute" title={`원래: ${e.orig}`}>
+                              <span className="shrink-0 rounded-full bg-panel px-1.5 text-[0.6875rem] text-mute" title={`원래: ${e.orig}`}>
                                 대체
                               </span>
                             )}
                             {dayPRs.has(e.name) && (
-                              <span className="shrink-0 rounded-full bg-acbg px-1.5 text-[11px] font-semibold text-ac">PR</span>
+                              <span className="shrink-0 rounded-full bg-acbg px-1.5 text-[0.6875rem] font-semibold text-ac">PR</span>
                             )}
                           </span>
-                          <span className="block truncate text-[13px] text-mute tabular-nums">
+                          <span className="block truncate text-[0.8125rem] text-mute tabular-nums">
                             {done.length
                               ? formatSets(done, kind)
                               : future
@@ -269,7 +269,7 @@ export default function WorkoutPage() {
                                     : `목표 ${t.reps}${kind === "time" ? "초" : "회"}${t.tone === "up" ? " ↑" : ""}`}
                           </span>
                         </span>
-                        <span className="shrink-0 text-[14px] text-mute tabular-nums">
+                        <span className="shrink-0 text-[0.875rem] text-mute tabular-nums">
                           {done.length}/{e.sets}
                         </span>
                       </button>
@@ -278,7 +278,7 @@ export default function WorkoutPage() {
                 })}
               </ol>
               {session.cardio && (
-                <p className="mt-2 rounded-2xl bg-panel p-3 text-[14px]">
+                <p className="mt-2 rounded-2xl bg-panel p-3 text-[0.875rem]">
                   {session.cardio}
                 </p>
               )}
@@ -297,17 +297,17 @@ export default function WorkoutPage() {
             </Card>
           ) : (
             <Card>
-              <p className="text-[17px] font-bold">쉬는 날</p>
+              <p className="text-[1.0625rem] font-bold">쉬는 날</p>
               {next && (
                 <button
                   onClick={() => setSel(next.weekday)}
                   className="mt-4 block w-full rounded-2xl bg-panel p-4 text-left transition hover:bg-line/50"
                 >
-                  <p className="text-[12px] text-mute">
+                  <p className="text-[0.75rem] text-mute">
                     다음 운동 · {WEEKDAY[next.weekday]}요일
                   </p>
                   <p className="mt-0.5 font-semibold">{next.title}</p>
-                  <p className="mt-1 text-[13px] text-mute">
+                  <p className="mt-1 text-[0.8125rem] text-mute">
                     {next.exercises.map((e) => e.name).join(" · ")}
                   </p>
                 </button>
@@ -318,8 +318,8 @@ export default function WorkoutPage() {
           <StretchCard className="mt-3 lg:mt-5" hint={session ? "운동 끝나고 5분, 다음 날 덜 뻐근해요." : "쉬는 날엔 가볍게 풀어 주면 회복이 빨라요."} />
           <Card className="mt-3 lg:mt-5">
             <div className="mb-3 flex items-baseline justify-between gap-2">
-              <h2 className="text-[17px] font-bold">운동복</h2>
-              <span className="text-[12px] text-mute">{kit.filter((k) => k.owned).length}/3 준비됨</span>
+              <h2 className="text-[1.0625rem] font-bold">운동복</h2>
+              <span className="text-[0.75rem] text-mute">{kit.filter((k) => k.owned).length}/3 준비됨</span>
             </div>
             <ul className="grid grid-cols-3 gap-2.5 lg:max-w-xl">
               {kit.map((k) => (
@@ -327,13 +327,13 @@ export default function WorkoutPage() {
                   {k.owned ? (
                     <div>
                       <ItemThumb item={k.owned} className="aspect-[4/5] w-full" />
-                      <p className="mt-1.5 text-[12px] text-mute">{k.label} ✓</p>
-                      <p className="truncate text-[13px]">{k.owned.name}</p>
+                      <p className="mt-1.5 text-[0.75rem] text-mute">{k.label} ✓</p>
+                      <p className="truncate text-[0.8125rem]">{k.owned.name}</p>
                     </div>
                   ) : k.product ? (
                     <div>
                       <ProductCard compact p={catalogToProduct(k.product)} onOpen={() => setProduct(catalogToProduct(k.product!))} />
-                      <p className="mt-0.5 text-[12px] font-semibold text-ac">{k.label} 없음</p>
+                      <p className="mt-0.5 text-[0.75rem] font-semibold text-ac">{k.label} 없음</p>
                     </div>
                   ) : null}
                 </li>
@@ -343,7 +343,7 @@ export default function WorkoutPage() {
           <LiftHistoryCard lifts={lifts} onOpen={setHist} className="mt-3 lg:hidden" />
         </div>
       </div>
-      <p className="mt-4 text-[12px] text-mute">
+      <p className="mt-4 text-[0.75rem] text-mute">
         통증이 있으면 그 운동은 빼세요.
       </p>
 
@@ -362,7 +362,7 @@ export default function WorkoutPage() {
             onChange={(goal) => setWp({ ...wp, goal })}
           />
           <div>
-            <p className="mb-1.5 text-[13px] text-mute">일주일에 며칠</p>
+            <p className="mb-1.5 text-[0.8125rem] text-mute">일주일에 며칠</p>
             <Seg
               value={wp.daysPerWeek}
               options={[2, 3, 4, 5, 6].map((n) => ({ v: n, label: `${n}일` }))}
@@ -381,7 +381,7 @@ export default function WorkoutPage() {
                       if (next.length < 2 || next.length > 6) return toast(next.length < 2 ? "최소 이틀은 골라 주세요" : "하루는 쉬는 날로 남겨 두세요");
                       setWp({ ...wp, weekdays: next.sort((a, b) => a - b), daysPerWeek: next.length });
                     }}
-                    className={`min-h-10 rounded-xl text-[14px] ${on ? "bg-ink font-semibold text-bg" : "bg-panel text-mute"}`}
+                    className={`min-h-10 rounded-xl text-[0.875rem] ${on ? "bg-ink font-semibold text-bg" : "bg-panel text-mute"}`}
                   >
                     {w}
                   </button>
@@ -406,7 +406,7 @@ export default function WorkoutPage() {
             onChange={(level) => setWp({ ...wp, level })}
           />
           <div className="rounded-2xl bg-panel p-3">
-            <p className="text-[14px] font-semibold">캘린더에 운동 요일 넣기</p>
+            <p className="text-[0.875rem] font-semibold">캘린더에 운동 요일 넣기</p>
             <div className="flex gap-2">
               <input
                 type="time"

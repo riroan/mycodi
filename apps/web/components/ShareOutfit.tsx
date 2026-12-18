@@ -23,7 +23,7 @@ export function ShareOutfitButton({ boardRef, title, sub, className = "" }: { bo
           setBusy(false);
         }
       }}
-      className={`inline-flex min-h-9 items-center gap-1.5 text-[13px] font-semibold text-ac disabled:opacity-50 ${className}`}
+      className={`inline-flex min-h-9 items-center gap-1.5 text-[0.8125rem] font-semibold text-ac disabled:opacity-50 ${className}`}
     >
       <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
         <path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6" />

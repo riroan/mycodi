@@ -107,7 +107,7 @@ export default function BodyPage() {
     <Page title="몸 기록" sub={<CareNav />}>
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:gap-5">
         <Card>
-          <h2 className="mb-3 text-[17px] font-bold">기록하기</h2>
+          <h2 className="mb-3 text-[1.0625rem] font-bold">기록하기</h2>
           <div className="grid grid-cols-2 gap-2">
             <Field label="몸무게 (kg)">
               <input className={inputCls} inputMode="decimal" placeholder="72.4" value={form.weight} onChange={(e) => setDraft({ ...form, weight: e.target.value })} />
@@ -126,7 +126,7 @@ export default function BodyPage() {
               </Field>
             </div>
           ) : (
-            <button type="button" className="mt-2 min-h-10 text-[13px] font-semibold text-ac" onClick={() => setComp(true)}>
+            <button type="button" className="mt-2 min-h-10 text-[0.8125rem] font-semibold text-ac" onClick={() => setComp(true)}>
               + 골격근량·체지방률도 넣기
             </button>
           )}
@@ -163,28 +163,28 @@ export default function BodyPage() {
           {latest ? (
             <div className="mt-4 grid grid-cols-3 gap-2">
               <div>
-                <p className="text-[12px] text-mute">{comps ? "최근 측정" : "최근 7일 평균"}</p>
-                <p className="text-[26px] font-bold tabular-nums leading-tight">
+                <p className="text-[0.75rem] text-mute">{comps ? "최근 측정" : "최근 7일 평균"}</p>
+                <p className="text-[1.625rem] font-bold tabular-nums leading-tight">
                   {comps ? latest.value : latest.smooth}
-                  <span className="text-[14px] font-semibold text-mute">{UNIT[metric]}</span>
+                  <span className="text-[0.875rem] font-semibold text-mute">{UNIT[metric]}</span>
                 </p>
               </div>
               <div>
-                <p className="text-[12px] text-mute">지난주보다</p>
-                <p className="text-[26px] font-bold tabular-nums leading-tight">{trend.weekChange !== undefined ? sign(trend.weekChange) : "—"}</p>
+                <p className="text-[0.75rem] text-mute">지난주보다</p>
+                <p className="text-[1.625rem] font-bold tabular-nums leading-tight">{trend.weekChange !== undefined ? sign(trend.weekChange) : "—"}</p>
               </div>
               <div>
-                <p className="text-[12px] text-mute">{metric === "weight" ? "BMI" : "처음보다"}</p>
-                <p className="text-[26px] font-bold tabular-nums leading-tight">
+                <p className="text-[0.75rem] text-mute">{metric === "weight" ? "BMI" : "처음보다"}</p>
+                <p className="text-[1.625rem] font-bold tabular-nums leading-tight">
                   {metric === "weight" ? (trend.bmi ?? "—") : trend.totalChange !== undefined ? sign(trend.totalChange) : "—"}
                 </p>
-                {metric === "weight" && trend.bmi && <p className="text-[11px] text-mute">{bmiLabel(trend.bmi)}</p>}
+                {metric === "weight" && trend.bmi && <p className="text-[0.6875rem] text-mute">{bmiLabel(trend.bmi)}</p>}
               </div>
             </div>
           ) : null}
           {trend.verdict && tone && (
-            <p className={`mt-3 flex items-start gap-2 rounded-2xl px-3 py-2.5 text-[14px] ${tone.cls}`}>
-              <span className="grid size-5 shrink-0 place-items-center rounded-full border border-current text-[11px] font-bold" aria-hidden>
+            <p className={`mt-3 flex items-start gap-2 rounded-2xl px-3 py-2.5 text-[0.875rem] ${tone.cls}`}>
+              <span className="grid size-5 shrink-0 place-items-center rounded-full border border-current text-[0.6875rem] font-bold" aria-hidden>
                 {tone.icon}
               </span>
               <span>
@@ -193,13 +193,13 @@ export default function BodyPage() {
               </span>
             </p>
           )}
-          {(metric === "muscle" || metric === "fat") && recomp && <p className="mt-2 text-[13px]">{recomp}</p>}
+          {(metric === "muscle" || metric === "fat") && recomp && <p className="mt-2 text-[0.8125rem]">{recomp}</p>}
         </Card>
 
         <Card className="lg:col-span-2">
           <div className="mb-3 flex items-center justify-between gap-2">
-            <h2 className="text-[17px] font-bold">{NAME[metric]} 추이</h2>
-            <div className="flex gap-1 text-[13px]" role="group" aria-label="기간">
+            <h2 className="text-[1.0625rem] font-bold">{NAME[metric]} 추이</h2>
+            <div className="flex gap-1 text-[0.8125rem]" role="group" aria-label="기간">
               {RANGES.map((r) => (
                 <button key={r.v} onClick={() => setRange(r.v)} aria-pressed={range === r.v} className={`min-h-8 rounded-full px-2.5 ${range === r.v ? "bg-ink font-semibold text-bg" : "text-mute hover:bg-panel"}`}>
                   {r.label}
@@ -220,10 +220,10 @@ export default function BodyPage() {
 
         {entries.length > 0 && (
           <Card className="lg:col-span-2">
-            <h2 className="mb-1 text-[17px] font-bold">기록</h2>
-            <table className="w-full text-[14px]">
+            <h2 className="mb-1 text-[1.0625rem] font-bold">기록</h2>
+            <table className="w-full text-[0.875rem]">
               <thead>
-                <tr className="text-left text-[12px] text-mute">
+                <tr className="text-left text-[0.75rem] text-mute">
                   <th className="py-2 font-normal">날짜</th>
                   <th className="py-2 text-right font-normal">몸무게</th>
                   <th className="py-2 text-right font-normal">허리</th>
@@ -250,7 +250,7 @@ export default function BodyPage() {
                     <td className="py-2 text-right tabular-nums">{e.waist ? `${e.waist}cm` : "—"}</td>
                     {hasComp && <td className="py-2 text-right tabular-nums">{e.muscle !== undefined || e.fat !== undefined ? `${e.muscle ?? "—"}kg · ${e.fat ?? "—"}%` : "—"}</td>}
                     <td className="py-2 text-right">
-                      <button className="min-h-9 px-1 text-[13px] text-mute" onClick={() => remove(d)}>
+                      <button className="min-h-9 px-1 text-[0.8125rem] text-mute" onClick={() => remove(d)}>
                         지우기
                       </button>
                     </td>
@@ -258,7 +258,7 @@ export default function BodyPage() {
                 ))}
               </tbody>
             </table>
-            {entries.length > 14 && <p className="mt-2 text-[12px] text-mute">최근 14개만 보여요. 전체 {entries.length}개</p>}
+            {entries.length > 14 && <p className="mt-2 text-[0.75rem] text-mute">최근 14개만 보여요. 전체 {entries.length}개</p>}
           </Card>
         )}
       </div>

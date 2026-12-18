@@ -102,11 +102,11 @@ function OutfitCard({
     >
       <LookVisual li={li} fallback={<OutfitBoard pieces={items.map(itemToPiece)} />} />
       <div className="mt-2.5 flex items-baseline justify-between gap-2 px-1">
-        <p className="truncate text-[16px] font-semibold">
+        <p className="truncate text-[1rem] font-semibold">
           {o.pinned && <span className="mr-1 text-ac">●</span>}
           {o.title}
         </p>
-        <p className="shrink-0 text-[12px] text-mute">
+        <p className="shrink-0 text-[0.75rem] text-mute">
           {lw ? `${lw.slice(5).replace("-", "/")} 입음` : "아직 안 입음"}
         </p>
       </div>
@@ -143,25 +143,25 @@ function LookCard({
         <LookVisual li={li} fallback={<OutfitBoard pieces={pieces} />} />
         <div className="mt-2.5 px-1">
           <div className="flex items-baseline justify-between gap-2">
-            <p className="truncate text-[16px] font-semibold">{m.look.title}</p>
+            <p className="truncate text-[1rem] font-semibold">{m.look.title}</p>
             <span
-              className={`shrink-0 rounded-full px-2 py-0.5 text-[12px] font-semibold tabular-nums ${m.owned === m.total ? "bg-acbg text-ac" : "bg-panel text-mute"}`}
+              className={`shrink-0 rounded-full px-2 py-0.5 text-[0.75rem] font-semibold tabular-nums ${m.owned === m.total ? "bg-acbg text-ac" : "bg-panel text-mute"}`}
             >
               {m.owned === m.total ? "내 옷으로 완성" : `${m.owned}/${m.total} 보유`}
             </span>
           </div>
-          <p className="mt-0.5 text-[13px] text-mute">
+          <p className="mt-0.5 text-[0.8125rem] text-mute">
             {MOOD_LABEL[m.look.mood]} · {m.look.temp[0]}°~{m.look.temp[1]}° ·{" "}
             {m.look.tpos.map((t) => TPO_LABEL[t]).join("·")}
           </p>
           {m.owned === m.total - 1 ? (
-            <p className="mt-1 truncate text-[13px] font-semibold text-ac tabular-nums">
+            <p className="mt-1 truncate text-[0.8125rem] font-semibold text-ac tabular-nums">
               {missingLabel(m)}만 있으면 완성{cost ? ` · ${cost.toLocaleString()}원` : ""}
             </p>
           ) : (
             m.owned < m.total &&
             cost && (
-              <p className="mt-1 text-[13px] font-semibold text-ac tabular-nums">
+              <p className="mt-1 text-[0.8125rem] font-semibold text-ac tabular-nums">
                 {cost.toLocaleString()}원이면 완성
               </p>
             )
@@ -227,7 +227,7 @@ function Builder({
             },
           )}
         />
-        <p className="mt-2 hidden text-center text-[13px] text-mute lg:block">
+        <p className="mt-2 hidden text-center text-[0.8125rem] text-mute lg:block">
           {items.length
             ? items.map((i) => i.name).join(" · ")
             : "오른쪽에서 옷을 골라 보세요"}
@@ -248,7 +248,7 @@ function Builder({
           );
           return (
             <div key={c} role="group" aria-label={CAT_LABEL[c]}>
-              <p className="mb-1.5 text-[13px] text-mute">
+              <p className="mb-1.5 text-[0.8125rem] text-mute">
                 {CAT_LABEL[c]}
                 {c === "outer" && " (선택)"}
               </p>
@@ -257,7 +257,7 @@ function Builder({
                   <button
                     onClick={() => setSel({ ...sel, outer: undefined })}
                     aria-pressed={!sel.outer}
-                    className={`grid h-20 w-16 shrink-0 place-items-center rounded-2xl text-[12px] ${!sel.outer ? "bg-ink text-bg" : "bg-panel text-mute"}`}
+                    className={`grid h-20 w-16 shrink-0 place-items-center rounded-2xl text-[0.75rem] ${!sel.outer ? "bg-ink text-bg" : "bg-panel text-mute"}`}
                   >
                     없음
                   </button>
@@ -272,17 +272,17 @@ function Builder({
                   >
                     <ItemThumb item={i} className="h-20 w-16" />
                     {/* 사진 없는 옷은 그림이 같아 보이므로 이름과 상태를 같이 */}
-                    <span className={`mt-0.5 block w-16 truncate text-center text-[11px] ${sel[c] === i.id ? "font-semibold text-ink" : "text-mute"}`}>{i.name}</span>
-                    {(i.stored || i.inLaundry) && <span className="block w-16 text-center text-[10px] text-warn">{i.stored ? "보관 중" : "빨래"}</span>}
+                    <span className={`mt-0.5 block w-16 truncate text-center text-[0.6875rem] ${sel[c] === i.id ? "font-semibold text-ink" : "text-mute"}`}>{i.name}</span>
+                    {(i.stored || i.inLaundry) && <span className="block w-16 text-center text-[0.625rem] text-warn">{i.stored ? "보관 중" : "빨래"}</span>}
                     {src === "shop" && i.source?.price && (
-                      <span className="mt-0.5 block w-16 text-center text-[11px] text-mute tabular-nums">
+                      <span className="mt-0.5 block w-16 text-center text-[0.6875rem] text-mute tabular-nums">
                         {i.source.price.toLocaleString()}원
                       </span>
                     )}
                   </button>
                 ))}
                 {list.length === 0 && (
-                  <p className="py-6 text-[13px] text-mute">
+                  <p className="py-6 text-[0.8125rem] text-mute">
                     {src === "closet"
                       ? `옷장에 ${CAT_LABEL[c]}가 없습니다.`
                       : "상품이 없습니다."}
@@ -581,7 +581,7 @@ export default function LooksPage() {
             ))}
           </ul>
           {hidden.length > 0 && (
-            <button onClick={() => setHidden([])} className="mx-auto mt-4 block min-h-11 px-3 text-[13px] text-mute underline underline-offset-2">
+            <button onClick={() => setHidden([])} className="mx-auto mt-4 block min-h-11 px-3 text-[0.8125rem] text-mute underline underline-offset-2">
               뺀 룩 {hidden.length}개 다시 보이기
             </button>
           )}
@@ -599,7 +599,7 @@ export default function LooksPage() {
             <OutfitBoard pieces={openItems.map(itemToPiece)} />
             <LookImageButton li={openLi} redo />
             {(open.seasons?.length || open.styling) && (
-              <p className="text-[14px] text-mute">
+              <p className="text-[0.875rem] text-mute">
                 {open.seasons?.map((x) => SEASON_LABEL[x]).join("·")}
                 {open.seasons?.length && open.styling ? " · " : ""}
                 {open.styling}
@@ -629,7 +629,7 @@ export default function LooksPage() {
                   <ItemThumb item={i} className="h-12 w-12 shrink-0" />
                   <span className="min-w-0 flex-1 truncate">{i.name}</span>
                   {owned.has(i.id) ? (
-                    <span className="shrink-0 text-[13px] text-mute tabular-nums">
+                    <span className="shrink-0 text-[0.8125rem] text-mute tabular-nums">
                       {i.wornDates.length}번
                     </span>
                   ) : (
@@ -637,7 +637,7 @@ export default function LooksPage() {
                       href={catalogToProduct(shopById.get(i.id)!).url}
                       target="_blank"
                       rel="noreferrer"
-                      className="shrink-0 rounded-xl bg-panel px-3 py-2 text-[13px] font-semibold tabular-nums"
+                      className="shrink-0 rounded-xl bg-panel px-3 py-2 text-[0.8125rem] font-semibold tabular-nums"
                     >
                       {i.source?.price?.toLocaleString()}원 ·{" "}
                       {SHOP_LABEL[shopById.get(i.id)?.shop ?? "musinsa"]} ↗
@@ -658,7 +658,7 @@ export default function LooksPage() {
                   오늘 이거 입기
                 </Button>
               ) : (
-                <p className="col-span-2 text-center text-[13px] text-mute">
+                <p className="col-span-2 text-center text-[0.8125rem] text-mute">
                   옷장에 없는 {openMissing.length}개를 채우면{" "}
                   <b className="text-ink tabular-nums">
                     {openMissing
@@ -714,7 +714,7 @@ export default function LooksPage() {
           <div className="space-y-4">
             <OutfitBoard pieces={lookPieces(openLook)} />
             <LookImageButton li={lookLi} redo />
-            <p className="text-[15px]">{openLook.look.summary}</p>
+            <p className="text-[0.9375rem]">{openLook.look.summary}</p>
             <ul className="divide-y divide-line">
               {openLook.pieces.map((p, i) => (
                 <li key={i} className="flex items-center gap-3 py-2.5">
@@ -727,7 +727,7 @@ export default function LooksPage() {
                   )}
                   <div className="min-w-0 flex-1">
                     <p className="truncate">{p.piece.name}</p>
-                    <p className="truncate text-[13px] text-mute">
+                    <p className="truncate text-[0.8125rem] text-mute">
                       {p.item
                         ? `내 옷: ${p.item.name}${p.quality === "similar" ? " (비슷한 옷)" : ""}`
                         : p.piece.price
@@ -740,7 +740,7 @@ export default function LooksPage() {
                       href={p.piece.url}
                       target="_blank"
                       rel="noreferrer"
-                      className="flex min-h-10 shrink-0 items-center rounded-xl bg-panel px-3 text-[13px] font-semibold"
+                      className="flex min-h-10 shrink-0 items-center rounded-xl bg-panel px-3 text-[0.8125rem] font-semibold"
                     >
                       상품 보기 ↗
                     </a>
@@ -748,7 +748,7 @@ export default function LooksPage() {
                   {!p.item && !p.piece.url && (
                     <button
                       onClick={() => setShopFor({ query: p.piece.query, name: p.piece.name })}
-                      className="flex min-h-10 shrink-0 items-center rounded-xl bg-panel px-3 text-[13px] font-semibold"
+                      className="flex min-h-10 shrink-0 items-center rounded-xl bg-panel px-3 text-[0.8125rem] font-semibold"
                     >
                       상품 보기
                     </button>
@@ -757,8 +757,8 @@ export default function LooksPage() {
               ))}
             </ul>
             <div className="rounded-2xl bg-panel p-3">
-              <p className="mb-1 text-[13px] font-semibold">입을 때 팁</p>
-              <ul className="list-disc space-y-0.5 pl-5 text-[14px]">
+              <p className="mb-1 text-[0.8125rem] font-semibold">입을 때 팁</p>
+              <ul className="list-disc space-y-0.5 pl-5 text-[0.875rem]">
                 {openLook.look.tips.map((t) => (
                   <li key={t}>{t}</li>
                 ))}
@@ -792,7 +792,7 @@ export default function LooksPage() {
                 </Button>
               </div>
             ) : (
-              <p className="text-[14px] text-mute">
+              <p className="text-[0.875rem] text-mute">
                 없는 {openLook.total - openLook.owned}개를 채우면 이 룩을 내
                 코디로 저장할 수 있어요.
                 {costs.get(openLook.look.id) ? (

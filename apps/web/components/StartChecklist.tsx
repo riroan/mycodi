@@ -31,10 +31,10 @@ export function StartChecklist({ className = "" }: { className?: string }) {
   return (
     <Card className={className}>
       <div className="mb-1 flex items-baseline justify-between gap-2">
-        <h2 className="text-[17px] font-bold">
-          시작하기 <span className="text-[14px] font-normal text-mute tabular-nums">{n}/{steps.length}</span>
+        <h2 className="text-[1.0625rem] font-bold">
+          시작하기 <span className="text-[0.875rem] font-normal text-mute tabular-nums">{n}/{steps.length}</span>
         </h2>
-        <button onClick={() => setHidden(true)} className="min-h-9 text-[13px] text-mute">
+        <button onClick={() => setHidden(true)} className="min-h-9 text-[0.8125rem] text-mute">
           그만 보기
         </button>
       </div>
@@ -44,8 +44,8 @@ export function StartChecklist({ className = "" }: { className?: string }) {
       <ul className="grid grid-cols-1 sm:grid-cols-2 sm:gap-x-4 lg:grid-cols-1">
         {steps.map((s) => (
           <li key={s.label}>
-            <Link href={s.href} className={`flex min-h-11 items-center gap-2.5 text-[14px] ${s.done ? "text-mute line-through" : ""}`}>
-              <span className={`grid size-5 shrink-0 place-items-center rounded-full text-[11px] ${s.done ? "bg-ink text-bg" : "border border-line"}`} aria-hidden>
+            <Link href={s.href} className={`flex min-h-11 items-center gap-2.5 text-[0.875rem] ${s.done ? "text-mute line-through" : ""}`}>
+              <span className={`grid size-5 shrink-0 place-items-center rounded-full text-[0.6875rem] ${s.done ? "bg-ink text-bg" : "border border-line"}`} aria-hidden>
                 {s.done ? "✓" : ""}
               </span>
               {s.label}

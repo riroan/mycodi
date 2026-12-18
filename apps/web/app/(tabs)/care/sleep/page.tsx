@@ -73,18 +73,18 @@ export default function SleepPage() {
     <Page title="수면" sub={<CareNav />}>
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 lg:gap-5">
         <Card>
-          <h2 className="text-[17px] font-bold">{date === today ? "어젯밤" : "그날 밤"} 잠</h2>
+          <h2 className="text-[1.0625rem] font-bold">{date === today ? "어젯밤" : "그날 밤"} 잠</h2>
           <div className="mt-3 grid grid-cols-2 gap-2">
             <label className="block">
-              <span className="mb-1 block text-[13px] text-mute">잠든 시각</span>
+              <span className="mb-1 block text-[0.8125rem] text-mute">잠든 시각</span>
               <input type="time" className={inputCls} value={e.bed} onChange={(x) => x.target.value && setDraft({ ...draft, bed: x.target.value })} />
             </label>
             <label className="block">
-              <span className="mb-1 block text-[13px] text-mute">일어난 시각</span>
+              <span className="mb-1 block text-[0.8125rem] text-mute">일어난 시각</span>
               <input type="time" className={inputCls} value={e.wake} onChange={(x) => x.target.value && setDraft({ ...draft, wake: x.target.value })} />
             </label>
           </div>
-          <p className="mt-2 text-[14px]">
+          <p className="mt-2 text-[0.875rem]">
             <span className="text-mute">잔 시간 </span>
             <span className="font-semibold tabular-nums">{fmtDuration(sleepMinutes(e))}</span>
           </p>
@@ -94,7 +94,7 @@ export default function SleepPage() {
                 key={f.v}
                 onClick={() => setDraft({ ...draft, feel: e.feel === f.v ? undefined : f.v })}
                 aria-pressed={e.feel === f.v}
-                className={`min-h-10 flex-1 rounded-xl text-[14px] ${e.feel === f.v ? "bg-ink font-semibold text-bg" : "bg-panel"}`}
+                className={`min-h-10 flex-1 rounded-xl text-[0.875rem] ${e.feel === f.v ? "bg-ink font-semibold text-bg" : "bg-panel"}`}
               >
                 {f.label}
               </button>
@@ -122,42 +122,42 @@ export default function SleepPage() {
         </Card>
 
         <Card>
-          <h2 className="text-[17px] font-bold">최근 7일</h2>
+          <h2 className="text-[1.0625rem] font-bold">최근 7일</h2>
           <div className="mt-3 grid grid-cols-3 gap-3">
             <div>
-              <p className="text-[12px] text-mute">평균</p>
-              <p className="text-[24px] font-semibold leading-tight tabular-nums">
+              <p className="text-[0.75rem] text-mute">평균</p>
+              <p className="text-[1.5rem] font-semibold leading-tight tabular-nums">
                 {week.avg !== undefined ? (
                   <>
                     {Math.floor(week.avg / 60)}
-                    <span className="text-[13px] text-mute">시간 </span>
+                    <span className="text-[0.8125rem] text-mute">시간 </span>
                     {week.avg % 60}
-                    <span className="text-[13px] text-mute">분</span>
+                    <span className="text-[0.8125rem] text-mute">분</span>
                   </>
                 ) : (
                   "—"
                 )}
               </p>
               {delta !== undefined && delta !== 0 && (
-                <p className="text-[12px] text-mute tabular-nums">
+                <p className="text-[0.75rem] text-mute tabular-nums">
                   지난주보다 {delta > 0 ? "+" : "−"}
                   {Math.abs(delta)}분
                 </p>
               )}
             </div>
             <div>
-              <p className="text-[12px] text-mute">평균 취침</p>
-              <p className="text-[24px] font-semibold leading-tight tabular-nums">{week.avgBed ?? "—"}</p>
-              {week.bedSpread !== undefined && week.count >= 3 && <p className="text-[12px] text-mute tabular-nums">±{week.bedSpread}분</p>}
+              <p className="text-[0.75rem] text-mute">평균 취침</p>
+              <p className="text-[1.5rem] font-semibold leading-tight tabular-nums">{week.avgBed ?? "—"}</p>
+              {week.bedSpread !== undefined && week.count >= 3 && <p className="text-[0.75rem] text-mute tabular-nums">±{week.bedSpread}분</p>}
             </div>
             <div>
-              <p className="text-[12px] text-mute">부족분</p>
-              <p className="text-[24px] font-semibold leading-tight tabular-nums">{week.count ? (week.debt >= 60 ? `${Math.round(week.debt / 6) / 10}h` : `${week.debt}분`) : "—"}</p>
-              <p className="text-[12px] text-mute">목표 7시간 30분 기준</p>
+              <p className="text-[0.75rem] text-mute">부족분</p>
+              <p className="text-[1.5rem] font-semibold leading-tight tabular-nums">{week.count ? (week.debt >= 60 ? `${Math.round(week.debt / 6) / 10}h` : `${week.debt}분`) : "—"}</p>
+              <p className="text-[0.75rem] text-mute">목표 7시간 30분 기준</p>
             </div>
           </div>
           {week.verdict && (
-            <p className={`mt-3 flex items-start gap-2 rounded-2xl p-3 text-[14px] ${TONE[week.verdict.tone]}`}>
+            <p className={`mt-3 flex items-start gap-2 rounded-2xl p-3 text-[0.875rem] ${TONE[week.verdict.tone]}`}>
               <svg viewBox="0 0 24 24" className="mt-0.5 h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" aria-hidden>
                 {week.verdict.tone === "good" ? <path d="M5 12.5 10 17l9-10" /> : week.verdict.tone === "warn" ? <path d="M12 7v6M12 17h.01" /> : <path d="M12 11v6M12 7h.01" />}
               </svg>
@@ -166,10 +166,10 @@ export default function SleepPage() {
           )}
           {tonight && (
             <div className="mt-3 border-t border-line pt-3">
-              <p className="text-[14px]">
+              <p className="text-[0.875rem]">
                 오늘 밤은 <b className="font-semibold tabular-nums">{tonight.bed}</b>쯤 누우세요
               </p>
-              <p className="mt-0.5 text-[12px] text-mute">
+              <p className="mt-0.5 text-[0.75rem] text-mute">
                 {morningOn ? (
                   <>
                     <Link href="/care/routine" className="underline underline-offset-2">
@@ -188,8 +188,8 @@ export default function SleepPage() {
 
         <Card className="lg:col-span-2">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-[17px] font-bold">밤마다 잔 시간</h2>
-            <div className="flex gap-1 text-[13px]" role="group" aria-label="기간">
+            <h2 className="text-[1.0625rem] font-bold">밤마다 잔 시간</h2>
+            <div className="flex gap-1 text-[0.8125rem]" role="group" aria-label="기간">
               {([14, 30] as const).map((r) => (
                 <button key={r} onClick={() => setRange(r)} aria-pressed={range === r} className={`min-h-8 rounded-full px-2.5 ${range === r ? "bg-ink font-semibold text-bg" : "text-mute hover:bg-panel"}`}>
                   {r}일
@@ -203,12 +203,12 @@ export default function SleepPage() {
         <CaffeineCard bed={tonight?.bed ?? "23:30"} className="lg:col-span-2" />
 
         <Card className="lg:col-span-2">
-          <h2 className="text-[17px] font-bold">잘 자는 습관</h2>
+          <h2 className="text-[1.0625rem] font-bold">잘 자는 습관</h2>
           <ul className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
             {TIPS.map(([t, b]) => (
               <li key={t} className="rounded-2xl bg-panel p-3">
-                <p className="text-[14px] font-semibold">{t}</p>
-                <p className="mt-0.5 text-[13px] text-mute">{b}</p>
+                <p className="text-[0.875rem] font-semibold">{t}</p>
+                <p className="mt-0.5 text-[0.8125rem] text-mute">{b}</p>
               </li>
             ))}
           </ul>

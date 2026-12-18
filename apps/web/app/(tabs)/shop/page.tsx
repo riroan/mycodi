@@ -47,10 +47,10 @@ function GapCard({ gap, rank, onOwned, onOpen, wishIds }: { gap: Gap; rank: numb
     <Card className="flex flex-col">
       <div className="relative aspect-[4/3] rounded-2xl bg-panel">
         <Garment category={e.category} sub={e.sub} colors={[e.color]} className="absolute inset-0 h-full w-full p-[13%]" />
-        <span className="absolute left-3 top-3 rounded-full bg-bg px-2.5 py-1 text-[12px] font-bold tabular-nums">{rank}순위</span>
+        <span className="absolute left-3 top-3 rounded-full bg-bg px-2.5 py-1 text-[0.75rem] font-bold tabular-nums">{rank}순위</span>
       </div>
-      <h2 className="mt-3 text-[18px] font-bold">{e.name}</h2>
-      <p className="mt-0.5 text-[14px]">
+      <h2 className="mt-3 text-[1.125rem] font-bold">{e.name}</h2>
+      <p className="mt-0.5 text-[0.875rem]">
         {gap.starter ? (
           <>
             옷장에 <b className="text-ac">{CAT_KO[e.category]}</b>{e.category === "shoes" ? "이" : "가"} 없어요 · 가장 무난한 첫 {CAT_KO[e.category]}
@@ -65,7 +65,7 @@ function GapCard({ gap, rank, onOwned, onOpen, wishIds }: { gap: Gap; rank: numb
           </>
         )}
       </p>
-      {cheapest ? <p className="mt-0.5 text-[13px] text-mute">{won(cheapest)}부터</p> : <p className="mt-0.5 truncate text-[13px] text-mute">검색어: {e.query}</p>}
+      {cheapest ? <p className="mt-0.5 text-[0.8125rem] text-mute">{won(cheapest)}부터</p> : <p className="mt-0.5 truncate text-[0.8125rem] text-mute">검색어: {e.query}</p>}
 
       {res && res.products.length > 0 && (
         <ul className="no-scrollbar -mx-4 mt-3 flex snap-x scroll-px-4 gap-2.5 overflow-x-auto px-4 lg:-mx-5 lg:scroll-px-5 lg:px-5">
@@ -77,7 +77,7 @@ function GapCard({ gap, rank, onOwned, onOpen, wishIds }: { gap: Gap; rank: numb
         </ul>
       )}
       {res && res.products.length === 0 && (
-        <p className="mt-3 text-[13px] text-mute">
+        <p className="mt-3 text-[0.8125rem] text-mute">
           {res.error ? `무신사 연결 실패: ${res.error}. ` : "상품 목록을 불러올 수 없어 검색 결과로 이동합니다. "}
           <a href={res.searchUrl} target="_blank" rel="noreferrer" className="font-semibold text-ac">
             무신사 검색 →
@@ -91,7 +91,7 @@ function GapCard({ gap, rank, onOwned, onOpen, wishIds }: { gap: Gap; rank: numb
             {loading ? "찾는 중…" : "상품 보기"}
           </Button>
         ) : (
-          <a href={res.searchUrl} target="_blank" rel="noreferrer" className="flex min-h-12 flex-1 items-center justify-center rounded-2xl bg-panel text-[15px] font-semibold">
+          <a href={res.searchUrl} target="_blank" rel="noreferrer" className="flex min-h-12 flex-1 items-center justify-center rounded-2xl bg-panel text-[0.9375rem] font-semibold">
             무신사에서 더 보기
           </a>
         )}
@@ -129,9 +129,9 @@ function BudgetCard({ closet, profile, onOpen, wishIds }: { closet: Item[]; prof
     <Card className="mb-5">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <h2 className="text-[18px] font-bold">예산으로 옷장 채우기</h2>
+          <h2 className="text-[1.125rem] font-bold">예산으로 옷장 채우기</h2>
         </div>
-        <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:px-0">
+        <div className="flex flex-wrap gap-2">
           {BUDGETS.map((b) => (
             <Chip key={b} on={plan?.budget === b || (!plan && busy && budget === b)} onClick={() => run(b)}>
               {b / 10000}만원
@@ -139,21 +139,21 @@ function BudgetCard({ closet, profile, onOpen, wishIds }: { closet: Item[]; prof
           ))}
         </div>
       </div>
-      {busy && <p className="mt-4 animate-pulse text-[14px] text-mute">{budget / 10000}만원으로 고르는 중…</p>}
+      {busy && <p className="mt-4 animate-pulse text-[0.875rem] text-mute">{budget / 10000}만원으로 고르는 중…</p>}
       {!busy && plan && (plan.picks.length === 0 ? (
-        <p className="mt-4 text-[14px] text-mute">이 예산으로는 코디를 늘려 줄 상품을 찾지 못했어요.</p>
+        <p className="mt-4 text-[0.875rem] text-mute">이 예산으로는 코디를 늘려 줄 상품을 찾지 못했어요.</p>
       ) : (
         <div className="mt-4">
           <ul className="grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-4">
             {plan.picks.map((x, i) => (
               <li key={x.product.id} className="min-w-0">
                 <ProductCard p={products[i]!} wished={wishIds.has(x.product.id)} onOpen={() => onOpen(products[i]!, true)} />
-                <p className="mt-0.5 text-[12px] font-semibold text-ac tabular-nums">조합 +{x.combosAdded}{x.unblocks > 0 ? ` · ${x.unblocks}곳 해결` : ""}</p>
+                <p className="mt-0.5 text-[0.75rem] font-semibold text-ac tabular-nums">조합 +{x.combosAdded}{x.unblocks > 0 ? ` · ${x.unblocks}곳 해결` : ""}</p>
               </li>
             ))}
           </ul>
           <div className="mt-4 flex flex-col gap-3 rounded-2xl bg-panel p-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-[14px]">
+            <p className="text-[0.875rem]">
               <b className="tabular-nums">{won(plan.spent)}</b>
               <span className="text-mute"> / {won(plan.budget)}</span> 으로 새 조합 <b className="text-ac tabular-nums">+{total.toLocaleString()}</b>
             </p>
@@ -190,7 +190,7 @@ function GroomGaps() {
   if (!cur) return null;
   return (
     <section className="mt-8">
-      <h2 className="mb-1 text-[18px] font-bold">그루밍에서 빠진 것</h2>
+      <h2 className="mb-1 text-[1.125rem] font-bold">그루밍에서 빠진 것</h2>
       <div className="mb-3 flex flex-wrap gap-2">
         {missing.map((m) => (
           <Chip key={m} on={m === cur} onClick={() => setStep(m)}>
@@ -287,7 +287,7 @@ function Browse({ onOpen, wishIds, closet, profile }: { onOpen: (p: Product, moc
     <>
       {recent.length > 0 && !q && (
         <section className="mb-5">
-          <h2 className="mb-2 text-[15px] font-bold">최근 본 상품</h2>
+          <h2 className="mb-2 text-[0.9375rem] font-bold">최근 본 상품</h2>
           <ul className="no-scrollbar -mx-4 flex snap-x scroll-px-4 gap-2.5 overflow-x-auto px-4 lg:mx-0 lg:scroll-px-0 lg:px-0">
             {recent.map((p) => (
               <li key={p.id} className="w-24 shrink-0 snap-start lg:w-28">
@@ -320,7 +320,7 @@ function Browse({ onOpen, wishIds, closet, profile }: { onOpen: (p: Product, moc
       {!q && (
         <div className="mb-4 flex flex-wrap gap-1.5">
           {SUGGEST.map((s) => (
-            <button key={s} onClick={() => (setCat("all"), setQ(s))} className="min-h-8 rounded-full border border-line px-3 text-[13px] text-mute hover:bg-panel">
+            <button key={s} onClick={() => (setCat("all"), setQ(s))} className="min-h-8 rounded-full border border-line px-3 text-[0.8125rem] text-mute hover:bg-panel">
               #{s}
             </button>
           ))}
@@ -328,11 +328,11 @@ function Browse({ onOpen, wishIds, closet, profile }: { onOpen: (p: Product, moc
       )}
       {res && res.products.length > 0 && (
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <p className="flex items-center gap-2 text-[12px] text-mute">
+          <p className="flex items-center gap-2 text-[0.75rem] text-mute">
             상품 {list.length}개{res.error === "offline" ? " · 오프라인이라 받아 둔 상품" : ""}
           </p>
-          <div className="flex flex-wrap gap-1 text-[13px]">
-          <select value={band} onChange={(e) => setBand(Number(e.target.value) as 0 | 1 | 2 | 3)} aria-label="가격대" className="min-h-8 rounded-full bg-panel px-3 text-[13px]">
+          <div className="flex flex-wrap gap-1 text-[0.8125rem]">
+          <select value={band} onChange={(e) => setBand(Number(e.target.value) as 0 | 1 | 2 | 3)} aria-label="가격대" className="min-h-8 rounded-full bg-panel px-3 text-[0.8125rem]">
             {PRICE_BANDS.map((b, i) => (
               <option key={b.label} value={i}>
                 {b.label}
@@ -340,11 +340,11 @@ function Browse({ onOpen, wishIds, closet, profile }: { onOpen: (p: Product, moc
             ))}
           </select>
           {profile.tone && (
-            <button onClick={() => setToneOnly((v) => !v)} aria-pressed={toneOnly} className={`min-h-8 rounded-full px-3 text-[13px] ${toneOnly ? "bg-ink font-semibold text-bg" : "bg-panel"}`}>
+            <button onClick={() => setToneOnly((v) => !v)} aria-pressed={toneOnly} className={`min-h-8 rounded-full px-3 text-[0.8125rem] ${toneOnly ? "bg-ink font-semibold text-bg" : "bg-panel"}`}>
               {TONE_INFO[profile.tone].label} 색
             </button>
           )}
-          <div className="flex gap-1 text-[13px]" role="group" aria-label="정렬">
+          <div className="flex gap-1 text-[0.8125rem]" role="group" aria-label="정렬">
             {([["rec", "추천순"], ["fit", "옷장 궁합순"], ["low", "낮은 가격순"], ["sale", "할인율순"]] as const).map(([v, l]) => (
               <button key={v} onClick={() => setSort(v)} aria-pressed={sort === v} className={`min-h-8 rounded-full px-2.5 ${sort === v ? "bg-ink font-semibold text-bg" : "text-mute hover:bg-panel"}`}>
                 {l}
@@ -365,7 +365,7 @@ function Browse({ onOpen, wishIds, closet, profile }: { onOpen: (p: Product, moc
           {list.map((p) => (
             <li key={p.id} className="min-w-0">
               <ProductCard p={p} wished={wishIds.has(p.id)} onOpen={() => onOpen(p, res.mode === "mock")} />
-              {sort === "fit" && fit.has(p.id) && <p className="mt-0.5 text-[12px] font-semibold tabular-nums text-ac">조합 +{fit.get(p.id)}</p>}
+              {sort === "fit" && fit.has(p.id) && <p className="mt-0.5 text-[0.75rem] font-semibold tabular-nums text-ac">조합 +{fit.get(p.id)}</p>}
             </li>
           ))}
         </ul>
@@ -374,7 +374,7 @@ function Browse({ onOpen, wishIds, closet, profile }: { onOpen: (p: Product, moc
           title="맞는 상품이 없어요"
           body={res.products.length ? "이 가격대에는 없어요. 가격대를 넓혀 보세요." : "다른 말로 검색해 보세요."}
           action={
-            <a href={res.searchUrl} target="_blank" rel="noreferrer" className="flex min-h-11 items-center rounded-2xl bg-ink px-4 text-[14px] font-semibold text-bg">
+            <a href={res.searchUrl} target="_blank" rel="noreferrer" className="flex min-h-11 items-center rounded-2xl bg-ink px-4 text-[0.875rem] font-semibold text-bg">
               무신사에서 검색
             </a>
           }
@@ -492,18 +492,18 @@ export default function ShopPage() {
       {openOrders.length > 0 && (
         <button onClick={() => setOrdersOpen(true)} className="lift mb-4 flex w-full items-center gap-3 rounded-2xl bg-panel px-4 py-3 text-left lg:max-w-xl">
           <span className="min-w-0 flex-1">
-            <span className="block text-[15px] font-semibold">주문·배송 {openOrders.length}건</span>
-            <span className="block truncate text-[13px] text-mute">
+            <span className="block text-[0.9375rem] font-semibold">주문·배송 {openOrders.length}건</span>
+            <span className="block truncate text-[0.8125rem] text-mute">
               {openOrders.slice(0, 2).map((o) => `${o.name} ${STAGE_LABEL[deliveryStatus(o, today).stage]}`).join(" · ")}
             </span>
           </span>
-          <span className="text-[13px] font-semibold text-ac">보기 →</span>
+          <span className="text-[0.8125rem] font-semibold text-ac">보기 →</span>
         </button>
       )}
       {tab === "pick" && (
         <>
           {ready && <BudgetCard closet={closet} profile={profile} onOpen={openP} wishIds={wishIds} />}
-          <h2 className="mb-1 text-[18px] font-bold">빠진 기본템</h2>
+          <h2 className="mb-1 text-[1.125rem] font-bold">빠진 기본템</h2>
           {!ready ? null : gaps.length === 0 ? (
             <Card>
               <p>{closet.length ? "지금 옷장은 기본템이 잘 갖춰져 있어요. 둘러보기에서 취향대로 골라 보세요." : "옷장에 옷을 넣으면 무엇이 빠졌는지 알려 드려요."}</p>
@@ -529,27 +529,27 @@ export default function ShopPage() {
           <>
             <Card className="mb-4 flex items-center justify-between">
               <div>
-                <p className="text-[13px] text-mute">찜한 {wish.length}개 모두 사면</p>
-                <p className="text-[22px] font-bold tabular-nums">{won(wishTotal)}</p>
+                <p className="text-[0.8125rem] text-mute">찜한 {wish.length}개 모두 사면</p>
+                <p className="text-[1.375rem] font-bold tabular-nums">{won(wishTotal)}</p>
               </div>
-              <p className="max-w-[12rem] text-right text-[12px] text-mute">
-                {drops.size > 0 && <b className="mb-0.5 block text-[13px] text-sale">가격이 좋은 찜 {drops.size}개</b>}
+              <p className="max-w-[12rem] text-right text-[0.75rem] text-mute">
+                {drops.size > 0 && <b className="mb-0.5 block text-[0.8125rem] text-sale">가격이 좋은 찜 {drops.size}개</b>}
                 내 옷장과 잘 맞는 순서예요. 산 옷은 상품을 눌러 바로 옷장에 넣을 수 있어요.
               </p>
             </Card>
             {preview.length > 0 && (
               <section className="mb-6">
-                <h2 className="mb-2 text-[17px] font-bold">찜한 걸 사면 이렇게 입어요</h2>
+                <h2 className="mb-2 text-[1.0625rem] font-bold">찜한 걸 사면 이렇게 입어요</h2>
                 <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
                   {preview.map((x, i) => {
                     const items = outfitItems(x.pick);
                     return (
                       <li key={i} className="min-w-0">
                         <OutfitBoard pieces={items.map((it) => ({ ...itemToPiece(it), key: it.id }))} className="aspect-square" />
-                        <p className="mt-1 text-[12px] text-mute">
+                        <p className="mt-1 text-[0.75rem] text-mute">
                           {TPO_LABEL[x.tpo]} · {x.temp}° 안팎
                         </p>
-                        <p className="truncate text-[12px]">
+                        <p className="truncate text-[0.75rem]">
                           {items.map((it) => (it.id.startsWith("w:") ? `♥${it.name}` : it.name)).join(" · ")}
                         </p>
                       </li>
@@ -558,14 +558,14 @@ export default function ShopPage() {
                 </ul>
               </section>
             )}
-            <h2 className="mb-2 text-[17px] font-bold">찜한 상품</h2>
+            <h2 className="mb-2 text-[1.0625rem] font-bold">찜한 상품</h2>
             <ul className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
               {wishRanked.map(({ p, add }, i) => (
                 <li key={p.id} className="min-w-0">
                   <ProductCard p={p} wished onOpen={() => openP(p, !!p.catalog)} />
-                  {drops.get(p.id) && <p className="mt-0.5 text-[12px] font-semibold text-sale">↓ {drops.get(p.id)}</p>}
+                  {drops.get(p.id) && <p className="mt-0.5 text-[0.75rem] font-semibold text-sale">↓ {drops.get(p.id)}</p>}
                   {add !== undefined && (
-                    <p className="mt-0.5 text-[12px] font-semibold tabular-nums text-ac">
+                    <p className="mt-0.5 text-[0.75rem] font-semibold tabular-nums text-ac">
                       {i === 0 && wishRanked.length > 1 ? "먼저 사기 좋아요 · " : ""}조합 +{add}
                     </p>
                   )}

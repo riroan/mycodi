@@ -23,8 +23,8 @@ export function HairDayCard({ className = "" }: { className?: string }) {
   return (
     <Card className={className}>
       <div className="flex items-baseline justify-between gap-2">
-        <h2 className="text-[17px] font-bold">머리 지수</h2>
-        <div className="flex gap-1 text-[13px]" role="group" aria-label="날짜">
+        <h2 className="text-[1.0625rem] font-bold">머리 지수</h2>
+        <div className="flex gap-1 text-[0.8125rem]" role="group" aria-label="날짜">
           {(["today", "tomorrow"] as const).map((k) => (
             <button key={k} onClick={() => setDay(k)} aria-pressed={day === k} className={`min-h-8 rounded-full px-2.5 ${day === k ? "bg-ink font-semibold text-bg" : "text-mute hover:bg-panel"}`}>
               {k === "today" ? "오늘" : "내일"}
@@ -38,14 +38,14 @@ export function HairDayCard({ className = "" }: { className?: string }) {
             <circle cx={18} cy={18} r={15.5} fill="none" strokeWidth={3.5} className="stroke-panel" />
             <circle cx={18} cy={18} r={15.5} fill="none" strokeWidth={3.5} strokeLinecap="round" className={d.score >= 60 ? "stroke-ac" : "stroke-warn"} strokeDasharray={`${(d.score / 100) * 97.4} 97.4`} />
           </svg>
-          <span className={`text-[22px] font-bold tabular-nums ${tone}`}>{d.score}</span>
+          <span className={`text-[1.375rem] font-bold tabular-nums ${tone}`}>{d.score}</span>
         </div>
         <div className="min-w-0">
-          <p className={`text-[15px] font-bold ${tone}`}>{d.label}</p>
-          <p className="mt-0.5 text-[13px] text-mute">{d.culprits.length ? d.culprits.join(" · ") : "습도·바람 모두 순해요"}</p>
+          <p className={`text-[0.9375rem] font-bold ${tone}`}>{d.label}</p>
+          <p className="mt-0.5 text-[0.8125rem] text-mute">{d.culprits.length ? d.culprits.join(" · ") : "습도·바람 모두 순해요"}</p>
         </div>
       </div>
-      <dl className="mt-3 space-y-1.5 text-[13px]">
+      <dl className="mt-3 space-y-1.5 text-[0.8125rem]">
         <div className="flex gap-2">
           <dt className="w-10 shrink-0 text-mute">드라이</dt>
           <dd>{d.style}</dd>
@@ -55,12 +55,12 @@ export function HairDayCard({ className = "" }: { className?: string }) {
           <dd className="font-semibold">{d.product}</dd>
         </div>
       </dl>
-      <ul className="mt-3 space-y-1 rounded-2xl bg-panel p-3 text-[13px]">
+      <ul className="mt-3 space-y-1 rounded-2xl bg-panel p-3 text-[0.8125rem]">
         {d.tips.map((t) => (
           <li key={t}>{t}</li>
         ))}
       </ul>
-      <p className="mt-2 text-[12px] text-mute">
+      <p className="mt-2 text-[0.75rem] text-mute">
         {fc.mock ? "예시 날씨(서울 평년값) 기준이에요. " : `${fc.place} 예보 기준 · `}내 머릿결({hair.curl === "straight" ? "직모" : "곱슬"}·{hair.thickness === "thin" ? "얇은 모발" : hair.thickness === "thick" ? "굵은 모발" : "보통 모발"})을 반영해요.
       </p>
     </Card>

@@ -72,13 +72,13 @@ export function OotdButton({ date, className = "" }: { date: string; className?:
     <>
       {picker}
       {src ? (
-        <button onClick={() => setOpen(true)} className={`inline-flex min-h-9 items-center gap-2 text-[13px] font-semibold ${className}`} aria-label="착장 사진 크게 보기">
+        <button onClick={() => setOpen(true)} className={`inline-flex min-h-9 items-center gap-2 text-[0.8125rem] font-semibold ${className}`} aria-label="착장 사진 크게 보기">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={src} alt="" className="size-9 rounded-lg object-cover" />
           착장 사진
         </button>
       ) : (
-        <button onClick={pick} className={`inline-flex min-h-9 items-center gap-1.5 text-[13px] font-semibold text-ac ${className}`}>
+        <button onClick={pick} className={`inline-flex min-h-9 items-center gap-1.5 text-[0.8125rem] font-semibold text-ac ${className}`}>
           <Camera />
           착장 사진 남기기
         </button>
@@ -120,16 +120,16 @@ export function OotdPanel({ date, className = "" }: { date: string; className?: 
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={src} alt="그날 입은 착장 사진" className="max-h-[420px] w-full rounded-2xl bg-panel object-contain" />
           <div className="absolute bottom-2 right-2 flex gap-1.5">
-            <button onClick={pick} className="min-h-9 rounded-full bg-card/90 px-3 text-[12px] font-semibold backdrop-blur">
+            <button onClick={pick} className="min-h-9 rounded-full bg-card/90 px-3 text-[0.75rem] font-semibold backdrop-blur">
               바꾸기
             </button>
-            <button onClick={remove} className="min-h-9 rounded-full bg-card/90 px-3 text-[12px] font-semibold backdrop-blur">
+            <button onClick={remove} className="min-h-9 rounded-full bg-card/90 px-3 text-[0.75rem] font-semibold backdrop-blur">
               지우기
             </button>
           </div>
         </figure>
       ) : (
-        <button onClick={pick} className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-line text-[13px] font-semibold text-mute hover:bg-panel">
+        <button onClick={pick} className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-line text-[0.8125rem] font-semibold text-mute hover:bg-panel">
           <Camera />
           그날 착장 사진 남기기
         </button>

@@ -27,8 +27,8 @@ function Option({ on, title, hint, onClick }: { on: boolean; title: string; hint
       className={`flex min-h-16 w-full items-center justify-between rounded-2xl border px-4 text-left transition ${on ? "border-ink bg-ink text-bg" : "border-line bg-card hover:bg-panel"}`}
     >
       <span>
-        <span className="block text-[16px] font-semibold">{title}</span>
-        <span className={`text-[13px] ${on ? "opacity-70" : "text-mute"}`}>{hint}</span>
+        <span className="block text-[1rem] font-semibold">{title}</span>
+        <span className={`text-[0.8125rem] ${on ? "opacity-70" : "text-mute"}`}>{hint}</span>
       </span>
       <span className={`grid size-6 place-items-center rounded-full border ${on ? "border-bg bg-bg text-ink" : "border-line"}`} aria-hidden>
         {on && "✓"}
@@ -69,16 +69,16 @@ export function Onboarding() {
         ))}
       </div>
       <AppGlyph className="mb-4 size-12" />
-      <h1 className="text-[30px] font-bold leading-tight tracking-[-0.02em]">
+      <h1 className="text-[1.875rem] font-bold leading-tight tracking-[-0.02em]">
         아침마다 뭐 입지,
         <br />
         이제 고민 끝.
       </h1>
-      <p className="mt-3 text-[15px] leading-relaxed text-mute">날씨와 일정에 맞는 코디를 내 옷장에서 골라 드려요. 피부·헤어·운동 루틴까지 한곳에서 관리해요.</p>
+      <p className="mt-3 text-[0.9375rem] leading-relaxed text-mute">날씨와 일정에 맞는 코디를 내 옷장에서 골라 드려요. 피부·헤어·운동 루틴까지 한곳에서 관리해요.</p>
     </div>,
     <div key="1" className="flex-1">
-      <p className="text-[13px] font-semibold text-ac">1 / 4</p>
-      <h2 className="mt-1 text-[26px] font-bold leading-tight">더위와 추위, 어느 쪽이에요?</h2>
+      <p className="text-[0.8125rem] font-semibold text-ac">1 / 4</p>
+      <h2 className="mt-1 text-[1.625rem] font-bold leading-tight">더위와 추위, 어느 쪽이에요?</h2>
       <div className="mt-6 space-y-2">
         {COLD.map((o) => (
           <Option key={o.v} on={p.coldSensitivity === o.v} title={o.label} hint={o.hint} onClick={() => setP({ ...p, coldSensitivity: o.v })} />
@@ -86,14 +86,14 @@ export function Onboarding() {
       </div>
     </div>,
     <div key="2" className="flex-1">
-      <p className="text-[13px] font-semibold text-ac">2 / 4</p>
-      <h2 className="mt-1 text-[26px] font-bold leading-tight">평소 어디에 입고 가요?</h2>
+      <p className="text-[0.8125rem] font-semibold text-ac">2 / 4</p>
+      <h2 className="mt-1 text-[1.625rem] font-bold leading-tight">평소 어디에 입고 가요?</h2>
       <div className="mt-6 space-y-2">
         {DRESS.map((o) => (
           <Option key={o.v} on={p.dressCode === o.v} title={o.label} hint={o.hint} onClick={() => setP({ ...p, dressCode: o.v })} />
         ))}
       </div>
-      <p className="mb-2 mt-6 text-[13px] text-mute">자주 가는 자리 (여러 개)</p>
+      <p className="mb-2 mt-6 text-[0.8125rem] text-mute">자주 가는 자리 (여러 개)</p>
       <div className="flex flex-wrap gap-2">
         {(Object.keys(TPO_LABEL) as Tpo[]).map((t) => (
           <Chip key={t} on={p.mainTpos.includes(t)} onClick={() => toggleTpo(t)}>
@@ -103,8 +103,8 @@ export function Onboarding() {
       </div>
     </div>,
     <div key="g" className="flex-1">
-      <p className="text-[13px] font-semibold text-ac">3 / 4</p>
-      <h2 className="mt-1 text-[26px] font-bold leading-tight">몸 관리 목표는요?</h2>
+      <p className="text-[0.8125rem] font-semibold text-ac">3 / 4</p>
+      <h2 className="mt-1 text-[1.625rem] font-bold leading-tight">몸 관리 목표는요?</h2>
       <div className="mt-6 space-y-2">
         {(Object.keys(GOAL_LABEL) as Goal[]).map((g) => (
           <Option
@@ -116,11 +116,11 @@ export function Onboarding() {
           />
         ))}
       </div>
-      <p className="mb-2 mt-6 text-[13px] text-mute">일주일에 운동하는 날</p>
+      <p className="mb-2 mt-6 text-[0.8125rem] text-mute">일주일에 운동하는 날</p>
       <Seg value={wp.daysPerWeek} options={[2, 3, 4, 5].map((n) => ({ v: n, label: `${n}일` }))} onChange={(daysPerWeek) => setWp({ ...wp, daysPerWeek })} />
       <div className="mt-6 grid grid-cols-2 gap-2">
         <label className="block">
-          <span className="mb-1 block text-[13px] text-mute">키 (cm, 선택)</span>
+          <span className="mb-1 block text-[0.8125rem] text-mute">키 (cm, 선택)</span>
           <input
             inputMode="numeric"
             className={inputCls}
@@ -132,7 +132,7 @@ export function Onboarding() {
           />
         </label>
         <label className="block">
-          <span className="mb-1 block text-[13px] text-mute">몸무게 (kg, 선택)</span>
+          <span className="mb-1 block text-[0.8125rem] text-mute">몸무게 (kg, 선택)</span>
           <input
             inputMode="numeric"
             className={inputCls}
@@ -146,13 +146,13 @@ export function Onboarding() {
       </div>
     </div>,
     <div key="3" className="flex-1">
-      <p className="text-[13px] font-semibold text-ac">4 / 4</p>
-      <h2 className="mt-1 text-[26px] font-bold leading-tight">옷장은 어떻게 시작할까요?</h2>
+      <p className="text-[0.8125rem] font-semibold text-ac">4 / 4</p>
+      <h2 className="mt-1 text-[1.625rem] font-bold leading-tight">옷장은 어떻게 시작할까요?</h2>
       <div className="mt-6 space-y-2">
         <button onClick={finish} className="lift flex w-full items-center gap-4 rounded-2xl border border-line bg-card p-4 text-left">
           <span className="grid size-12 shrink-0 place-items-center rounded-xl border border-dashed border-line text-xl text-mute">+</span>
           <span>
-            <span className="block text-[16px] font-semibold">빈 옷장에서 시작</span>
+            <span className="block text-[1rem] font-semibold">빈 옷장에서 시작</span>
           </span>
         </button>
       </div>
@@ -169,7 +169,7 @@ export function Onboarding() {
             ))}
           </div>
           {step < 4 && (
-            <button className="min-h-11 px-1 text-[14px] text-mute" onClick={() => setDone(true)}>
+            <button className="min-h-11 px-1 text-[0.875rem] text-mute" onClick={() => setDone(true)}>
               건너뛰기
             </button>
           )}

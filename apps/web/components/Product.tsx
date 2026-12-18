@@ -39,10 +39,10 @@ export function Price({ p, big }: { p: Product; big?: boolean }) {
   const final = p.salePrice ?? p.price;
   if (!final) return null;
   return (
-    <p className={`flex items-baseline gap-1.5 tabular-nums ${big ? "text-[22px]" : "text-[14px]"}`}>
+    <p className={`flex items-baseline gap-1.5 tabular-nums ${big ? "text-[1.375rem]" : "text-[0.875rem]"}`}>
       {d > 0 && <span className="font-bold text-sale">{d}%</span>}
       <span className="font-bold">{won(final)}</span>
-      {d > 0 && big && <span className="text-[14px] text-mute line-through">{won(p.price!)}</span>}
+      {d > 0 && big && <span className="text-[0.875rem] text-mute line-through">{won(p.price!)}</span>}
     </p>
   );
 }
@@ -54,16 +54,16 @@ export function ProductCard({ p, onOpen, wished, compact }: { p: Product; onOpen
       <div className="relative">
         <ProductImage p={p} className="aspect-[4/5]" />
         {wished && (
-          <span className="absolute right-2 top-2 grid size-7 place-items-center rounded-full bg-bg/90 text-[13px] text-sale" role="img" aria-label="찜함">
+          <span className="absolute right-2 top-2 grid size-7 place-items-center rounded-full bg-bg/90 text-[0.8125rem] text-sale" role="img" aria-label="찜함">
             ♥
           </span>
         )}
       </div>
-      {p.brand && <p className="mt-1.5 truncate text-[12px] font-semibold">{p.brand}</p>}
-      <p className="line-clamp-2 text-[13px] leading-snug">{p.name}</p>
+      {p.brand && <p className="mt-1.5 truncate text-[0.75rem] font-semibold">{p.brand}</p>}
+      <p className="line-clamp-2 text-[0.8125rem] leading-snug">{p.name}</p>
       <Price p={p} />
       {!!p.rating && !compact && (
-        <p className="text-[11px] text-mute tabular-nums">
+        <p className="text-[0.6875rem] text-mute tabular-nums">
           ★ {p.rating.toFixed(1)} · 후기 {p.reviews?.toLocaleString()}
         </p>
       )}
@@ -162,17 +162,17 @@ export function ProductDetail({ p, mock, onAdded, narrow, onOpenOther }: { p: Pr
 
       <div className="min-w-0 space-y-5">
         <div>
-          {p.brand && <p className="text-[14px] font-semibold">{p.brand}</p>}
-          <h3 className="text-[20px] font-bold leading-snug">{p.name}</h3>
+          {p.brand && <p className="text-[0.875rem] font-semibold">{p.brand}</p>}
+          <h3 className="text-[1.25rem] font-bold leading-snug">{p.name}</h3>
           <div className="mt-1.5">
             <Price p={p} big />
           </div>
           {!!p.rating && (
-            <p className="mt-1 text-[13px] text-mute tabular-nums">
+            <p className="mt-1 text-[0.8125rem] text-mute tabular-nums">
               ★ {p.rating.toFixed(1)} · 후기 {p.reviews?.toLocaleString()}개
             </p>
           )}
-          {p.catalog?.detail && <p className="mt-2 rounded-xl bg-panel px-3 py-2 text-[13px]">{p.catalog.detail}</p>}
+          {p.catalog?.detail && <p className="mt-2 rounded-xl bg-panel px-3 py-2 text-[0.8125rem]">{p.catalog.detail}</p>}
         </div>
 
         {insight && <PriceChart points={hist.points} insight={insight} />}
@@ -180,7 +180,7 @@ export function ProductDetail({ p, mock, onAdded, narrow, onOpenOther }: { p: Pr
         {p.catalog && (
           <section>
             <h4 className="mb-2 font-bold">
-              내 사이즈 <span className="text-[12px] font-normal text-mute">키·몸무게 기준 참고용</span>
+              내 사이즈 <span className="text-[0.75rem] font-normal text-mute">키·몸무게 기준 참고용</span>
             </h4>
             {size ? (
               <>
@@ -194,20 +194,20 @@ export function ProductDetail({ p, mock, onAdded, narrow, onOpenOther }: { p: Pr
                         role="radio"
                         aria-checked={on}
                         onClick={() => setPicked(x)}
-                        className={`flex min-h-12 flex-1 items-center justify-center rounded-xl text-[14px] tabular-nums ${on ? "bg-ac font-bold text-onac" : "bg-panel text-ink"}`}
+                        className={`flex min-h-12 flex-1 items-center justify-center rounded-xl text-[0.875rem] tabular-nums ${on ? "bg-ac font-bold text-onac" : "bg-panel text-ink"}`}
                       >
                         {x}
                       </button>
                     );
                   })}
                 </div>
-                <p className="mt-1.5 text-[13px] text-mute">
+                <p className="mt-1.5 text-[0.8125rem] text-mute">
                   {size.pick && <b className="text-ink">{size.pick} 추천. </b>}
                   {size.note}
                 </p>
               </>
             ) : (
-              <p className="rounded-2xl bg-panel p-3 text-[13px] text-mute">
+              <p className="rounded-2xl bg-panel p-3 text-[0.8125rem] text-mute">
                 키와 몸무게를 넣으면 사이즈를 골라 드려요.{" "}
                 <Link href="/me" className="font-semibold text-ac">
                   내 정보에서 넣기 →
@@ -224,7 +224,7 @@ export function ProductDetail({ p, mock, onAdded, narrow, onOpenOther }: { p: Pr
                 <ItemThumb key={d.id} item={d} className="h-12 w-10 rounded-lg ring-2 ring-bg" />
               ))}
             </div>
-            <p className="min-w-0 text-[13px] leading-snug">
+            <p className="min-w-0 text-[0.8125rem] leading-snug">
               <b>비슷한 옷이 이미 {dupes.length}벌 있어요</b>
               <span className="block truncate text-mute">
                 {dupes
@@ -239,14 +239,14 @@ export function ProductDetail({ p, mock, onAdded, narrow, onOpenOther }: { p: Pr
         {impact && (
           <div className={`grid gap-2 ${impact.unblocks > 0 ? "grid-cols-2" : "grid-cols-1"}`}>
             <div className="rounded-2xl border border-line p-3">
-              <p className="text-[12px] text-mute">내 옷장에 더하면</p>
-              <p className="text-[20px] font-bold tabular-nums text-ac">+{impact.combosAdded}</p>
-              <p className="text-[12px] text-mute">새 조합</p>
+              <p className="text-[0.75rem] text-mute">내 옷장에 더하면</p>
+              <p className="text-[1.25rem] font-bold tabular-nums text-ac">+{impact.combosAdded}</p>
+              <p className="text-[0.75rem] text-mute">새 조합</p>
             </div>
             {impact.unblocks > 0 && <div className="rounded-2xl border border-line p-3">
-              <p className="text-[12px] text-mute">새로 입을 수 있는</p>
-              <p className="text-[20px] font-bold tabular-nums">{impact.unblocks}</p>
-              <p className="text-[12px] text-mute">날씨·자리</p>
+              <p className="text-[0.75rem] text-mute">새로 입을 수 있는</p>
+              <p className="text-[1.25rem] font-bold tabular-nums">{impact.unblocks}</p>
+              <p className="text-[0.75rem] text-mute">날씨·자리</p>
             </div>}
           </div>
         )}
@@ -262,17 +262,17 @@ export function ProductDetail({ p, mock, onAdded, narrow, onOpenOther }: { p: Pr
                     role="radio"
                     aria-checked={perWeek === n}
                     onClick={() => setPerWeek(n)}
-                    className={`min-h-8 rounded-full px-2.5 text-[12px] ${perWeek === n ? "bg-ink font-semibold text-bg" : "bg-panel"}`}
+                    className={`min-h-8 rounded-full px-2.5 text-[0.75rem] ${perWeek === n ? "bg-ink font-semibold text-bg" : "bg-panel"}`}
                   >
                     주 {n}회
                   </button>
                 ))}
               </div>
             </div>
-            <p className="mt-2 text-[14px] tabular-nums">
-              한 번 입는 데 <b className="text-[18px]">{won(cost.perWear)}</b>
+            <p className="mt-2 text-[0.875rem] tabular-nums">
+              한 번 입는 데 <b className="text-[1.125rem]">{won(cost.perWear)}</b>
             </p>
-            <p className="mt-0.5 text-[12px] text-mute tabular-nums">{cost.wears}번 입는 기준</p>
+            <p className="mt-0.5 text-[0.75rem] text-mute tabular-nums">{cost.wears}번 입는 기준</p>
           </section>
         )}
 
@@ -285,17 +285,17 @@ export function ProductDetail({ p, mock, onAdded, narrow, onOpenOther }: { p: Pr
                 return (
                   <li key={i}>
                     <OutfitBoard pieces={items.map((x) => ({ ...itemToPiece(x), key: x.id }))} className="aspect-square" />
-                    <p className="mt-1 text-[12px] text-mute">
+                    <p className="mt-1 text-[0.75rem] text-mute">
                       {TPO_LABEL[f.tpo]} · {f.temp}° 안팎
                     </p>
-                    <p className="truncate text-[12px]">{items.filter((x) => x.id !== item!.id).map((x) => x.name).join(" · ")}</p>
+                    <p className="truncate text-[0.75rem]">{items.filter((x) => x.id !== item!.id).map((x) => x.name).join(" · ")}</p>
                   </li>
                 );
               })}
             </ul>
           </section>
         )}
-        {item && fits.length === 0 && <p className="rounded-2xl bg-panel p-3 text-[13px] text-mute">맞는 조합이 없어요.</p>}
+        {item && fits.length === 0 && <p className="rounded-2xl bg-panel p-3 text-[0.8125rem] text-mute">맞는 조합이 없어요.</p>}
 
         {pairs.length > 0 && (
           <section>
@@ -304,7 +304,7 @@ export function ProductDetail({ p, mock, onAdded, narrow, onOpenOther }: { p: Pr
               {pairs.map((x) => (
                 <li key={x.p.id} className="min-w-0">
                   <ProductCard p={x.p} onOpen={() => onOpenOther?.(x.p)} />
-                  <p className="text-[11px] font-semibold text-ac tabular-nums">같이 사면 +{x.combosAdded} 더</p>
+                  <p className="text-[0.6875rem] font-semibold text-ac tabular-nums">같이 사면 +{x.combosAdded} 더</p>
                 </li>
               ))}
             </ul>
@@ -313,12 +313,12 @@ export function ProductDetail({ p, mock, onAdded, narrow, onOpenOther }: { p: Pr
 
         <div className="space-y-2">
           {mb.budget > 0 && nowPrice(p) && (
-            <p className={`text-[13px] tabular-nums ${overBy > 0 ? "font-semibold text-warn" : "text-mute"}`}>
+            <p className={`text-[0.8125rem] tabular-nums ${overBy > 0 ? "font-semibold text-warn" : "text-mute"}`}>
               {overBy > 0 ? `사면 이번 달 예산을 ${won(overBy)} 넘어요` : `사도 이번 달 예산 ${won(-overBy)} 남아요`}
             </p>
           )}
           <div className="flex gap-2">
-            <a href={p.url} target="_blank" rel="noreferrer" className="flex min-h-12 flex-1 items-center justify-center rounded-2xl bg-ink text-[15px] font-semibold text-bg">
+            <a href={p.url} target="_blank" rel="noreferrer" className="flex min-h-12 flex-1 items-center justify-center rounded-2xl bg-ink text-[0.9375rem] font-semibold text-bg">
               {SHOP_LABEL[p.catalog?.shop ?? "musinsa"]}에서 보기
             </a>
             <Button variant="ghost" onClick={toggleWish} aria-pressed={wished} className={wished ? "text-sale" : ""}>
@@ -334,7 +334,7 @@ export function ProductDetail({ p, mock, onAdded, narrow, onOpenOther }: { p: Pr
                 <Link href="/shop?orders=1" onClick={(e) => {
                     if (location.pathname === "/shop") e.preventDefault();
                     window.dispatchEvent(new Event("mycodi:orders"));
-                  }} className="flex min-h-12 flex-1 items-center justify-center rounded-2xl border border-line px-3 text-center text-[14px] font-semibold">
+                  }} className="flex min-h-12 flex-1 items-center justify-center rounded-2xl border border-line px-3 text-center text-[0.875rem] font-semibold">
                   {STAGE_LABEL[deliveryStatus(order, today).stage]} →
                 </Link>
               ) : (
@@ -367,7 +367,7 @@ export function ShopPanel({ query, title, category, onBack, narrow }: { query: s
 
   return (
     <div>
-      <button onClick={() => (sel ? setSel(null) : onBack())} className="mb-3 flex min-h-10 items-center gap-1 text-[14px] font-semibold text-mute">
+      <button onClick={() => (sel ? setSel(null) : onBack())} className="mb-3 flex min-h-10 items-center gap-1 text-[0.875rem] font-semibold text-mute">
         <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           <path d="m15 6-6 6 6 6" />
         </svg>
@@ -377,8 +377,8 @@ export function ShopPanel({ query, title, category, onBack, narrow }: { query: s
         <ProductDetail key={sel.id} p={sel} mock={res?.mode === "mock"} onAdded={onBack} narrow={narrow} onOpenOther={setSel} />
       ) : (
         <>
-          <h3 className="text-[18px] font-bold">{title}</h3>
-          <p className="mb-3 text-[13px] text-mute">검색어: {query}</p>
+          <h3 className="text-[1.125rem] font-bold">{title}</h3>
+          <p className="mb-3 text-[0.8125rem] text-mute">검색어: {query}</p>
           {!res ? (
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               {Array.from({ length: 6 }, (_, i) => (
@@ -394,7 +394,7 @@ export function ShopPanel({ query, title, category, onBack, narrow }: { query: s
               ))}
             </ul>
           ) : (
-            <a href={res.searchUrl} target="_blank" rel="noreferrer" className="flex min-h-12 items-center justify-center rounded-2xl bg-ink text-[15px] font-semibold text-bg">
+            <a href={res.searchUrl} target="_blank" rel="noreferrer" className="flex min-h-12 items-center justify-center rounded-2xl bg-ink text-[0.9375rem] font-semibold text-bg">
               무신사에서 검색
             </a>
           )}

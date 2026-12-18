@@ -58,13 +58,13 @@ function RoutineList({
     <Card>
       <div className="mb-3 flex items-center gap-2">
         <span
-          className={`grid size-8 place-items-center rounded-full text-[15px] ${title === "아침" ? "bg-amber-100 text-amber-700 dark:bg-amber-400/15 dark:text-amber-300" : "bg-indigo-100 text-indigo-700 dark:bg-indigo-400/15 dark:text-indigo-300"}`}
+          className={`grid size-8 place-items-center rounded-full text-[0.9375rem] ${title === "아침" ? "bg-amber-100 text-amber-700 dark:bg-amber-400/15 dark:text-amber-300" : "bg-indigo-100 text-indigo-700 dark:bg-indigo-400/15 dark:text-indigo-300"}`}
           aria-hidden
         >
           {title === "아침" ? "☀" : "☾"}
         </span>
-        <h3 className="text-[17px] font-bold">{title}</h3>
-        <span className="ml-auto text-[12px] text-mute">
+        <h3 className="text-[1.0625rem] font-bold">{title}</h3>
+        <span className="ml-auto text-[0.75rem] text-mute">
           {steps.length}단계
         </span>
       </div>
@@ -72,25 +72,25 @@ function RoutineList({
         {steps.map((s, i) => (
           <li key={i} className="relative flex items-baseline gap-3 pl-0">
             <span
-              className={`relative z-10 grid size-6 shrink-0 place-items-center self-center rounded-full text-[11px] font-bold tabular-nums ${s.product ? "bg-ink text-bg" : "border border-dashed border-ac bg-card text-ac"}`}
+              className={`relative z-10 grid size-6 shrink-0 place-items-center self-center rounded-full text-[0.6875rem] font-bold tabular-nums ${s.product ? "bg-ink text-bg" : "border border-dashed border-ac bg-card text-ac"}`}
             >
               {i + 1}
             </span>
-            <span className="w-16 shrink-0 text-[13px] text-mute">
+            <span className="w-16 shrink-0 text-[0.8125rem] text-mute">
               {STEP_LABEL[s.step]}
             </span>
             {s.product ? (
               <span className="min-w-0">
                 {s.product.name}
                 {s.product.actives.length > 0 && (
-                  <span className="ml-1 text-[12px] text-mute">
+                  <span className="ml-1 text-[0.75rem] text-mute">
                     ({s.product.actives.map((a) => ACTIVE_LABEL[a]).join(", ")})
                   </span>
                 )}
               </span>
             ) : (
               <button onClick={() => onPick(s.step)} className="-my-2 min-h-10 min-w-0 text-left text-ac">
-                추가 추천: {s.suggestion} <span className="whitespace-nowrap text-[12px] font-semibold underline underline-offset-2">제품 보기</span>
+                추가 추천: {s.suggestion} <span className="whitespace-nowrap text-[0.75rem] font-semibold underline underline-offset-2">제품 보기</span>
               </button>
             )}
           </li>
@@ -143,14 +143,14 @@ export function Skin() {
       />
 
       <Card>
-        <h2 className="mb-1 text-[17px] font-bold">오늘 피부 상태</h2>
+        <h2 className="mb-1 text-[1.0625rem] font-bold">오늘 피부 상태</h2>
         <SkinCondition />
       </Card>
 
       {plan.todayTips.length > 0 && (
         <Card className="bg-acbg">
           <h3 className="mb-1 font-bold">오늘 조정할 것</h3>
-          <ul className="space-y-1 text-[14px]">
+          <ul className="space-y-1 text-[0.875rem]">
             {plan.todayTips.map((t) => (
               <li key={t}>{t}</li>
             ))}
@@ -160,11 +160,11 @@ export function Skin() {
 
       {plan.conflicts.map((c, i) => (
         <Card key={i} className="border border-warn/40">
-          <p className="text-[14px]">
+          <p className="text-[0.875rem]">
             <b className="text-warn">{c.session} 성분 겹침</b> ·{" "}
             {c.conflict.a === c.conflict.b ? `${ACTIVE_LABEL[c.conflict.a]} 두 번` : `${ACTIVE_LABEL[c.conflict.a]} + ${ACTIVE_LABEL[c.conflict.b]}`}
           </p>
-          <p className="mt-0.5 text-[14px] text-mute">
+          <p className="mt-0.5 text-[0.875rem] text-mute">
             {c.products[0] === c.products[1]
               ? c.products[0]
               : `${c.products[0]}, ${c.products[1]}`}
@@ -180,9 +180,9 @@ export function Skin() {
 
       <Card>
         <div className="mb-2 flex items-center justify-between">
-          <h2 className="text-[17px] font-bold">내 제품</h2>
+          <h2 className="text-[1.0625rem] font-bold">내 제품</h2>
           <button
-            className="min-h-11 px-2 text-[14px] font-semibold text-ac"
+            className="min-h-11 px-2 text-[0.875rem] font-semibold text-ac"
             onClick={() => setAdding(true)}
           >
             + 추가
@@ -196,33 +196,33 @@ export function Skin() {
                 <div className="flex items-center justify-between gap-2">
                   <span className="min-w-0">
                     <span className="block truncate">{p.name}</span>
-                    <span className="text-[12px] text-mute">
+                    <span className="text-[0.75rem] text-mute">
                       {STEP_LABEL[p.step]} · {[p.am && "아침", p.pm && "저녁"].filter(Boolean).join("/")}
                       {sup && ` · 개봉 ${sup.used}일째`}
                     </span>
-                    <span className="block text-[12px]">
+                    <span className="block text-[0.75rem]">
                       <b>언제</b> · {whenToUse(p)}
                     </span>
                     {p.ingredients && cautionNames(p.ingredients, skin) && (
-                      <span className="block text-[12px] text-warn">살펴볼 성분: {cautionNames(p.ingredients, skin)}</span>
+                      <span className="block text-[0.75rem] text-warn">살펴볼 성분: {cautionNames(p.ingredients, skin)}</span>
                     )}
                   </span>
                   <span className="flex shrink-0 items-center">
                     {sup && sup.state !== "ok" && (
-                      <button className="min-h-11 rounded-xl px-2 text-[13px] font-semibold text-ac" onClick={() => setPicking(p.step)}>
+                      <button className="min-h-11 rounded-xl px-2 text-[0.8125rem] font-semibold text-ac" onClick={() => setPicking(p.step)}>
                         다시 사기
                       </button>
                     )}
                     {p.ingredients && (
-                      <button className="min-h-11 px-2 text-[13px] text-mute" onClick={() => setInspect(p.id)}>
+                      <button className="min-h-11 px-2 text-[0.8125rem] text-mute" onClick={() => setInspect(p.id)}>
                         성분
                       </button>
                     )}
-                    <button className="min-h-11 px-2 text-[13px] text-mute" onClick={() => setOpening(p.id)}>
+                    <button className="min-h-11 px-2 text-[0.8125rem] text-mute" onClick={() => setOpening(p.id)}>
                       {sup ? "개봉일" : "개봉일 넣기"}
                     </button>
                     <button
-                      className="min-h-11 px-2 text-[13px] text-mute"
+                      className="min-h-11 px-2 text-[0.8125rem] text-mute"
                       onClick={() => {
                         const idx = products.findIndex((x) => x.id === p.id);
                         setProducts((ps) => ps.filter((x) => x.id !== p.id));
@@ -241,7 +241,7 @@ export function Skin() {
                         style={{ width: `${Math.max(4, Math.min(100, (Math.max(0, sup.left) / sup.life) * 100))}%` }}
                       />
                     </div>
-                    <span className={`shrink-0 text-[12px] tabular-nums ${sup.state === "out" ? "font-semibold text-warn" : sup.state === "low" ? "font-semibold text-ac" : "text-mute"}`}>
+                    <span className={`shrink-0 text-[0.75rem] tabular-nums ${sup.state === "out" ? "font-semibold text-warn" : sup.state === "low" ? "font-semibold text-ac" : "text-mute"}`}>
                       {sup.state === "out" ? "다 썼을 때예요" : `약 ${sup.left}일 남음`}
                     </span>
                   </div>
@@ -253,14 +253,14 @@ export function Skin() {
       </Card>
       <SunCard weather={weather} />
       <CreamCard skin={skin} weather={weather} />
-      <p className="text-[12px] text-mute">
+      <p className="text-[0.75rem] text-mute">
         증상이 심하면 피부과 진료를 받으세요.
       </p>
 
       <Sheet open={picking !== null} onClose={() => setPicking(null)} title={picking ? `${STEP_LABEL[picking]} 고르기` : ""}>
         {picking && (
           <>
-            <p className="mb-3 text-[14px]">
+            <p className="mb-3 text-[0.875rem]">
               <b>{SKIN_LABEL[skin]}</b> 피부에 맞는 것부터 보여 드려요.
             </p>
             <BeautyList
@@ -330,7 +330,7 @@ export function Skin() {
             ))}
           </div>
           <div>
-            <p className="mb-1.5 text-[13px] text-mute">들어 있는 주요 성분</p>
+            <p className="mb-1.5 text-[0.8125rem] text-mute">들어 있는 주요 성분</p>
             <div className="flex flex-wrap gap-1.5">
               {(Object.keys(ACTIVE_LABEL) as Active[]).map((a) => {
                 const on = draft.actives.includes(a);
@@ -408,11 +408,11 @@ function BeardCard() {
   const tips = shaveTips(skin);
   return (
     <Card className="lg:max-w-3xl">
-      <h2 className="text-[17px] font-bold">수염</h2>
-      <p className="mb-3 text-[13px] text-mute">
+      <h2 className="text-[1.0625rem] font-bold">수염</h2>
+      <p className="mb-3 text-[0.8125rem] text-mute">
         {FACE_LABEL[hair.face]} 얼굴{me.dressCode === "suit" ? " · 정장 회사" : ""} 기준이에요
       </p>
-      <p className="mb-1.5 text-[13px] text-mute">수염이 나는 정도</p>
+      <p className="mb-1.5 text-[0.8125rem] text-mute">수염이 나는 정도</p>
       <Seg value={growth} options={(Object.keys(GROWTH_LABEL) as BeardGrowth[]).map((g) => ({ v: g, label: GROWTH_LABEL[g] }))} onChange={(beard) => setHair({ ...hair, beard })} />
       <ul className="mt-3 space-y-2">
         {recs.map((r, i) => {
@@ -425,22 +425,22 @@ function BeardCard() {
                 className={`w-full rounded-2xl p-3.5 text-left transition ${on ? "bg-acbg ring-2 ring-ac" : "bg-panel hover:bg-line/50"}`}
               >
                 <div className="flex items-baseline justify-between gap-2">
-                  <p className="text-[15px] font-semibold">
-                    {i === 0 && <span className="mr-1.5 text-[12px] font-bold text-ac">추천</span>}
+                  <p className="text-[0.9375rem] font-semibold">
+                    {i === 0 && <span className="mr-1.5 text-[0.75rem] font-bold text-ac">추천</span>}
                     {r.style.name}
                   </p>
-                  {on && <span className="shrink-0 text-[12px] font-semibold text-ac">내 스타일</span>}
+                  {on && <span className="shrink-0 text-[0.75rem] font-semibold text-ac">내 스타일</span>}
                 </div>
-                <p className="mt-0.5 text-[12px] text-mute">{r.why.join(" · ")}</p>
-                <p className="mt-1.5 text-[13px] leading-snug">{r.style.how}</p>
+                <p className="mt-0.5 text-[0.75rem] text-mute">{r.why.join(" · ")}</p>
+                <p className="mt-1.5 text-[0.8125rem] leading-snug">{r.style.how}</p>
               </button>
             </li>
           );
         })}
       </ul>
       <div className="mt-4 border-t border-line pt-3">
-        <p className="mb-1.5 text-[13px] font-semibold">면도 요령 · {SKIN_LABEL[skin]} 피부</p>
-        <ul className="list-disc space-y-1 pl-5 text-[13px] text-mute">
+        <p className="mb-1.5 text-[0.8125rem] font-semibold">면도 요령 · {SKIN_LABEL[skin]} 피부</p>
+        <ul className="list-disc space-y-1 pl-5 text-[0.8125rem] text-mute">
           {tips.map((t) => (
             <li key={t}>{t}</li>
           ))}
@@ -468,12 +468,12 @@ export function Hair() {
           <div className="flex items-center gap-3">
             <HairArt style={chosen.key} className="size-14 shrink-0 rounded-2xl bg-card" />
             <div>
-              <p className="text-[13px] text-mute">지금 스타일</p>
-              <p className="text-[17px] font-bold">{chosen.name}</p>
+              <p className="text-[0.8125rem] text-mute">지금 스타일</p>
+              <p className="text-[1.0625rem] font-bold">{chosen.name}</p>
             </div>
           </div>
           {cut ? (
-            <p className="mt-1 text-[15px]">
+            <p className="mt-1 text-[0.9375rem]">
               {cut.daysLeft > 0 ? (
                 <>
                   다음 커트까지 <b className="tabular-nums">{cut.daysLeft}일</b>{" "}
@@ -509,15 +509,15 @@ export function Hair() {
 
       {chosen && (
         <Card className="lg:max-w-3xl">
-          <h2 className="text-[17px] font-bold">{chosen.name} 손질 제품</h2>
-          {(hair.thickness === "thin" || hair.density === "low") && <p className="mb-3 text-[13px] text-mute">숱이 적은 편이라 볼륨 제품을 함께 넣었어요.</p>}
+          <h2 className="text-[1.0625rem] font-bold">{chosen.name} 손질 제품</h2>
+          {(hair.thickness === "thin" || hair.density === "low") && <p className="mb-3 text-[0.8125rem] text-mute">숱이 적은 편이라 볼륨 제품을 함께 넣었어요.</p>}
           <BeautyList products={hairProductsFor(chosen.key, hair.thickness === "thin" || hair.density === "low")} />
         </Card>
       )}
 
 
       <Card className="lg:max-w-3xl">
-        <h2 className="mb-2 text-[17px] font-bold">내 얼굴과 모발</h2>
+        <h2 className="mb-2 text-[1.0625rem] font-bold">내 얼굴과 모발</h2>
         <div className="space-y-2.5">
           <div className="flex flex-wrap gap-1.5">
             {(Object.keys(FACE_LABEL) as FaceShape[]).map((f) => (
@@ -570,26 +570,26 @@ export function Hair() {
         </div>
       </Card>
 
-      <h2 className="pt-3 text-[19px] font-bold">어울리는 스타일</h2>
+      <h2 className="pt-3 text-[1.1875rem] font-bold">어울리는 스타일</h2>
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 lg:gap-5 xl:grid-cols-3">
         {recs.map((r, i) => (
           <Card key={r.style.key} className="flex flex-col">
             <div className="mb-2 flex items-center gap-3">
               <HairArt style={r.style.key} className="size-20 shrink-0 rounded-2xl bg-panel" />
               <div className="min-w-0">
-                <p className="text-[12px] font-semibold text-ac">추천 {i + 1}</p>
-                <h3 className="text-[18px] font-bold leading-tight">{r.style.name}</h3>
-                <p className="text-[12px] text-mute">{r.style.cycleWeeks}주마다 커트</p>
+                <p className="text-[0.75rem] font-semibold text-ac">추천 {i + 1}</p>
+                <h3 className="text-[1.125rem] font-bold leading-tight">{r.style.name}</h3>
+                <p className="text-[0.75rem] text-mute">{r.style.cycleWeeks}주마다 커트</p>
               </div>
             </div>
-            <ul className="mt-1 space-y-0.5 text-[14px] text-mute">
+            <ul className="mt-1 space-y-0.5 text-[0.875rem] text-mute">
               {r.why.map((w) => (
                 <li key={w}>{w}</li>
               ))}
             </ul>
             <div className="my-3 rounded-2xl bg-panel p-3">
-              <p className="text-[12px] text-mute">미용실에 보여줄 요청</p>
-              <p className="text-[15px]">{r.style.request}</p>
+              <p className="text-[0.75rem] text-mute">미용실에 보여줄 요청</p>
+              <p className="text-[0.9375rem]">{r.style.request}</p>
             </div>
             <Button
               variant={hair.styleKey === r.style.key ? "accent" : "ghost"}

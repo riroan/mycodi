@@ -62,7 +62,8 @@ body {
 input,
 select,
 textarea {
-  font-size: 16px; /* iOS 확대 방지 */
+  /* iOS 확대 방지(16px 이상) + 큰 글씨 설정이면 같이 커지게 */
+  font-size: max(16px, 1rem);
 }
 
 .pt-safe {

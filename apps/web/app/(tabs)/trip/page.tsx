@@ -144,10 +144,10 @@ export default function TripPage() {
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:items-start lg:gap-6">
         <div className="space-y-3 lg:sticky lg:top-6 lg:space-y-5">
           <Card>
-            <h2 className="mb-3 text-[17px] font-bold">여행 정보</h2>
+            <h2 className="mb-3 text-[1.0625rem] font-bold">여행 정보</h2>
             <div className="grid grid-cols-2 gap-3">
               <label className="block">
-                <span className="mb-1.5 block text-[13px] text-mute">출발</span>
+                <span className="mb-1.5 block text-[0.8125rem] text-mute">출발</span>
                 <input
                   type="date"
                   value={st.start}
@@ -159,21 +159,21 @@ export default function TripPage() {
                 />
               </label>
               <div>
-                <span className="mb-1.5 block text-[13px] text-mute">기간</span>
+                <span className="mb-1.5 block text-[0.8125rem] text-mute">기간</span>
                 <div className="flex h-11 items-center gap-1 rounded-xl border border-line px-1">
                   <button
                     onClick={() => set({ days: Math.max(1, st.days - 1) })}
-                    className="grid size-9 place-items-center rounded-lg text-[20px] hover:bg-panel"
+                    className="grid size-9 place-items-center rounded-lg text-[1.25rem] hover:bg-panel"
                     aria-label="하루 줄이기"
                   >
                     −
                   </button>
-                  <span className="flex-1 text-center text-[15px] font-semibold tabular-nums">
+                  <span className="flex-1 text-center text-[0.9375rem] font-semibold tabular-nums">
                     {st.days - 1 > 0 ? `${st.days - 1}박 ${st.days}일` : "당일"}
                   </span>
                   <button
                     onClick={() => set({ days: Math.min(10, st.days + 1) })}
-                    className="grid size-9 place-items-center rounded-lg text-[20px] hover:bg-panel"
+                    className="grid size-9 place-items-center rounded-lg text-[1.25rem] hover:bg-panel"
                     aria-label="하루 늘리기"
                   >
                     +
@@ -181,7 +181,7 @@ export default function TripPage() {
                 </div>
               </div>
             </div>
-            <p className="mb-1.5 mt-4 text-[13px] text-mute">여행지 날씨</p>
+            <p className="mb-1.5 mt-4 text-[0.8125rem] text-mute">여행지 날씨</p>
             <Seg
               value={
                 useFc
@@ -199,7 +199,7 @@ export default function TripPage() {
               onChange={(climate) => set({ climate })}
             />
             {useFc ? (
-              <p className="mt-2 text-[12px] text-mute tabular-nums">
+              <p className="mt-2 text-[0.75rem] text-mute tabular-nums">
                 {fc?.place} 예보 · {Math.min(...fcDays!.map((w) => w.tMin))}° ~{" "}
                 {Math.max(...fcDays!.map((w) => w.tMax))}°
                 {Math.max(...fcDays!.map((w) => w.rainProb)) >= 40 &&
@@ -207,14 +207,14 @@ export default function TripPage() {
               </p>
             ) : (
               <div className="mt-2 flex items-center justify-between gap-2">
-                <span className="text-[12px] text-mute tabular-nums">
+                <span className="text-[0.75rem] text-mute tabular-nums">
                   {cl.tMin}° ~ {cl.tMax}°
                   {fcDays ? "" : " · 예보는 7일 안 여행만"}
                 </span>
                 <button
                   onClick={() => set({ rain: !st.rain })}
                   aria-pressed={st.rain}
-                  className={`min-h-9 rounded-full px-3 text-[13px] ${st.rain ? "bg-ink text-bg" : "bg-panel"}`}
+                  className={`min-h-9 rounded-full px-3 text-[0.8125rem] ${st.rain ? "bg-ink text-bg" : "bg-panel"}`}
                 >
                   비 소식 있음
                 </button>
@@ -236,10 +236,10 @@ export default function TripPage() {
                       }}
                       className={`flex min-h-11 flex-col items-start justify-center rounded-xl px-3 text-left ${t === "casual" ? "bg-panel" : "bg-acbg text-ac"}`}
                     >
-                      <span className="text-[11px] leading-tight opacity-70">
+                      <span className="text-[0.6875rem] leading-tight opacity-70">
                         {d.getMonth() + 1}/{d.getDate()} {DOW[d.getDay()]}
                       </span>
-                      <span className="text-[14px] font-semibold leading-tight">
+                      <span className="text-[0.875rem] font-semibold leading-tight">
                         {TPO_LABEL[t]}
                       </span>
                     </button>
@@ -253,12 +253,12 @@ export default function TripPage() {
             <Card>
               <div className="flex items-end justify-between gap-3">
                 <div>
-                  <p className="text-[13px] text-mute">가방에 넣을 옷</p>
-                  <p className="text-[32px] font-semibold leading-none tabular-nums">
+                  <p className="text-[0.8125rem] text-mute">가방에 넣을 옷</p>
+                  <p className="text-[2rem] font-semibold leading-none tabular-nums">
                     {plan.bagCount}
                   </p>
                 </div>
-                <p className="text-right text-[13px] text-mute">
+                <p className="text-right text-[0.8125rem] text-mute">
                   {st.days}일 코디 {plan.days.filter((d) => d.pick).length}벌을
                   <br />옷 {plan.items.length}개로
                 </p>
@@ -278,7 +278,7 @@ export default function TripPage() {
                   }}
                 />
               </div>
-              <p className="mt-1.5 text-[12px] text-mute tabular-nums">
+              <p className="mt-1.5 text-[0.75rem] text-mute tabular-nums">
                 챙긴 것 {doneCount}/{allKeys.length}
               </p>
             </Card>
@@ -296,7 +296,7 @@ export default function TripPage() {
           ) : (
             <>
               <Card>
-                <h2 className="mb-1 text-[17px] font-bold">챙길 옷</h2>
+                <h2 className="mb-1 text-[1.0625rem] font-bold">챙길 옷</h2>
                 <ul className="divide-y divide-line">
                   {plan.items.map(({ item, uses, wearOut }) => {
                     const on = wearOut || st.checked.includes(item.id);
@@ -309,7 +309,7 @@ export default function TripPage() {
                           aria-pressed={on}
                         >
                           <span
-                            className={`grid size-6 shrink-0 place-items-center rounded-full border-2 text-[12px] font-bold ${on ? "border-ac bg-ac text-onac" : "border-mute/40"}`}
+                            className={`grid size-6 shrink-0 place-items-center rounded-full border-2 text-[0.75rem] font-bold ${on ? "border-ac bg-ac text-onac" : "border-mute/40"}`}
                             aria-hidden
                           >
                             {on && "✓"}
@@ -320,16 +320,16 @@ export default function TripPage() {
                           />
                           <span className="min-w-0 flex-1">
                             <span
-                              className={`block truncate text-[15px] ${on && !wearOut ? "text-mute line-through" : ""}`}
+                              className={`block truncate text-[0.9375rem] ${on && !wearOut ? "text-mute line-through" : ""}`}
                             >
                               {item.name}
                             </span>
-                            <span className="text-[12px] text-mute">
+                            <span className="text-[0.75rem] text-mute">
                               {CAT[item.category]} · {uses}일 입음
                             </span>
                           </span>
                           {wearOut && (
-                            <span className="shrink-0 rounded-full bg-acbg px-2 py-0.5 text-[11px] font-semibold text-ac">
+                            <span className="shrink-0 rounded-full bg-acbg px-2 py-0.5 text-[0.6875rem] font-semibold text-ac">
                               입고 출발
                             </span>
                           )}
@@ -346,7 +346,7 @@ export default function TripPage() {
                   { title: "세면·그루밍", list: grooming },
                 ].map((g) => (
                   <Card key={g.title}>
-                    <h2 className="mb-2 text-[17px] font-bold">{g.title}</h2>
+                    <h2 className="mb-2 text-[1.0625rem] font-bold">{g.title}</h2>
                     <ul>
                       {g.list.map((k) => {
                         const on = st.checked.includes(k);
@@ -358,13 +358,13 @@ export default function TripPage() {
                               className="flex min-h-11 w-full items-center gap-3 text-left"
                             >
                               <span
-                                className={`grid size-5 shrink-0 place-items-center rounded-md border-2 text-[11px] font-bold ${on ? "border-ac bg-ac text-onac" : "border-mute/40"}`}
+                                className={`grid size-5 shrink-0 place-items-center rounded-md border-2 text-[0.6875rem] font-bold ${on ? "border-ac bg-ac text-onac" : "border-mute/40"}`}
                                 aria-hidden
                               >
                                 {on && "✓"}
                               </span>
                               <span
-                                className={`text-[14px] ${on ? "text-mute line-through" : ""}`}
+                                className={`text-[0.875rem] ${on ? "text-mute line-through" : ""}`}
                               >
                                 {k}
                               </span>
@@ -378,13 +378,13 @@ export default function TripPage() {
               </div>
 
               <Card>
-                <h2 className="mb-3 text-[17px] font-bold">날마다 코디</h2>
+                <h2 className="mb-3 text-[1.0625rem] font-bold">날마다 코디</h2>
                 <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
                   {plan.days.map((d, i) => {
                     const dt = new Date(d.date + "T00:00:00");
                     return (
                       <li key={d.date} className="min-w-0">
-                        <p className="mb-1.5 text-[13px]">
+                        <p className="mb-1.5 text-[0.8125rem]">
                           <b>{i + 1}일차</b>
                           <span className="text-mute">
                             {" "}
@@ -397,14 +397,14 @@ export default function TripPage() {
                             <OutfitBoard
                               pieces={outfitItems(d.pick).map(itemToPiece)}
                             />
-                            <p className="mt-1.5 line-clamp-2 text-[12px] text-mute">
+                            <p className="mt-1.5 line-clamp-2 text-[0.75rem] text-mute">
                               {outfitItems(d.pick)
                                 .map((x) => x.name)
                                 .join(" · ")}
                             </p>
                           </>
                         ) : (
-                          <p className="rounded-xl border border-dashed border-line p-4 text-center text-[12px] text-mute">
+                          <p className="rounded-xl border border-dashed border-line p-4 text-center text-[0.75rem] text-mute">
                             맞는 조합 없음
                           </p>
                         )}
